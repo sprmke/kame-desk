@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Rows3, UserPlus } from "lucide-react";
+import { IconList, IconUserPlus } from "@tabler/icons-react";
 import { ConnectionIndicator } from "../components/ConnectionIndicator";
 import { DoctorFilterBar } from "../components/DoctorFilterBar";
 import { WalkInDialog } from "../components/WalkInDialog";
@@ -107,8 +107,8 @@ export function WaitingRoomPage({ connectionState }: Props) {
         actions={
           <>
             <ConnectionIndicator state={connectionState} />
-            <Button variant="outline" onClick={() => setShowWalkIn(true)}>
-              <UserPlus className="size-4" />
+            <Button onClick={() => setShowWalkIn(true)}>
+              <IconUserPlus aria-hidden />
               Walk-in
             </Button>
           </>
@@ -156,7 +156,7 @@ export function WaitingRoomPage({ connectionState }: Props) {
               />
               {columns[mobileColumn].length === 0 ? (
                 <SectionCard>
-                  <EmptyState icon={Rows3} heading="No patients" size="sm" />
+                  <EmptyState icon={IconList} heading="No patients" size="sm" />
                 </SectionCard>
               ) : (
                 <WaitingRoomColumn
@@ -203,7 +203,7 @@ export function WaitingPatientsWidget({ connectionState }: Props) {
           </div>
         </div>
         {active.length === 0 ? (
-          <EmptyState icon={Rows3} heading="No patients waiting" size="sm" />
+          <EmptyState icon={IconList} heading="No patients waiting" size="sm" />
         ) : (
           <ul className="flex flex-col divide-y divide-border text-sm">
             {active.map((item) => (

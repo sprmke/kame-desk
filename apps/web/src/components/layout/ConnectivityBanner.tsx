@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { WifiOff, RefreshCw } from "lucide-react";
+import { IconWifiOff, IconRefresh } from "@tabler/icons-react";
 import { useOnlineStatus } from "@/lib/onlineStatus";
 
 function formatTime(date: Date): string {
@@ -38,7 +38,7 @@ export function ConnectivityBanner() {
   if (!online) {
     return (
       <div className="flex items-center gap-2 bg-warning-100 px-4 py-2 text-sm text-warning-900">
-        <WifiOff className="size-4 shrink-0" />
+        <IconWifiOff className="size-4 shrink-0" />
         <span>
           You&apos;re offline. Viewing cached data
           {offlineSince ? ` as of ${formatTime(offlineSince)}` : ""}. Booking,
@@ -51,7 +51,7 @@ export function ConnectivityBanner() {
   if (showReconnected) {
     return (
       <div className="flex items-center gap-2 bg-success-100 px-4 py-2 text-sm text-success-900">
-        <RefreshCw className="size-4 shrink-0" />
+        <IconRefresh className="size-4 shrink-0" />
         <span>Reconnected, syncing…</span>
       </div>
     );

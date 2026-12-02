@@ -4,7 +4,7 @@
 
 ## Behavior
 
-Staff sign in with email and password. Fields use required marks, shared placeholders, and inline validation errors. On success, tokens and the active clinic id are stored and the app opens `/dashboard`. A Forgot password link goes to `/forgot-password`. On large screens the form sits beside a brand panel (product mark, no bordered card). On a phone the mark sits above the form.
+Staff sign in with email and password. Fields use required marks, shared placeholders, and inline validation errors. On success, tokens and the active clinic id are stored and the app opens `/dashboard`. A Forgot password link goes to `/forgot-password`. On large screens the form sits beside a purple brand panel with a product tour: one screen per visit step (Book, Arrive, Consult, Bill) that advances every 6 seconds. The tour pauses on hover, on keyboard focus, in a background tab, or with its pause button. Arrow keys move between steps. Below `lg` only the form renders. `/register`, `/forgot-password`, `/reset-password`, and `/verify-email` share this layout (`AuthLayout`).
 
 ## Save paths
 
@@ -18,7 +18,7 @@ Public. Inactive users and users with no active membership get 403.
 
 ## Implementation map
 
-- Web: `apps/web/src/features/auth/pages/LoginPage.tsx`
+- Web: `apps/web/src/features/auth/pages/LoginPage.tsx`, `apps/web/src/features/auth/components/AuthLayout.tsx`, `AuthShowcase.tsx`
 - API: `apps/api/app/routers/auth.py`, `apps/api/app/services/auth_service.py`
 
 ## Host-facing knowledge

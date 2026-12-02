@@ -6,7 +6,6 @@ import {
   mergeNotificationPreferences,
   type ChronicRule,
 } from "../lib/preferences";
-import { PageHeader } from "@/components/layout/PageHeader";
 import {
   SettingsRow,
   SettingsSection,
@@ -85,23 +84,30 @@ export function NotificationsSettingsPage() {
   if (isLoading) {
     return (
       <div className="w-full">
-        <PageHeader title="Notifications" />
-        <NotificationsSettingsSkeleton />
+        <SettingsSection title="Notifications" divided={false}>
+          <NotificationsSettingsSkeleton />
+        </SettingsSection>
       </div>
     );
   }
 
   return (
     <div className="w-full">
-      <PageHeader title="Notifications" />
-
       <form
+        className="flex flex-col gap-0"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate();
         }}
       >
-        <SettingsSection title="Channels">
+        <SettingsSection
+          title="Notifications"
+          action={
+            <Button type="submit" disabled={save.isPending}>
+              {save.isPending ? "Saving…" : "Save"}
+            </Button>
+          }
+        >
           <SettingsRow label="Email">
             <Switch
               id="email-enabled"
@@ -289,16 +295,10 @@ export function NotificationsSettingsPage() {
             )}
           </SettingsSection>
         )}
-
-        <div className="flex items-center gap-3">
-          <Button type="submit" disabled={save.isPending}>
-            {save.isPending ? "Saving…" : "Save"}
-          </Button>
-          {save.isError && (
-            <p className="text-sm text-destructive">Could not save settings</p>
-          )}
-        </div>
       </form>
+      {save.isError ? (
+        <p className="mt-2 text-sm text-destructive">Could not save settings</p>
+      ) : null}
     </div>
   );
 }

@@ -34,7 +34,7 @@ export function ListSummary({
           </span>
           <span className="ml-1.5">{entityLabel}</span>
           {isFetching && !isLoading ? (
-            <span className="ml-2 text-muted-foreground/70">updating</span>
+            <span className="ml-2 text-muted-foreground/70">Updating</span>
           ) : null}
         </>
       )}

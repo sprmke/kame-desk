@@ -26,7 +26,10 @@ export function ForgotPasswordPage() {
   });
 
   return (
-    <AuthLayout title="Reset password">
+    <AuthLayout
+      title="Reset your password"
+      subtitle="Enter your email and we will send you a link."
+    >
       <form
         className="flex flex-col gap-4"
         onSubmit={form.handleSubmit((v) => send.mutate(v))}
@@ -42,13 +45,21 @@ export function ForgotPasswordPage() {
           />
           <FieldError>{form.formState.errors.email?.message}</FieldError>
         </Field>
-        <Button type="submit" disabled={send.isPending}>
-          {send.isPending ? "Sending…" : "Send link"}
+        <Button
+          type="submit"
+          size="lg"
+          className="mt-2 w-full"
+          loading={send.isPending}
+        >
+          Send link
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        <Link to="/login" className="font-medium text-primary hover:underline">
-          Sign in
+      <p className="mt-8 text-center text-body-1 text-muted-foreground">
+        <Link
+          to="/login"
+          className="font-medium text-[var(--primary-strong)] hover:underline"
+        >
+          Back to sign in
         </Link>
       </p>
     </AuthLayout>

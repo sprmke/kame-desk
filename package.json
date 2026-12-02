@@ -9,6 +9,7 @@
   "scripts": {
     "prepare": "husky",
     "setup:ai-tooling": "bash scripts/dev/setup-ai-tooling.sh",
+    "setup:design-skills": "bash scripts/dev/setup-design-skills.sh",
     "check:ai-tooling-sync": "bash scripts/dev/check-ai-tooling-sync.sh",
     "dev": "./dev.sh",
     "ui": "./scripts/dev/ui-web-worktree.sh",
@@ -29,6 +30,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,md,json,css}\" && pnpm --filter @doctordesk/api format:check",
     "check:filenames": "bash scripts/dev/check-filename-conventions.sh",
     "check:design-slop": "bash scripts/dev/check-design-slop.sh",
+    "brand:generate": "python3 scripts/dev/generate-brand-assets.py",
     "capture:design-screenshots": "bash scripts/dev/capture-design-screenshots.sh",
     "ci:quality": "bash scripts/dev/ci-quality-gate.sh",
     "test": "turbo run test",
@@ -68,7 +70,7 @@
       "prettier --write"
     ],
     "apps/api/**/*.py": [
-      "bash -c 'cd apps/api && ruff format && ruff check --fix'"
+      "bash -c 'cd apps/api && uv run ruff format && uv run ruff check --fix'"
     ]
   }
 }

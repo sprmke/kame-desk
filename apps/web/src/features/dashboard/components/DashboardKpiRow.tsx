@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import {
-  CalendarDays,
-  CheckCircle2,
-  CircleDollarSign,
-  Rows3,
-} from "lucide-react";
+  IconCalendarEvent,
+  IconCash,
+  IconCircleCheck,
+  IconClockHour4,
+} from "@tabler/icons-react";
 import { StatCard } from "@/components/StatCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPhp } from "../lib/dashboardRange";
@@ -43,20 +43,20 @@ export function DashboardKpiRow({
     <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Link
         to="/dashboard/appointments"
-        className="block h-full min-w-0 rounded-lg native-press"
+        className="block h-full min-w-0 rounded-sm native-press"
       >
         <StatCard
           label="Today"
           value={
             loadingToday ? <Skeleton className="h-8 w-12" /> : (todayCount ?? 0)
           }
-          icon={CalendarDays}
-          tone="brand"
+          icon={IconCalendarEvent}
+          tone="primary"
         />
       </Link>
       <Link
         to="/dashboard/waiting-room"
-        className="block h-full min-w-0 rounded-lg native-press"
+        className="block h-full min-w-0 rounded-sm native-press"
       >
         <StatCard
           label="Waiting"
@@ -68,13 +68,13 @@ export function DashboardKpiRow({
             )
           }
           hint={waitingHint}
-          icon={Rows3}
+          icon={IconClockHour4}
           tone="warning"
         />
       </Link>
       <Link
         to="/dashboard/waiting-room"
-        className="block h-full min-w-0 rounded-lg native-press"
+        className="block h-full min-w-0 rounded-sm native-press"
       >
         <StatCard
           label="Completed"
@@ -85,13 +85,13 @@ export function DashboardKpiRow({
               (completedCount ?? 0)
             )
           }
-          icon={CheckCircle2}
+          icon={IconCircleCheck}
           tone="success"
         />
       </Link>
       <Link
         to="/dashboard/billing/invoices"
-        className="block h-full min-w-0 rounded-lg native-press"
+        className="block h-full min-w-0 rounded-sm native-press"
       >
         <StatCard
           label="Revenue"
@@ -99,7 +99,7 @@ export function DashboardKpiRow({
             loadingRevenue ? (
               <Skeleton className="h-8 w-24" />
             ) : (
-              formatPhp(monthRevenue)
+              <span className="dd-nums-finance">{formatPhp(monthRevenue)}</span>
             )
           }
           hint={
@@ -107,7 +107,7 @@ export function DashboardKpiRow({
               ? `Today ${formatPhp(todayRevenue)} · Week ${formatPhp(weekRevenue)}`
               : undefined
           }
-          icon={CircleDollarSign}
+          icon={IconCash}
           tone="info"
         />
       </Link>

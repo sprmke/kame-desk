@@ -29,7 +29,7 @@ export function HoursStep({ onNext }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
+      <div className="flex flex-col divide-y divide-border rounded-sm border border-border">
         {DAYS.map((day) => (
           <div
             key={day}

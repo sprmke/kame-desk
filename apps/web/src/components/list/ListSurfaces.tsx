@@ -1,5 +1,8 @@
 import type { KeyboardEvent, ReactNode } from "react";
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import {
+  IconChevronDown,
+  IconAdjustmentsHorizontal,
+} from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,10 +57,13 @@ export function ListRefinePopover({
             active && "border-primary/30 bg-primary/10 text-primary",
           )}
         >
-          <SlidersHorizontal className="size-3.5 shrink-0" aria-hidden />
+          <IconAdjustmentsHorizontal
+            className="size-3.5 shrink-0"
+            aria-hidden
+          />
           <span>Filters</span>
           <FilterCount count={activeCount} />
-          <ChevronDown
+          <IconChevronDown
             className={cn(
               "size-3.5 shrink-0 transition-transform duration-150",
               menu.open && "rotate-180",
@@ -109,7 +115,7 @@ export function ListRefineSheet({
         aria-label="Filters"
         onClick={() => onOpenChange(true)}
       >
-        <SlidersHorizontal className="size-3.5" aria-hidden />
+        <IconAdjustmentsHorizontal className="size-3.5" aria-hidden />
         Filters
         <FilterCount count={activeCount} />
       </Button>
@@ -180,9 +186,9 @@ export function ListCardButton({
       onClick={onOpen}
       onKeyDown={onOpen ? onKeyDown : undefined}
       className={cn(
-        "flex min-h-[44px] flex-col rounded-2xl border border-border bg-card p-4 shadow-theme-xs",
+        "flex min-h-[44px] flex-col rounded-sm bg-card p-4 shadow-theme-md",
         onOpen &&
-          "cursor-pointer transition-[box-shadow,transform,border-color] duration-150 ease-theme hover:border-primary/20 hover:shadow-theme-sm motion-safe:active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "cursor-pointer transition-shadow duration-150 ease-theme hover:shadow-theme-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         className,
       )}
     >
@@ -193,7 +199,7 @@ export function ListCardButton({
 
 export function ListStack({ children }: { children: ReactNode }) {
   return (
-    <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-theme-xs">
+    <ul className="-mx-4 flex flex-col divide-y divide-border border-y border-border [&>li>button]:px-4 [&>li>a]:px-4 sm:-mx-6 sm:[&>li>button]:px-6 sm:[&>li>a]:px-6">
       {children}
     </ul>
   );
@@ -201,7 +207,7 @@ export function ListStack({ children }: { children: ReactNode }) {
 
 export function ListTableShell({ children }: { children: ReactNode }) {
   return (
-    <div className="w-full overflow-hidden rounded-2xl border border-border bg-card shadow-theme-xs">
+    <div className="-mx-4 w-[calc(100%+2rem)] overflow-x-auto border-y border-border sm:-mx-6 sm:w-[calc(100%+3rem)]">
       {children}
     </div>
   );

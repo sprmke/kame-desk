@@ -67,7 +67,7 @@ Why always-on (not serverless): the live waiting room (Phase 5) needs persistent
 
 ## Deploy commands
 
-Configure `scripts/deploy/.env.dev` / `.env.prod` from `scripts/deploy/.env.example` (SSH host, API path, Cloudflare Pages project, `VITE_API_URL`, `REMOTE_DATABASE_URL`).
+Configure `scripts/deploy/.env.dev` / `.env.prod` from `scripts/deploy/.env.example` (SSH host, API path, Cloudflare Pages project, `VITE_API_URL`, `VITE_PUBLIC_ORIGIN`, `REMOTE_DATABASE_URL`).
 
 ```bash
 pnpm run deploy:api:dev / deploy:web:dev     # requires scripts/deploy/.env.dev (see scripts/deploy/.env.example)

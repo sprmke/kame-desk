@@ -4,6 +4,7 @@ import { api } from "@/lib/apiClient";
 import { saveSupportSession } from "@/lib/auth";
 import { pageContainerClass } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -58,7 +59,8 @@ export function PlatformTenantDetailPage({ clinicId }: { clinicId: string }) {
       <Card>
         <CardContent className="flex flex-col gap-4 pt-5 text-sm">
           <p className="text-muted-foreground">
-            {tenant?.status} · {tenant?.plan_key}
+            {formatStatusLabel(tenant?.status ?? "")} ·{" "}
+            {formatStatusLabel(tenant?.plan_key ?? "")}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -82,7 +84,7 @@ export function PlatformTenantDetailPage({ clinicId }: { clinicId: string }) {
                 disabled={patch.isPending}
                 onClick={() => patch.mutate({ plan_key: plan })}
               >
-                {plan}
+                {formatStatusLabel(plan)}
               </Button>
             ))}
           </div>
@@ -101,7 +103,7 @@ export function PlatformTenantDetailPage({ clinicId }: { clinicId: string }) {
                         row.status === "active" ? "default" : "secondary"
                       }
                     >
-                      {row.status}
+                      {formatStatusLabel(row.status)}
                     </Badge>
                   </div>
                   {row.status === "pending_enrollment" ? (

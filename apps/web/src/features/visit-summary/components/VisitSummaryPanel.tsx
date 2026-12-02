@@ -40,7 +40,7 @@ export function VisitSummaryPanel({ appointmentId }: Props) {
   const canSend = Boolean(text.trim());
 
   return (
-    <div className="mt-2.5 rounded-lg border border-border bg-secondary/40 p-2.5 text-sm">
+    <div className="mt-2.5 rounded-sm border border-border bg-secondary/40 p-2.5 text-sm">
       <p className="mb-2 font-medium text-foreground">Visit summary</p>
       {summary.generation_failed ? (
         <p className="mb-2 text-muted-foreground">

@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FileText, Download } from "lucide-react";
+import { IconFileText, IconDownload } from "@tabler/icons-react";
 import { PatientPortalAppShell } from "@/features/patient-portal/components/PatientPortalAppShell";
 import { patientPortalApi } from "@/features/patient-portal/lib/patientPortalClient";
 import { Card, CardContent } from "@/components/ui/card";
@@ -52,7 +52,7 @@ export function PatientPortalDocumentsPage({ slug }: { slug: string }) {
             <Card key={doc.id}>
               <CardContent className="flex items-center justify-between gap-3 py-4">
                 <div className="flex items-center gap-3">
-                  <FileText
+                  <IconFileText
                     className="size-5 shrink-0 text-muted-foreground"
                     aria-hidden
                   />
@@ -71,7 +71,7 @@ export function PatientPortalDocumentsPage({ slug }: { slug: string }) {
                   disabled={download.isPending}
                   onClick={() => download.mutate(doc.id)}
                 >
-                  <Download className="size-4" aria-hidden />
+                  <IconDownload className="size-4" aria-hidden />
                   Download
                 </Button>
               </CardContent>
@@ -81,7 +81,7 @@ export function PatientPortalDocumentsPage({ slug }: { slug: string }) {
       ) : (
         <SectionCard>
           <EmptyState
-            icon={FileText}
+            icon={IconFileText}
             heading="No documents yet"
             description="Lab results and other files your clinic shares will appear here."
           />

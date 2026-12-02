@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { buildPageItems, type PageItem } from "@/lib/list/pagination";
 import { cn } from "@/lib/utils";
 
@@ -21,12 +21,10 @@ function PaginationBtn({
       disabled={disabled}
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg px-3",
-        "border border-border bg-card text-sm font-semibold text-muted-foreground",
-        "transition-colors duration-150 ease-theme",
-        "hover:bg-muted hover:text-foreground",
+        "inline-flex size-[38px] items-center justify-center rounded-sm text-muted-foreground max-lg:size-11",
+        "bg-tonal-secondary transition-colors duration-150 ease-theme",
+        "hover:text-foreground",
         "disabled:pointer-events-none disabled:opacity-40",
-        "lg:min-h-8 lg:min-w-8 lg:px-3 lg:py-1.5",
       )}
     >
       {children}
@@ -52,22 +50,21 @@ export function ListPagination({
   return (
     <nav
       aria-label={ariaLabel}
-      className="flex items-center justify-center gap-1 pt-2"
+      className="flex items-center justify-end gap-1.5 px-1 pt-2"
     >
       <PaginationBtn
         onClick={() => onPageChange(Math.max(1, page - 1))}
         disabled={page <= 1 || isLoading}
         aria-label="Previous page"
       >
-        <ChevronLeft className="size-4" aria-hidden />
-        <span className="hidden sm:inline">Prev</span>
+        <IconChevronLeft className="size-4" aria-hidden />
       </PaginationBtn>
-      <div className="flex max-w-[min(100%,240px)] items-center gap-0.5 overflow-x-auto px-0.5 sm:max-w-none">
+      <div className="flex max-w-[min(100%,280px)] items-center gap-1.5 overflow-x-auto sm:max-w-none">
         {pageItems.map((item, idx) =>
           item === "ellipsis" ? (
             <span
               key={`dots-${idx}`}
-              className="flex size-10 shrink-0 select-none items-center justify-center text-sm text-muted-foreground lg:size-8"
+              className="flex size-[38px] shrink-0 select-none items-center justify-center text-body-2 text-muted-foreground"
             >
               …
             </span>
@@ -79,10 +76,10 @@ export function ListPagination({
               aria-label={`Go to page ${item}`}
               aria-current={item === page ? "page" : undefined}
               className={cn(
-                "flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold transition-colors duration-150 lg:size-8",
+                "flex size-[38px] shrink-0 items-center justify-center rounded-sm text-[15px] font-medium transition-colors duration-150 max-lg:size-11",
                 item === page
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  ? "bg-[var(--primary-strong)] text-primary-foreground shadow-primary"
+                  : "bg-tonal-secondary text-muted-foreground hover:text-foreground",
               )}
             >
               {item}
@@ -95,8 +92,7 @@ export function ListPagination({
         disabled={page >= pageCount || isLoading}
         aria-label="Next page"
       >
-        <span className="hidden sm:inline">Next</span>
-        <ChevronRight className="size-4" aria-hidden />
+        <IconChevronRight className="size-4" aria-hidden />
       </PaginationBtn>
     </nav>
   );

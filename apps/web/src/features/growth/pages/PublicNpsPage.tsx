@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { IconCheck } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { AuthLayout } from "@/features/auth/components/AuthLayout";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export function PublicNpsPage({ token }: Props) {
       <AuthLayout title="Thank you">
         <div className="flex flex-col items-center gap-3 py-4 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-success/10 text-success">
-            <Check className="size-6" />
+            <IconCheck className="size-6" />
           </span>
           <p className="text-sm text-muted-foreground">
             Your feedback has been recorded.

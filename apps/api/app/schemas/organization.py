@@ -23,6 +23,8 @@ class OrganizationSubscriptionRead(BaseModel):
     status: str
     trial_ends_at: datetime | None = None
 
+    model_config = {"from_attributes": True}
+
 
 class EnrolledClinicRead(BaseModel):
     id: uuid.UUID

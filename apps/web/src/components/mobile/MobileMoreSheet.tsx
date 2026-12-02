@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Settings } from "lucide-react";
+import { IconSettings } from "@tabler/icons-react";
 import { moreNavItems, type NavLeaf } from "@/components/layout/nav-config";
 import { useSession } from "@/hooks/useSession";
 import {
@@ -30,7 +30,7 @@ function MoreLink({
       to={item.to}
       onClick={onNavigate}
       className={cn(
-        "flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium native-press",
+        "flex min-h-[44px] items-center gap-3 rounded-sm px-3 text-sm font-medium native-press",
         active
           ? "bg-sidebar-accent text-sidebar-accent-foreground"
           : "text-foreground hover:bg-secondary",
@@ -87,9 +87,9 @@ export function MobileMoreSheet({ open, onOpenChange }: Props) {
                   onOpenChange(false);
                   navigate({ to: "/dashboard/settings/account" });
                 }}
-                className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground native-press hover:bg-secondary"
+                className="flex min-h-[44px] items-center gap-3 rounded-sm px-3 text-sm font-medium text-foreground native-press hover:bg-secondary"
               >
-                <Settings className="size-[18px] shrink-0" />
+                <IconSettings className="size-[18px] shrink-0" />
                 Settings
               </button>
             ) : null}

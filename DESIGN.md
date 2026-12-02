@@ -1,63 +1,90 @@
-# DoctorDesk design system
+# KameDesk design system
 
-Clinical, calm, trustworthy. Operational software for a Philippine private clinic, viewed for hours under fluorescent light. Not a SaaS marketing dashboard and not hospitality-styled.
+Operational clinic software on the **Vuexy** design system: soft sky-blue primary (`#2F74B3` solid, `#4B97DE` accent), orange and pink accents, Public Sans, 6px radius, elevated cards on a tinted canvas.
 
-**Source of truth for tokens, surfaces, and closed/open design decisions:** [`docs/architecture/design-language.md`](docs/architecture/design-language.md).
+**Tokens and inventory:** [`docs/architecture/design-system.md`](docs/architecture/design-system.md) (measured Vuexy audit).
+**Closed decisions and templates:** [`docs/architecture/design-language.md`](docs/architecture/design-language.md).
+**Pass/fail:** `.cursor/rules/design-system.mdc`. Review: `.agent/skills/design-review/SKILL.md`.
+**Plan:** [`docs/workflow/planned/vuexy-design-system-ground-up-redesign.md`](docs/workflow/planned/vuexy-design-system-ground-up-redesign.md).
 
-Pass/fail assertions: `.cursor/rules/anti-slop-design.mdc`. Review procedure: `.agent/skills/design-review/SKILL.md`. Historical TailAdmin extraction (do not copy from it): [`docs/architecture/design-system.md`](docs/architecture/design-system.md).
+Product name in the UI: **KameDesk**. We recreate Vuexy's system in our React/Tailwind code. We do not copy Vuexy source, illustrations, or logo.
 
 ## Principles
 
-- **Decisions, not defaults.** Every visual element has a named choice and a rejected alternative. Unspecified defaults are slop, even when tidy.
-- **Clarity over decoration.** Front desk and doctors work under time pressure.
-- **One layout primitive.** Dense, divider-separated rows. Cards are last resort (escalation ladder: spacing → divider → section → card).
-- **Hierarchy without color.** Size, weight, and position first. A screen that collapses in grayscale has failed.
-- **Domain before chrome.** Elapsed wait, identity disambiguation, and the next action beat metric chips and trend charts on operational screens.
-- **Minimal copy.** `ui-minimal-copy.mdc` wins. Page descriptions that restate the title are banned (B7).
+- **Match Vuexy grammar.** Cards on `#F3F7FB`, shadow-md, no card border. List, detail, editor, and settings templates.
+- **Domain first.** Live wait, identity, allergies, money formatting beat decorative chrome.
+- **AA is non-negotiable.** Solid primary fills and link text use `#2F74B3` (white text 4.9:1, 4.6:1 on the canvas). Tonal chips use darker on-tonal text in light mode.
+- **Minimal copy.** `ui-minimal-copy.mdc` / `human-copy.mdc`. Sentence case. No emoji in UI.
+- **Gradients only where allowed:** active sidebar item, landing hero, auth illustration panel.
 
-## Brand hue
+## Brand
 
-**Not ratified.** Three directions were piloted on the waiting room (clinical slate/teal, institutional navy/ochre, botanical forest/sage). None was chosen. `apps/web/src/styles.css` still holds leftover TailAdmin indigo. That is a holding pattern.
+| Role                                                 | Value     |
+| ---------------------------------------------------- | --------- |
+| Primary / primary strong (buttons, links, switches)  | `#2F74B3` |
+| Sky accent (logo tile, selected menu, rings, charts) | `#4B97DE` |
+| Sky light (selected menu gradient end)               | `#84B9EF` |
+| On-tonal text                                        | `#1C588C` |
+| Warning (orange)                                     | `#FF9F43` |
+| Error (pink-red)                                     | `#FF4C51` |
+| Success                                              | `#28C76F` |
+| Info                                                 | `#00BAD1` |
+| Canvas (light)                                       | `#F3F7FB` |
+| Surface                                              | `#FFFFFF` |
+| Ink heading                                          | `#22344A` |
 
-Next visual pilot: **Today** (`/dashboard`). Do not pick a hue from this file.
+Dark: charcoal with a faint cool cast, not navy. Canvas `#0F1319`, surface `#181E25`, raised `#242A32`, border `#313740`, ink `#DFE3EA`, primary text `#5FA4E6`. Surfaces stay near-neutral (OKLCH chroma under 0.015); blue comes from the selected menu, buttons, links, focus, and charts. The assistant band uses the same graphite (`#11161D` in light mode, `#0A0F14` in dark).
 
-Indigo and violet stay off the table.
+**Why two blues.** White text needs about 4.5:1, which caps a solid fill near `#2F74B3`. A pastel blue cannot carry it (about 2.3:1). So text-bearing fills use the calm solid, and the light sky `#4B97DE` goes where no text sits on it: logo tile, selected-menu gradient, focus ring, charts, glows. To make buttons lighter, set `--primary-foreground` to a deep navy (`#0F2A44`) and `--primary-strong` to `#78B7F0` (6.9:1).
+
+## Identity
+
+The mark is a two-piece care cross on a rounded blue tile: radius 32 of 100, cross scaled to 88% so it keeps padding on every side. `ProductMark` renders three variants: `tile` (app icon, default), `mark` (on a brand surface), `mono` (currentColor watermark). Assets, regeneration and metadata live in [`docs/architecture/brand-assets.md`](docs/architecture/brand-assets.md). Do not add a second background square, border or shadow behind the tile.
+
+## Action buttons
+
+One hierarchy across the app:
+
+- **Solid primary**: the main action in a region (`Book`, `Save`, `New`, `Issue`, `Invite`). One per page or card header.
+- **Outline secondary**: exports, imports, filters, `Add` controls, and other supporting actions.
+- **Ghost / text tertiary**: cancel, back, remove, row overflow, and inline navigation.
+- **Destructive**: deleting or deactivating clinical/billing records.
+- **Row actions**: `size="sm"` inside tables and compact lists. Never use the default page-button size in a data row.
+- **Exports**: always `outline` with a download icon and the label **Export CSV**.
+
+Do not render the same action with different variants on different pages. If an `Add` is outline on one form, it is outline on every form.
 
 ## Typography
 
-- UI: **IBM Plex Sans** via `font-sans` (loaded in `__root.tsx`).
-- Mono: **IBM Plex Mono** (`font-mono`) for IDs, timestamps, audit/document preview.
-- Ratio ≤ 1.25. 14px minimum for readable desktop text; 13px metadata only; inputs never below 16px.
-- No weight below 400. Large text (≥24px) takes negative letter-spacing.
+- UI: **Public Sans** 300–700 (`font-sans`).
+- Mono: **IBM Plex Mono** only for document/audit previews (`font-mono`).
+- Base body 15px / 22.5px. Inputs 16px below `sm`.
+- Utilities: `text-h1`…`text-h6`, `text-body-1`, `text-body-2`, `text-caption`, `text-overline`.
 
-## Numbers
+## Layout
 
-Columns, live timers, and money: `font-variant-numeric: lining-nums tabular-nums`. Financial surfaces also `slashed-zero`. Do not apply tabular figures to running prose.
+- Sidebar 260px (`xl`), 71px rail (`lg`), bottom tab bar below `lg`.
+- Fixed navbar 64px, flush to the content column (no floating card), bottom border.
+- Content gutters 24px, max width 1440px.
+- Cards: radius 6, padding 24px, shadow-md, no border. Outlined inner panel allowed (1px border, no shadow).
+- Detail overview blocks use `DetailSection` (titled raised card + divided header). Do not leave forms bare on the canvas.
 
 ## Status
 
-Two channels minimum (shape + text). Categorical/appointment-type colors exclude red. Red is status only. A status _change_ is more than a hue swap.
+Two channels (color + shape/icon). Tonal label chips. Remap: Scheduled secondary, Confirmed primary, Arrived warning, In consult info, Completed success, Cancelled secondary, No show error, Rescheduled info.
 
 ## Motion
 
-Frequency decides whether to animate at all: 100+/day = none; occasional = standard; rare = the delight budget. Route changes ≤180ms or absent. Hard ceiling 300ms. Only `transform` and `opacity`. `prefers-reduced-motion` on every animation. Tokens: `apps/web/src/lib/motion.ts` (values retune in Phase 47; new work follows these rules, not the old 300ms page tier).
+Hard ceiling 300ms. Route change ≤180ms or none. Only `transform` and `opacity`. `prefers-reduced-motion` required. Tokens: `apps/web/src/lib/motion.ts`.
 
-## Components
+## Icons
 
-shadcn/ui primitives in `apps/web/src/components/ui/`. Feature UI in `apps/web/src/features/`. Waiting-room Kanban is the reference operational surface.
-
-### Pointer contract
-
-Every interactive control shows `cursor: pointer` (disabled: `not-allowed`).
-
-### Don'ts
-
-No pastel KPI icon chips on Today. No `Stethoscope` / `Armchair` / `Bot` / `Sparkles`. No gradients, glassmorphism, confetti, glow. No card-in-card. No page-level horizontal scroll at 375px. Touch targets ≥44×44px.
+Tabler via `apps/web/src/components/icons`. One concept to one icon. No Lucide after cleanup.
 
 ## Agent prompt guide
 
-- Review a screen: `/dd-design-review /dashboard/...` or invoke the `design-review` skill.
-- New container: climb the escalation ladder; do not start with `Card`.
-- New number in a column or a live timer: `lining-nums tabular-nums`.
-- New motion: frequency first, then duration. `useReducedMotion()`.
-- New copy: omit unless the screen is unusable without it (`ui-minimal-copy.mdc`).
+- Review: `/dd-design-review /dashboard/...`
+- New screen: pick a page template from `design-language.md`.
+- New number column or timer: `lining-nums tabular-nums` (finance: also `slashed-zero`).
+- New copy: omit unless the screen is unusable without it.
+- Gradients: only sidebar active, landing hero, auth panel.

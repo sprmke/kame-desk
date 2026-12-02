@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
-import { CheckIcon, MinusIcon } from "lucide-react";
+import { IconCheck, IconMinus } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
 function Checkbox({
@@ -22,8 +22,8 @@ function Checkbox({
       {...props}
     >
       <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current data-[state=indeterminate]:[&_.checkbox-check]:hidden data-[state=indeterminate]:[&_.checkbox-minus]:block">
-        <CheckIcon className="checkbox-check size-3 stroke-[3]" />
-        <MinusIcon className="checkbox-minus hidden size-3 stroke-[3]" />
+        <IconCheck className="checkbox-check size-3 stroke-[3]" />
+        <IconMinus className="checkbox-minus hidden size-3 stroke-[3]" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );
@@ -47,7 +47,7 @@ function CheckboxDisplay({
         className,
       )}
     >
-      {checked ? <CheckIcon className="size-3 stroke-[3]" aria-hidden /> : null}
+      {checked ? <IconCheck className="size-3 stroke-[3]" aria-hidden /> : null}
     </span>
   );
 }

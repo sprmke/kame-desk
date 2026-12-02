@@ -4,11 +4,14 @@
 
 ## Behavior
 
-- Persistent identity rail: name, patient number, allergies summary, and outstanding balance stay visible across tabs. Avatar initials sit beside the name.
+- Persistent identity rail on `lg+`: name, patient number, allergies summary, and outstanding balance stay visible across tabs. Below `lg` the clinical content comes first and the identity, membership, and eligibility cards follow it.
+- The page title carries patient number, age/sex, and contact. Section switching uses the seven-tab pill strip on desktop and a full-width section picker on phones.
+- **Book** stays in the header. Below `lg`, **Document**, **Invoice**, and **Prescription** live in the header overflow menu.
 - **Records** (`/dashboard/patients/:patientId/records`): saved SOAP charts (latest version per visit), labs/imaging with results, and uploaded files. Charts open `/dashboard/appointments/:appointmentId/soap`. Appointments with no SOAP do not appear. Secretary sees chart rows only with `soap:read`.
 - **Documents** (`/dashboard/patients/:patientId/documents`): certificates and referral letters. Lab requests stay in generate; lab results live on Records.
-- Editable demographics: contact and HMO (provider, member ID). Sections use headings, not bordered cards.
-- Structured medical editor: allergy/medication/condition/vaccine chips, `allergies_reviewed` checkbox. No JSON textarea.
+- Editable demographics: contact and HMO (provider, member ID). All patient tabs use a single `DetailSection` raised card per block (no nested cards, no floating section titles).
+- Structured medical editor: allergy/medication/condition/vaccine chips, `allergies_reviewed` checkbox. No JSON textarea. Merge asks for confirm before running.
+- Empty lists center inside the section card; primary create actions sit in the card header (`New Rx`, `New invoice`, `New`).
 - Timeline tab: prescriptions, invoices, and documents.
 - Vitals stay on Overview. Labs, files, and charts sit on Records. Timeline, prescriptions, invoices, and documents each use a compact `EmptyState` (with a create CTA where it applies) inside the same card as the filled list.
 - **Invoice** link to create/issue a bill; billing section lists invoices with balance, a compact eligibility check widget (`PatientEligibilityCard`, Phase 33) showing the latest HMO/PhilHealth eligibility status and a form to request a new one, and a **Membership** card (`PatientMembershipCard`, Phase 38): shows the patient's active plan, renewal date, and usage-this-period, with a **Cancel membership** action; when the patient has no active membership, a plan picker + **Enroll** button lists the clinic's active membership plans.

@@ -1,18 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { DocumentTemplatesPage } from "@/features/documents/pages/DocumentTemplatesPage";
 
 export const Route = createFileRoute("/dashboard/settings/document-templates")({
   component: DocumentTemplatesSettingsRoute,
 });
 
-// The page body is shared with the Documents section, which supplies its own
-// fixed header. Under Settings the route provides the heading instead.
+// The page body supplies its own card heading, so both the Settings and
+// Documents entries render the same titled card.
 function DocumentTemplatesSettingsRoute() {
-  return (
-    <div>
-      <PageHeader title="Document templates" />
-      <DocumentTemplatesPage />
-    </div>
-  );
+  return <DocumentTemplatesPage />;
 }

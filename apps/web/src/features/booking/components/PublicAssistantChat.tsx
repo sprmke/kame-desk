@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send, X } from "lucide-react";
+import { IconSend, IconX } from "@tabler/icons-react";
 import { AssistantMark } from "@/components/brand/AssistantMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,7 +77,7 @@ export function PublicAssistantChat({ slug }: Props) {
   return (
     <div className="fixed bottom-4 right-4 z-20">
       {open && (
-        <div className="mb-2 flex w-80 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-theme-lg">
+        <div className="mb-2 flex w-80 flex-col overflow-hidden rounded-sm border border-border bg-card shadow-theme-lg">
           <div className="flex items-center justify-between border-b border-border px-3 py-2">
             <span className="text-sm font-medium text-foreground">
               Ask a question
@@ -89,7 +89,7 @@ export function PublicAssistantChat({ slug }: Props) {
               className="size-7"
               onClick={() => setOpen(false)}
             >
-              <X className="size-4" />
+              <IconX className="size-4" />
             </Button>
           </div>
           <div className="flex max-h-64 flex-col gap-2 overflow-y-auto p-3 text-sm">
@@ -103,8 +103,8 @@ export function PublicAssistantChat({ slug }: Props) {
                 key={i}
                 className={
                   m.role === "user"
-                    ? "self-end rounded-lg bg-primary px-3 py-1.5 text-primary-foreground"
-                    : "self-start rounded-lg bg-secondary px-3 py-1.5 text-foreground"
+                    ? "self-end rounded-sm bg-primary px-3 py-1.5 text-primary-foreground"
+                    : "self-start rounded-sm bg-secondary px-3 py-1.5 text-foreground"
                 }
               >
                 {m.content}
@@ -125,7 +125,7 @@ export function PublicAssistantChat({ slug }: Props) {
               disabled={pending}
               onClick={() => void send()}
             >
-              <Send className="size-4" />
+              <IconSend className="size-4" />
             </Button>
           </div>
         </div>

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * of their own; the shell already provides one.
  */
 const WIDTH_CLASS = {
-  default: "max-w-6xl",
+  default: "max-w-[1440px]",
   narrow: "max-w-2xl",
 } as const;
 

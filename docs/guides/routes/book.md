@@ -34,4 +34,4 @@ None (public). Scoped by clinic slug only.
 
 ## Host-facing knowledge
 
-Share the **Public link** from the staff calendar. Patients pick a date and time without calling. If **Auto-confirm public bookings** is off, requests stay Scheduled until staff confirms.
+Share the booking link from **Public booking** on the Schedule header. Patients pick a date and time without calling. If **Auto-confirm** is off, requests stay Scheduled until staff confirms.

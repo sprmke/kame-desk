@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Mic, Square } from "lucide-react";
+import { IconMicrophone, IconSquare } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -110,12 +110,12 @@ export function SoapRecordingPanel({
               disabled={disabled || busy}
               onClick={() => startRecording()}
             >
-              <Mic className="size-4" />
+              <IconMicrophone className="size-4" />
               Record
             </Button>
           ) : (
             <Button type="button" size="sm" onClick={() => stopRecording()}>
-              <Square className="size-4" />
+              <IconSquare className="size-4" />
               Stop
             </Button>
           )}

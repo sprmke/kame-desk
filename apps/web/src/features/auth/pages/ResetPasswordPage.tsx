@@ -28,13 +28,13 @@ export function ResetPasswordPage({ token }: { token: string }) {
   if (!token) {
     return (
       <AuthLayout title="Reset password">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-body-1 text-muted-foreground">
           This reset link is missing or invalid.
         </p>
-        <p className="mt-6 text-center text-sm">
+        <p className="mt-6 text-center text-body-1">
           <Link
             to="/forgot-password"
-            className="font-medium text-primary hover:underline"
+            className="font-medium text-[var(--primary-strong)] hover:underline"
           >
             Request a new link
           </Link>
@@ -61,7 +61,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
           <FieldError>{form.formState.errors.password?.message}</FieldError>
         </Field>
         {reset.isError && (
-          <p className="text-sm text-destructive">
+          <p className="text-body-1 text-destructive">
             {reset.error instanceof ApiError
               ? reset.error.message
               : "Reset failed. Request a new link."}

@@ -97,10 +97,7 @@ function scanFile(fileRel, source, findings) {
     }
 
     let m;
-    const statRe = /\bStatCard\b/g;
-    while ((m = statRe.exec(source))) {
-      addFinding(findings, fileRel, "B1", m.index, source, "StatCard");
-    }
+    // B1 (pastel StatCard ban) retired — Vuexy uses tonal stat cards (V2/V5).
 
     const descRe = /<PageHeader[\s\S]{0,400}?\bdescription=/g;
     while ((m = descRe.exec(source))) {
@@ -154,6 +151,28 @@ function scanFile(fileRel, source, findings) {
         source,
         "money/number formatting without tabular-nums in this file",
       );
+    }
+
+    if (/from\s+["']lucide-react["']/.test(source)) {
+      addFinding(
+        findings,
+        fileRel,
+        "V7",
+        source.indexOf("lucide-react"),
+        source,
+        "lucide-react import (use @/components/icons)",
+      );
+    }
+
+    const gradientRe = /(?:bg-gradient-|linear-gradient\()/g;
+    const allowedGradientFiles =
+      /AuthLayout|LandingPage|FrontTemplate|vuexyApexTheme|AppSidebar|styles\.css/.test(
+        fileRel,
+      );
+    if (!allowedGradientFiles) {
+      while ((m = gradientRe.exec(source))) {
+        addFinding(findings, fileRel, "V6", m.index, source, m[0]);
+      }
     }
   }
 

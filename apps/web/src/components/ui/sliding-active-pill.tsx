@@ -11,7 +11,7 @@ type Props = {
 export function SlidingActivePill({ bounds, className }: Props) {
   const reducedMotion = useReducedMotion();
   const classNames = cn(
-    "pointer-events-none absolute z-0 rounded-md bg-card shadow-theme-xs",
+    "pointer-events-none absolute z-0 rounded-sm bg-card shadow-theme-sm",
     className,
   );
 

@@ -6,7 +6,7 @@
 
 Owners and admins add and remove rows in the clinic service catalog used when creating invoices. Optional duration (minutes) becomes the default length when booking that type.
 
-The page is a **list only**. The catalog fills the settings content column. **New service** in the page header opens a `ResponsiveModal` (bottom sheet below `lg`, dialog at `lg+`) with name, amount, minutes, and category. Save is disabled until name and amount are filled. Closing the modal by any route (Cancel, X, Escape, overlay) resets the form. The list and the empty state both sit in a card. The empty state repeats the same action.
+The page is a **list only**. The catalog is one card titled **Services and fees**, with **New service** in the card header. The action opens a `ResponsiveModal` (bottom sheet below `lg`, dialog at `lg+`) with name, amount, minutes, and category. Save is disabled until name and amount are filled. Closing the modal by any route (Cancel, X, Escape, overlay) resets the form. The list and the empty state both sit in a card. The empty state repeats the same action.
 
 ## Save paths
 

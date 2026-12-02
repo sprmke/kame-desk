@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { MailCheck } from "lucide-react";
+import { IconMailCheck } from "@tabler/icons-react";
 import { ProductMark } from "@/components/brand/ProductMark";
 import { AuthLayout } from "@/features/auth/components/AuthLayout";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ export function PatientPortalLoginPage({ slug }: { slug: string }) {
     return (
       <AuthLayout title="Check your email or phone">
         <div className="flex flex-col items-center gap-3 py-4 text-center">
-          <MailCheck className="size-8 text-primary" aria-hidden />
+          <IconMailCheck className="size-8 text-primary" aria-hidden />
           <p className="text-sm text-muted-foreground">
             If that matches a record on file, we sent a one-time login link. It
             expires in 15 minutes.
@@ -62,8 +62,8 @@ export function PatientPortalLoginPage({ slug }: { slug: string }) {
         </Button>
       </form>
       <div className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-        <ProductMark className="size-3.5" />
-        <span>Powered by DoctorDesk</span>
+        <ProductMark className="size-4" />
+        <span>Powered by KameDesk</span>
       </div>
     </AuthLayout>
   );

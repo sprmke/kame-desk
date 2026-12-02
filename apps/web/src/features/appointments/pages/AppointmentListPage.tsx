@@ -6,7 +6,11 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { type ReactNode } from "react";
-import { CalendarDays, CalendarPlus, Notebook } from "lucide-react";
+import {
+  IconCalendarEvent,
+  IconCalendarPlus,
+  IconNotebook,
+} from "@tabler/icons-react";
 import { api, type Appointment } from "@/lib/apiClient";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
 import { DateRangePicker } from "@/components/ui/date-picker";
@@ -34,6 +38,7 @@ import {
 import { SeriesScopeDialog } from "@/features/appointments/components/SeriesScopeDialog";
 import { AppointmentCalendarBoard } from "@/features/appointments/calendar/components/AppointmentCalendarBoard";
 import { SectionHeaderActions } from "@/components/layout/SectionHeaderActions";
+import { ListTemplate } from "@/components/layout/templates";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusIndicator } from "@/components/StatusIndicator";
@@ -46,6 +51,7 @@ import {
 import { useIsBelowLg, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 import { useListSearch } from "@/hooks/useListSearch";
 import {
+  ListPageCard,
   ListSortHeader,
   ListStack,
   ListTableShell,
@@ -83,7 +89,14 @@ function AppointmentRowBody({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium text-foreground">
-            {appointment.patient_name ?? "Patient"} ·{" "}
+            <Link
+              to="/dashboard/patients/$patientId"
+              params={{ patientId: appointment.patient_id }}
+              className="hover:text-primary hover:underline"
+            >
+              {appointment.patient_name ?? "Patient"}
+            </Link>
+            {" · "}
             {appointment.doctor_name ?? "Doctor"}
           </p>
           <p className="text-sm text-muted-foreground">
@@ -112,7 +125,7 @@ function AppointmentRowBody({
             to="/dashboard/appointments/$appointmentId/soap"
             params={{ appointmentId: appointment.id }}
           >
-            <Notebook className="size-4" />
+            <IconNotebook className="size-4" />
             SOAP
           </Link>
         </Button>
@@ -258,21 +271,21 @@ export function AppointmentListPage() {
   );
 
   return (
-    <div>
+    <ListTemplate>
       <SectionHeaderActions>
         <Button asChild>
           <Link
             to="/dashboard/appointments/new"
             search={{ patientId: undefined }}
           >
-            <CalendarPlus className="size-4" />
-            New appointment
+            <IconCalendarPlus aria-hidden />
+            Book
           </Link>
         </Button>
       </SectionHeaderActions>
 
       {(publicRequests?.items ?? []).length > 0 && (
-        <Card className="mb-4">
+        <Card>
           <CardHeader>
             <CardTitle>Public requests</CardTitle>
           </CardHeader>
@@ -301,120 +314,130 @@ export function AppointmentListPage() {
         </Card>
       )}
 
-      <ManagedList
-        entityLabel="appointments"
-        total={total}
-        page={list.page}
-        limit={list.limit}
-        view={list.view}
-        views={APPOINTMENT_VIEWS}
-        onViewChange={list.setView}
-        onPageChange={list.setPage}
-        onLimitChange={list.setLimit}
-        sort={list.sort}
-        sortOptions={APPOINTMENT_SORTS}
-        onSortChange={list.setSort}
-        searchPlaceholder={FORM_PLACEHOLDERS.searchAppointments}
-        searchValue={list.q}
-        onSearchChange={list.setQuery}
-        leading={statusSelect}
-        refine={refineFilters}
-        refineCount={refineCount}
-        onClearFilters={() =>
-          list.setParams({
-            status: undefined,
-            from: undefined,
-            to: undefined,
-            page: 1,
-          })
-        }
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        onRetry={() => refetch()}
-        hidePagination={isCalendar}
-        hideTableView={list.hideTableView}
-        empty={<EmptyState icon={CalendarDays} heading="No appointments" />}
-      >
-        {isLoading ? (
-          <ListTableShell>
-            <AppointmentListSkeleton />
-          </ListTableShell>
-        ) : isCalendar ? (
-          <AppointmentCalendarBoard appointments={items} />
-        ) : list.view === "table" ? (
-          <ListTableShell>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <ListSortHeader
-                      label="When"
-                      column="start"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Patient"
-                      column="patient"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>Doctor</TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Status"
-                      column="status"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((a) => (
-                  <TableRow key={a.id}>
-                    <TableCell className="text-muted-foreground">
-                      {formatManila(a.scheduled_start)}
-                    </TableCell>
-                    <TableCell className="font-medium text-foreground">
-                      {a.patient_name ?? "Patient"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {a.doctor_name ?? "Doctor"}
-                    </TableCell>
-                    <TableCell>
-                      <StatusIndicator status={a.appointment_status} />
-                    </TableCell>
-                    <TableCell>
-                      <AppointmentRowActions appointment={a} />
-                    </TableCell>
+      <ListPageCard>
+        <ManagedList
+          entityLabel="appointments"
+          total={total}
+          page={list.page}
+          limit={list.limit}
+          view={list.view}
+          views={APPOINTMENT_VIEWS}
+          onViewChange={list.setView}
+          onPageChange={list.setPage}
+          onLimitChange={list.setLimit}
+          sort={list.sort}
+          sortOptions={APPOINTMENT_SORTS}
+          onSortChange={list.setSort}
+          searchPlaceholder={FORM_PLACEHOLDERS.searchAppointments}
+          searchValue={list.q}
+          onSearchChange={list.setQuery}
+          leading={statusSelect}
+          refine={refineFilters}
+          refineCount={refineCount}
+          onClearFilters={() =>
+            list.setParams({
+              status: undefined,
+              from: undefined,
+              to: undefined,
+              page: 1,
+            })
+          }
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          onRetry={() => refetch()}
+          hidePagination={isCalendar}
+          hideTableView={list.hideTableView}
+          empty={
+            <EmptyState icon={IconCalendarEvent} heading="No appointments" />
+          }
+        >
+          {isLoading ? (
+            <ListTableShell>
+              <AppointmentListSkeleton />
+            </ListTableShell>
+          ) : isCalendar ? (
+            <AppointmentCalendarBoard appointments={items} />
+          ) : list.view === "table" ? (
+            <ListTableShell>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>
+                      <ListSortHeader
+                        label="When"
+                        column="start"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Patient"
+                        column="patient"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>Doctor</TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Status"
+                        column="status"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ListTableShell>
-        ) : (
-          <ListStack>
-            {items.map((a) => (
-              <li key={a.id} className="native-press">
-                {isBelowLg && !reducedMotion ? (
-                  <SwipeAppointmentRow appointment={a} />
-                ) : (
-                  <AppointmentRowBody
-                    appointment={a}
-                    extra={<AppointmentRowActions appointment={a} />}
-                  />
-                )}
-              </li>
-            ))}
-          </ListStack>
-        )}
-      </ManagedList>
-    </div>
+                </TableHeader>
+                <TableBody>
+                  {items.map((a) => (
+                    <TableRow key={a.id}>
+                      <TableCell className="text-muted-foreground">
+                        {formatManila(a.scheduled_start)}
+                      </TableCell>
+                      <TableCell className="font-medium text-foreground">
+                        <Link
+                          to="/dashboard/patients/$patientId"
+                          params={{ patientId: a.patient_id }}
+                          className="hover:text-primary hover:underline"
+                        >
+                          {a.patient_name ?? "Patient"}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {a.doctor_name ?? "Doctor"}
+                      </TableCell>
+                      <TableCell>
+                        <StatusIndicator status={a.appointment_status} />
+                      </TableCell>
+                      <TableCell className="w-12">
+                        <AppointmentRowActions appointment={a} showSoap />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </ListTableShell>
+          ) : (
+            <ListStack>
+              {items.map((a) => (
+                <li key={a.id} className="native-press">
+                  {isBelowLg && !reducedMotion ? (
+                    <SwipeAppointmentRow appointment={a} />
+                  ) : (
+                    <AppointmentRowBody
+                      appointment={a}
+                      extra={<AppointmentRowActions appointment={a} />}
+                    />
+                  )}
+                </li>
+              ))}
+            </ListStack>
+          )}
+        </ManagedList>
+      </ListPageCard>
+    </ListTemplate>
   );
 }

@@ -2,11 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import {
   SettingsRow,
   SettingsSection,
 } from "@/components/settings/SettingsSection";
+import { Button } from "@/components/ui/button";
 
 export function BillingPlanPage() {
   const clinicId = getClinicId();
@@ -29,13 +30,19 @@ export function BillingPlanPage() {
 
   return (
     <div>
-      <PageHeader title="Billing plan" />
-      <SettingsSection>
+      <SettingsSection
+        title="Billing plan"
+        action={
+          <Button asChild variant="outline" size="sm">
+            <Link to="/pricing">View plans</Link>
+          </Button>
+        }
+      >
         <SettingsRow label="Plan">
-          <span className="capitalize">{planKey}</span>
+          <span>{formatStatusLabel(planKey)}</span>
         </SettingsRow>
         <SettingsRow label="Status">
-          <span className="capitalize">{status}</span>
+          <span>{formatStatusLabel(status)}</span>
         </SettingsRow>
       </SettingsSection>
       {org?.enrolled_clinics?.length ? (
@@ -47,20 +54,14 @@ export function BillingPlanPage() {
                 className="flex items-center justify-between gap-2 py-2"
               >
                 <span>{row.clinic_name}</span>
-                <span className="text-muted-foreground capitalize">
-                  {row.status === "pending_enrollment" ? "Pending" : row.status}
+                <span className="text-muted-foreground">
+                  {formatStatusLabel(row.status)}
                 </span>
               </li>
             ))}
           </ul>
         </SettingsSection>
       ) : null}
-      <Link
-        to="/pricing"
-        className="text-sm font-medium text-primary hover:underline"
-      >
-        View plans
-      </Link>
     </div>
   );
 }

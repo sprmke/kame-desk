@@ -66,10 +66,14 @@ export function ListMobileToolbar({
   view?: ReactNode;
 }) {
   return (
-    <div className="flex w-full min-w-0 items-center gap-2 lg:hidden">
-      <div className="min-w-0 flex-1">{search}</div>
-      {filters}
-      {view}
+    <div className="flex w-full min-w-0 flex-col gap-2 lg:hidden">
+      <div className="w-full min-w-0">{search}</div>
+      {filters || view ? (
+        <div className="flex w-full min-w-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">{filters}</div>
+          <div className="flex shrink-0 items-center gap-2">{view}</div>
+        </div>
+      ) : null}
     </div>
   );
 }

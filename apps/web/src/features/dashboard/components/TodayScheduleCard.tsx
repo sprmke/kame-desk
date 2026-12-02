@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays } from "lucide-react";
+import { IconCalendarEvent } from "@tabler/icons-react";
 import type { Appointment } from "@/lib/apiClient";
-import { Badge } from "@/components/ui/badge";
+import { InitialsAvatar } from "@/components/PersonIdentity";
+import { Chip } from "@/components/ui/chip";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,18 +18,18 @@ import {
 } from "../lib/dashboardStats";
 import { DashboardCardHeader } from "./DashboardCardHeader";
 
-const statusVariant: Record<
+const statusTone: Record<
   string,
-  "success" | "warning" | "info" | "default" | "brand" | "error"
+  "success" | "warning" | "info" | "primary" | "error" | "secondary"
 > = {
   Confirmed: "success",
   Scheduled: "info",
   Arrived: "warning",
-  "In Consultation": "brand",
+  "In Consultation": "primary",
   Completed: "success",
   "No Show": "warning",
   Cancelled: "error",
-  Rescheduled: "default",
+  Rescheduled: "secondary",
 };
 
 export function TodayScheduleCard({
@@ -54,7 +55,7 @@ export function TodayScheduleCard({
           </div>
         ) : items.length === 0 ? (
           <EmptyState
-            icon={CalendarDays}
+            icon={IconCalendarEvent}
             heading="No appointments today"
             size="sm"
             className="m-auto py-4"
@@ -68,25 +69,29 @@ export function TodayScheduleCard({
                 to="/dashboard/appointments/$appointmentId/soap"
                 params={{ appointmentId: appt.id }}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 text-sm native-press hover:bg-secondary",
-                  appt.id === nextId && "bg-brand-50/80 dark:bg-accent/40",
+                  "flex min-h-12 items-center gap-3 rounded-sm px-2 py-2 text-body-1 native-press hover:bg-secondary",
+                  appt.id === nextId && "bg-tonal-primary",
                 )}
               >
-                <span className="w-14 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                <span className="w-14 shrink-0 text-body-2 tabular-nums text-muted-foreground dd-nums">
                   {formatManilaTime(appt.scheduled_start)}
                 </span>
+                <InitialsAvatar
+                  name={appt.patient_name ?? "Patient"}
+                  className="size-9 text-[12px]"
+                />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-foreground">
+                  <p className="truncate font-medium text-heading">
                     {appt.patient_name ?? "Patient"}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">
+                  <p className="truncate text-body-2 text-muted-foreground">
                     {appt.doctor_name ?? "Doctor"}
                     {appt.reason_for_visit ? ` · ${appt.reason_for_visit}` : ""}
                   </p>
                 </div>
-                <Badge variant={statusVariant[status] ?? "default"} dot>
+                <Chip tone={statusTone[status] ?? "secondary"} size="sm" dot>
                   {status}
-                </Badge>
+                </Chip>
               </Link>
             );
           })

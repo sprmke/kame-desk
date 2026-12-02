@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { IconMoon, IconSun } from "@tabler/icons-react";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { cn } from "@/lib/utils";
 
@@ -25,22 +25,22 @@ export function ThemeToggle({ className }: Props) {
       onClick={toggleTheme}
       disabled={!mounted}
       className={cn(
-        "relative inline-flex size-11 min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-theme-xs",
+        "relative inline-flex size-[38px] min-h-[38px] min-w-[38px] items-center justify-center rounded-sm border border-border bg-card text-muted-foreground shadow-theme-xs",
         "transition-colors duration-150 ease-theme hover:bg-secondary hover:text-foreground",
-        "focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none",
+        "focus-visible:ring-[3px] focus-visible:ring-primary/20 focus-visible:outline-none",
         className,
       )}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Light mode" : "Dark mode"}
     >
-      <Sun
+      <IconSun
         className={cn(
           "size-4 transition-all duration-150 ease-theme",
           isDark ? "rotate-0 scale-100" : "rotate-90 scale-0",
         )}
         aria-hidden
       />
-      <Moon
+      <IconMoon
         className={cn(
           "absolute size-4 transition-all duration-150 ease-theme",
           isDark ? "rotate-90 scale-0" : "rotate-0 scale-100",

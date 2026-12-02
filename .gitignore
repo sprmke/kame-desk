@@ -54,6 +54,11 @@ backups/*
 !backups/README.md
 !backups/.gitkeep
 
+# Local design-skill installs (pnpm run setup:design-skills)
+.agents/
+apps/web/.impeccable/
+skills-lock.json
+
 # Cursor / Claude / OpenCode local artifacts
 .cursor/environment.json
 .claude/settings.local.json

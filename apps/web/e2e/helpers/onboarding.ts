@@ -27,7 +27,8 @@ export async function completeOnboarding(page: Page) {
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByLabel("Specialty")).toBeVisible();
-  await page.getByLabel("Specialty").fill("General Practice");
+  await page.getByLabel("Specialty").click();
+  await page.getByRole("option", { name: "General practitioner" }).click();
   await page.getByLabel("PRC license").fill("PRC-123");
   await page.getByLabel("Consultation fee").fill("500");
   await page.getByRole("button", { name: "Continue" }).click();

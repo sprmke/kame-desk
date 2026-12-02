@@ -7,7 +7,9 @@ import {
 } from "@tanstack/react-query";
 import { api } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
-import { RotateCcw } from "lucide-react";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
+import { IconRotateClockwise } from "@tabler/icons-react";
+import { ListTemplate } from "@/components/layout/templates";
 import { EmptyState } from "@/components/EmptyState";
 import { RecallsSkeleton } from "@/components/skeletons/PageSkeletons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,6 +34,7 @@ import {
   ListSortHeader,
   ListStack,
   ListTableShell,
+  ListPageCard,
   ManagedList,
 } from "@/components/list";
 import type { ListViewMode } from "@/lib/list/viewMode";
@@ -131,120 +134,122 @@ export function RecallsPage() {
   }
 
   return (
-    <div>
-      <ManagedList
-        entityLabel="recalls"
-        total={total}
-        page={list.page}
-        limit={list.limit}
-        view={list.view}
-        views={RECALL_VIEWS}
-        onViewChange={list.setView}
-        onPageChange={list.setPage}
-        onLimitChange={list.setLimit}
-        sort={list.sort}
-        sortOptions={RECALL_SORTS}
-        onSortChange={list.setSort}
-        searchPlaceholder="Search patient or source"
-        searchValue={list.q}
-        onSearchChange={list.setQuery}
-        leading={
-          <Select
-            value={status}
-            onValueChange={(value) =>
-              list.setParams({ status: value, page: 1 })
-            }
-          >
-            <SelectTrigger
-              className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
-              aria-label="Status"
+    <ListTemplate>
+      <ListPageCard title="Recalls">
+        <ManagedList
+          entityLabel="recalls"
+          total={total}
+          page={list.page}
+          limit={list.limit}
+          view={list.view}
+          views={RECALL_VIEWS}
+          onViewChange={list.setView}
+          onPageChange={list.setPage}
+          onLimitChange={list.setLimit}
+          sort={list.sort}
+          sortOptions={RECALL_SORTS}
+          onSortChange={list.setSort}
+          searchPlaceholder="Search patient or source"
+          searchValue={list.q}
+          onSearchChange={list.setQuery}
+          leading={
+            <Select
+              value={status}
+              onValueChange={(value) =>
+                list.setParams({ status: value, page: 1 })
+              }
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="contacted">Contacted</SelectItem>
-              <SelectItem value="booked">Booked</SelectItem>
-              <SelectItem value="dismissed">Dismissed</SelectItem>
-            </SelectContent>
-          </Select>
-        }
-        refineCount={status !== "pending" ? 1 : 0}
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        onRetry={() => refetch()}
-        hideTableView={list.hideTableView}
-        empty={
-          <EmptyState
-            icon={RotateCcw}
-            heading={
-              status === "pending" && !list.q
-                ? "No pending recalls"
-                : "No recalls found"
-            }
-            description="Follow-up dates from signed SOAP notes and recall rules appear here."
-          />
-        }
-      >
-        {isLoading ? (
-          <ListTableShell>
-            <RecallsSkeleton />
-          </ListTableShell>
-        ) : list.view === "table" ? (
-          <ListTableShell>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Patient</TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Due"
-                      column="due_date"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>Source</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell className="font-medium">
-                      {row.patient_name ?? "Patient"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {row.due_date}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {row.source}
-                    </TableCell>
-                    <TableCell>{actions(row)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ListTableShell>
-        ) : (
-          <ListStack>
-            {items.map((row) => (
-              <li
-                key={row.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
+              <SelectTrigger
+                className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
+                aria-label="Status"
               >
-                <EntityRow
-                  title={row.patient_name ?? "Patient"}
-                  subtitle={`Due ${row.due_date} · ${row.source}`}
-                />
-                {actions(row)}
-              </li>
-            ))}
-          </ListStack>
-        )}
-      </ManagedList>
-    </div>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="contacted">Contacted</SelectItem>
+                <SelectItem value="booked">Booked</SelectItem>
+                <SelectItem value="dismissed">Dismissed</SelectItem>
+              </SelectContent>
+            </Select>
+          }
+          refineCount={status !== "pending" ? 1 : 0}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          onRetry={() => refetch()}
+          hideTableView={list.hideTableView}
+          empty={
+            <EmptyState
+              icon={IconRotateClockwise}
+              heading={
+                status === "pending" && !list.q
+                  ? "No pending recalls"
+                  : "No recalls found"
+              }
+              description="Follow-up dates from signed SOAP notes and recall rules appear here."
+            />
+          }
+        >
+          {isLoading ? (
+            <ListTableShell>
+              <RecallsSkeleton />
+            </ListTableShell>
+          ) : list.view === "table" ? (
+            <ListTableShell>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Patient</TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Due"
+                        column="due_date"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>Source</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {items.map((row) => (
+                    <TableRow key={row.id}>
+                      <TableCell className="font-medium">
+                        {row.patient_name ?? "Patient"}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {row.due_date}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {formatStatusLabel(row.source)}
+                      </TableCell>
+                      <TableCell>{actions(row)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </ListTableShell>
+          ) : (
+            <ListStack>
+              {items.map((row) => (
+                <li
+                  key={row.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
+                >
+                  <EntityRow
+                    title={row.patient_name ?? "Patient"}
+                    subtitle={`Due ${row.due_date} · ${formatStatusLabel(row.source)}`}
+                  />
+                  {actions(row)}
+                </li>
+              ))}
+            </ListStack>
+          )}
+        </ManagedList>
+      </ListPageCard>
+    </ListTemplate>
   );
 }
 
@@ -274,7 +279,7 @@ export function PendingRecallsWidget() {
         {items.slice(0, 5).map((row) => (
           <div
             key={row.id}
-            className="flex justify-between rounded-lg px-2 py-2 text-sm"
+            className="flex justify-between rounded-sm px-2 py-2 text-sm"
           >
             <span className="text-foreground">
               {row.patient_name ?? "Patient"}

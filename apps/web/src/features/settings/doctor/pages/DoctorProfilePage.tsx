@@ -10,12 +10,12 @@ import {
 import { api } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
 import { specialtyKeyFromLegacyLabel } from "@/lib/doctorSpecialties";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { ImageFileDropzone } from "@/components/ui/file-dropzone";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DoctorProfileSkeleton } from "@/components/skeletons/PageSkeletons";
+import { SettingsSection } from "@/components/settings/SettingsSection";
 
 export function DoctorProfilePage() {
   const clinicId = getClinicId()!;
@@ -108,17 +108,16 @@ export function DoctorProfilePage() {
   if (!profile && !doctors) {
     return (
       <div className="w-full">
-        <PageHeader title="Doctor profile" />
-        <DoctorProfileSkeleton />
+        <SettingsSection title="Doctor profile" divided={false}>
+          <DoctorProfileSkeleton />
+        </SettingsSection>
       </div>
     );
   }
 
   return (
     <div className="w-full">
-      <PageHeader title="Doctor profile" />
       <form
-        className="flex flex-col gap-4"
         onSubmit={form.handleSubmit((values) =>
           save.mutate({
             specialty_key: values.specialty_key,
@@ -132,78 +131,86 @@ export function DoctorProfilePage() {
           }),
         )}
       >
-        <SpecialtySelect
-          specialtyKey={form.watch("specialty_key")}
-          specialtyOther={form.watch("specialty_other") ?? ""}
-          onKeyChange={(key) => {
-            form.setValue("specialty_key", key, { shouldValidate: true });
-            if (key !== "other") form.setValue("specialty_other", "");
-          }}
-          onOtherChange={(value) =>
-            form.setValue("specialty_other", value, { shouldValidate: true })
+        <SettingsSection
+          title="Doctor profile"
+          divided={false}
+          action={
+            <Button type="submit" disabled={save.isPending}>
+              {save.isPending ? "Saving…" : "Save"}
+            </Button>
           }
-          keyError={form.formState.errors.specialty_key?.message}
-          otherError={form.formState.errors.specialty_other?.message}
-        />
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="prc-license">PRC license</Label>
-          <Input id="prc-license" {...form.register("prc_license_number")} />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
+        >
+          <SpecialtySelect
+            specialtyKey={form.watch("specialty_key")}
+            specialtyOther={form.watch("specialty_other") ?? ""}
+            onKeyChange={(key) => {
+              if (!key) return;
+              form.setValue("specialty_key", key, { shouldValidate: true });
+              if (key !== "other") form.setValue("specialty_other", "");
+            }}
+            onOtherChange={(value) =>
+              form.setValue("specialty_other", value, { shouldValidate: true })
+            }
+            keyError={form.formState.errors.specialty_key?.message}
+            otherError={form.formState.errors.specialty_other?.message}
+          />
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="consultation-fee">Consultation fee</Label>
-            <Input
-              id="consultation-fee"
-              type="number"
-              step="0.01"
-              {...form.register("consultation_fee")}
+            <Label htmlFor="prc-license">PRC license</Label>
+            <Input id="prc-license" {...form.register("prc_license_number")} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="consultation-fee">Consultation fee</Label>
+              <Input
+                id="consultation-fee"
+                type="number"
+                step="0.01"
+                {...form.register("consultation_fee")}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="follow-up-fee">Follow-up fee</Label>
+              <Input
+                id="follow-up-fee"
+                type="number"
+                step="0.01"
+                {...form.register("follow_up_fee")}
+              />
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="photo">Photo</Label>
+            <ImageFileDropzone
+              id="photo"
+              accept="image/png,image/jpeg,image/webp"
+              imageUrl={photoPreview}
+              uploading={uploadingPhoto}
+              disabled={!profile}
+              emptyLabel="Upload"
+              onFileSelect={(file) => void uploadImage(file, "photo")}
+              onRemove={() => {
+                if (photoPreview) URL.revokeObjectURL(photoPreview);
+                setPhotoPreview(null);
+              }}
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="follow-up-fee">Follow-up fee</Label>
-            <Input
-              id="follow-up-fee"
-              type="number"
-              step="0.01"
-              {...form.register("follow_up_fee")}
+            <Label htmlFor="signature">Signature</Label>
+            <ImageFileDropzone
+              id="signature"
+              accept="image/png,image/jpeg,image/webp"
+              imageUrl={signaturePreview}
+              uploading={uploadingSignature}
+              disabled={!profile}
+              emptyLabel="Upload"
+              onFileSelect={(file) => void uploadImage(file, "signature")}
+              onRemove={() => {
+                if (signaturePreview) URL.revokeObjectURL(signaturePreview);
+                setSignaturePreview(null);
+              }}
             />
           </div>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="photo">Photo</Label>
-          <ImageFileDropzone
-            id="photo"
-            accept="image/png,image/jpeg,image/webp"
-            imageUrl={photoPreview}
-            uploading={uploadingPhoto}
-            disabled={!profile}
-            emptyLabel="Upload"
-            onFileSelect={(file) => void uploadImage(file, "photo")}
-            onRemove={() => {
-              if (photoPreview) URL.revokeObjectURL(photoPreview);
-              setPhotoPreview(null);
-            }}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="signature">Signature</Label>
-          <ImageFileDropzone
-            id="signature"
-            accept="image/png,image/jpeg,image/webp"
-            imageUrl={signaturePreview}
-            uploading={uploadingSignature}
-            disabled={!profile}
-            emptyLabel="Upload"
-            onFileSelect={(file) => void uploadImage(file, "signature")}
-            onRemove={() => {
-              if (signaturePreview) URL.revokeObjectURL(signaturePreview);
-              setSignaturePreview(null);
-            }}
-          />
-        </div>
-        <Button type="submit" disabled={save.isPending} className="w-fit">
-          {save.isPending ? "Saving…" : "Save"}
-        </Button>
+        </SettingsSection>
       </form>
     </div>
   );

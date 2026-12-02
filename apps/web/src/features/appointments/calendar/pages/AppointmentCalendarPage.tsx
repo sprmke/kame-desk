@@ -4,44 +4,35 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
+import luxon3Plugin from "@fullcalendar/luxon3";
 import type { EventDropArg } from "@fullcalendar/core";
 import { useMemo, useState } from "react";
-import { CalendarPlus, ExternalLink } from "lucide-react";
+import { IconCalendarPlus } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
+import { SectionHeaderActions } from "@/components/layout/SectionHeaderActions";
+import { ListTemplate } from "@/components/layout/templates";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { ApiError } from "@/lib/apiError";
-import { getClinicId } from "@/lib/auth";
 import {
   appointmentToEvent,
   applyOptimisticMove,
   rollbackOptimisticMove,
   type CalendarEvent,
 } from "@/features/appointments/calendar/lib/calendarEvents";
-import { SectionHeaderActions } from "@/components/layout/SectionHeaderActions";
 import { AppointmentCalendarSkeleton } from "@/components/skeletons/PageSkeletons";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { PublicBookingModal } from "@/features/appointments/components/PublicBookingModal";
 
 export function AppointmentCalendarPage() {
-  const clinicId = getClinicId()!;
   const qc = useQueryClient();
+  const isMobile = useIsMobile();
   const [error, setError] = useState<string | null>(null);
   const [optimistic, setOptimistic] = useState<CalendarEvent[] | null>(null);
-
-  const { data: clinic } = useQuery({
-    queryKey: ["clinic", clinicId],
-    queryFn: () => api.getClinic(clinicId),
-  });
 
   const { data: appointments, isLoading } = useQuery({
     queryKey: ["appointments", "calendar"],
     queryFn: () => api.listAppointments(),
-  });
-
-  const patchClinic = useMutation({
-    mutationFn: (body: { public_booking_auto_confirm: boolean }) =>
-      api.patchClinic(clinicId, body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["clinic", clinicId] }),
   });
 
   const reschedule = useMutation({
@@ -104,66 +95,85 @@ export function AppointmentCalendarPage() {
   }
 
   return (
-    <div>
+    <ListTemplate>
       <SectionHeaderActions>
+        <PublicBookingModal />
         <Button asChild>
           <Link
             to="/dashboard/appointments/new"
             search={{ patientId: undefined }}
           >
-            <CalendarPlus className="size-4" />
-            New appointment
+            <IconCalendarPlus aria-hidden />
+            Book
           </Link>
         </Button>
       </SectionHeaderActions>
 
-      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 shadow-theme-xs">
-        {clinic && (
-          <Label className="flex items-center gap-2 text-sm text-foreground">
-            <Switch
-              checked={clinic.public_booking_auto_confirm}
-              onCheckedChange={(checked) =>
-                patchClinic.mutate({ public_booking_auto_confirm: checked })
-              }
-            />
-            Auto-confirm public bookings
-          </Label>
-        )}
-        {clinic?.slug && (
-          <Link
-            to="/book/$slug"
-            params={{ slug: clinic.slug }}
-            className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-            target="_blank"
-          >
-            Public link
-            <ExternalLink className="size-3.5" />
-          </Link>
-        )}
-      </div>
-
-      {error && <p className="mb-2 text-sm text-destructive">{error}</p>}
-
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {isLoading ? (
         <AppointmentCalendarSkeleton />
       ) : (
-        <div className="dd-calendar rounded-2xl border border-border bg-card p-2 shadow-theme-xs sm:p-4">
-          <FullCalendar
-            plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-            initialView="timeGridWeek"
-            headerToolbar={{
-              left: "prev,next today",
-              center: "title",
-              right: "dayGridMonth,timeGridWeek,timeGridDay",
-            }}
-            height="auto"
-            editable
-            eventDrop={onEventDrop}
-            events={events}
-            timeZone="Asia/Manila"
-          />
-        </div>
+        <Card>
+          <CardContent className="dd-calendar !p-2 sm:!p-5">
+            <FullCalendar
+              key={isMobile ? "day" : "week"}
+              plugins={[
+                dayGridPlugin,
+                timeGridPlugin,
+                interactionPlugin,
+                luxon3Plugin,
+              ]}
+              initialView={isMobile ? "timeGridDay" : "timeGridWeek"}
+              headerToolbar={
+                isMobile
+                  ? {
+                      left: "prev,next today",
+                      center: "title",
+                      right: "",
+                    }
+                  : {
+                      left: "prev,next today",
+                      center: "title",
+                      right: "dayGridMonth,timeGridWeek,timeGridDay",
+                    }
+              }
+              height="auto"
+              buttonText={{
+                today: "Today",
+                month: "Month",
+                week: "Week",
+                day: "Day",
+              }}
+              allDayText="All day"
+              moreLinkText="More"
+              slotLabelFormat={{
+                hour: "numeric",
+                minute: "2-digit",
+                meridiem: "short",
+              }}
+              slotLabelContent={(arg) =>
+                arg.text.replace(
+                  /\s?(am|pm)\b/gi,
+                  (m) => ` ${m.trim().toUpperCase()}`,
+                )
+              }
+              eventTimeFormat={{
+                hour: "numeric",
+                minute: "2-digit",
+                meridiem: "short",
+              }}
+              editable
+              eventDrop={onEventDrop}
+              events={events}
+              timeZone="Asia/Manila"
+              eventDisplay="block"
+              slotMinTime="06:00:00"
+              slotMaxTime="21:00:00"
+              nowIndicator
+            />
+          </CardContent>
+        </Card>
       )}
-    </div>
+    </ListTemplate>
   );
 }

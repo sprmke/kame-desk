@@ -12,7 +12,7 @@ type DashboardPath =
   | "/dashboard/billing/claims"
   | "/dashboard/recalls"
   | "/dashboard/reminders"
-  | "/dashboard/reports"
+  | "/dashboard/insights/appointments"
   | "/dashboard/patients";
 
 export function DashboardCardHeader({
@@ -27,20 +27,18 @@ export function DashboardCardHeader({
   return (
     <CardHeader
       divided
-      className="h-14 flex-row items-center justify-between gap-2 space-y-0 py-0"
+      className="flex-row items-center justify-between gap-3 space-y-0 !px-6 !py-4"
     >
       <div className="flex min-w-0 items-center gap-2">
-        <h2 className="truncate text-base font-semibold leading-none">
-          {title}
-        </h2>
+        <h2 className="truncate text-h5 text-heading">{title}</h2>
         {extra}
       </div>
       {to ? (
         <Link
           to={to}
           className={cn(
-            buttonVariants({ variant: "ghost", size: "sm" }),
-            "min-h-11 shrink-0 px-3",
+            buttonVariants({ variant: "text", size: "sm" }),
+            "shrink-0 px-2 font-medium text-primary",
           )}
         >
           All

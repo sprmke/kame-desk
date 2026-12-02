@@ -21,7 +21,7 @@ export function AssistantLauncher({ className }: { className?: string }) {
       <button
         type="button"
         className={cn(
-          "fixed right-4 z-40 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-theme-lg native-press",
+          "fixed right-6 z-40 flex size-12 items-center justify-center rounded-full bg-[var(--primary-strong)] text-primary-foreground shadow-primary native-press max-lg:hidden",
           aboveBottomTabBarClassName(),
           className,
         )}

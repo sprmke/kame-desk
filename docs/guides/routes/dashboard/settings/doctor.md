@@ -5,7 +5,7 @@
 
 ## Behavior
 
-Edit the signed-in doctor's profile (or the first clinic doctor for owners without a profile): specialty catalog (Other plus a name), PRC license, consultation fee, photo, and signature image via dropzones and presigned URLs. Each dropzone shows a local preview of the file just uploaded (the stored object is private).
+Edit the signed-in doctor's profile (or the first clinic doctor for owners without a profile): specialty catalog (Other plus a name), PRC license, consultation fee, photo, and signature image via dropzones and presigned URLs. Each dropzone shows a local preview of the file just uploaded (the stored object is private). The form is one card titled **Doctor profile** with **Save** in the card header.
 
 ## Save paths
 

@@ -15,6 +15,8 @@ The page is a **list only**; **New request** in the section header opens a `Resp
 - Search matches patient name, HMO name, or reference number. Sort supports newest, oldest, status, payer, and patient.
 - Without `billing:write` the list is read-only: no New request button, no Link claim, and the status select is disabled.
 
+Rows stack the status select under the patient on phones.
+
 ## Save paths
 
 | Action        | API                                                                                   | DB                                                                              |

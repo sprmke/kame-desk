@@ -1,3 +1,5 @@
+import { Chip } from "@/components/ui/chip";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import { cn } from "@/lib/utils";
 
 export const APPOINTMENT_STATUS_SHAPE = {
@@ -20,6 +22,17 @@ export const APPOINTMENT_STATUS_CLASS = {
   Cancelled: "text-[color:var(--status-cancelled)]",
   "No Show": "text-[color:var(--status-noshow)]",
   Rescheduled: "text-[color:var(--status-rescheduled)]",
+} as const;
+
+const APPOINTMENT_CHIP_TONE = {
+  Scheduled: "secondary",
+  Confirmed: "primary",
+  Arrived: "warning",
+  "In Consultation": "info",
+  Completed: "success",
+  Cancelled: "secondary",
+  "No Show": "error",
+  Rescheduled: "info",
 } as const;
 
 type StatusLabel = keyof typeof APPOINTMENT_STATUS_SHAPE;
@@ -70,24 +83,31 @@ export function StatusIndicator({
 }) {
   const key = status as StatusLabel;
   const shape = APPOINTMENT_STATUS_SHAPE[key] ?? "outline";
-  const color = APPOINTMENT_STATUS_CLASS[key] ?? "text-muted-foreground";
+  const tone = APPOINTMENT_CHIP_TONE[key] ?? "secondary";
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 text-xs font-medium",
-        color,
-        className,
-      )}
+    <Chip
+      tone={tone}
+      size="sm"
+      className={className}
       aria-label={`Status: ${status}`}
       role={status === "No Show" || status === "Arrived" ? "status" : undefined}
+      icon={<Shape kind={shape} />}
     >
-      <Shape kind={shape} />
-      <span>{status}</span>
-    </span>
+      {status}
+    </Chip>
   );
 }
 
+/** Tonal fills for FullCalendar events (left bar uses CALENDAR_STATUS_BORDER). */
 export const CALENDAR_STATUS_COLOR: Record<string, string> = {
+  Scheduled: "var(--calendar-event-scheduled)",
+  Confirmed: "var(--calendar-event-confirmed)",
+  Cancelled: "var(--calendar-event-cancelled)",
+  "No Show": "var(--calendar-event-noshow)",
+  Rescheduled: "var(--calendar-event-rescheduled)",
+};
+
+export const CALENDAR_STATUS_BORDER: Record<string, string> = {
   Scheduled: "var(--status-scheduled)",
   Confirmed: "var(--status-confirmed)",
   Cancelled: "var(--status-cancelled)",
@@ -102,6 +122,16 @@ export const DOCTOR_CAT_COLORS = [
   "var(--cat-4)",
 ] as const;
 
+const PAYMENT_CHIP_TONE = {
+  draft: "secondary",
+  issued: "primary",
+  paid: "success",
+  partial: "warning",
+  partially_paid: "warning",
+  overdue: "error",
+  void: "secondary",
+} as const;
+
 const PAYMENT_STATUS_SHAPE = {
   draft: "outline",
   issued: "filled",
@@ -110,16 +140,6 @@ const PAYMENT_STATUS_SHAPE = {
   partially_paid: "diamond",
   overdue: "slash",
   void: "slash",
-} as const;
-
-const PAYMENT_STATUS_CLASS = {
-  draft: "text-muted-foreground",
-  issued: "text-[color:var(--status-confirmed)]",
-  paid: "text-[color:var(--status-completed)]",
-  partial: "text-[color:var(--status-arrived)]",
-  partially_paid: "text-[color:var(--status-arrived)]",
-  overdue: "text-[color:var(--status-noshow)]",
-  void: "text-muted-foreground",
 } as const;
 
 export function PaymentStatus({
@@ -131,18 +151,66 @@ export function PaymentStatus({
 }) {
   const key = status as keyof typeof PAYMENT_STATUS_SHAPE;
   const shape = PAYMENT_STATUS_SHAPE[key] ?? "outline";
-  const color = PAYMENT_STATUS_CLASS[key] ?? "text-muted-foreground";
+  const tone = PAYMENT_CHIP_TONE[key] ?? "secondary";
+  const label = formatStatusLabel(status);
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 text-xs font-medium capitalize",
-        color,
-        className,
-      )}
-      aria-label={`Payment status: ${status.replaceAll("_", " ")}`}
+    <Chip
+      tone={tone}
+      size="sm"
+      className={className}
+      aria-label={`Payment status: ${label}`}
+      icon={<Shape kind={shape} />}
     >
-      <Shape kind={shape} />
-      <span>{status.replaceAll("_", " ")}</span>
-    </span>
+      {label}
+    </Chip>
+  );
+}
+
+const GENERIC_STATUS_TONE: Record<
+  string,
+  "primary" | "secondary" | "success" | "warning" | "error" | "info"
+> = {
+  pending: "warning",
+  sent: "success",
+  failed: "error",
+  cancelled: "secondary",
+  canceled: "secondary",
+  active: "success",
+  expired: "warning",
+  verified: "success",
+  denied: "error",
+  draft: "secondary",
+  submitted: "primary",
+  approved: "success",
+  paid: "success",
+  requested: "info",
+  contacted: "info",
+  booked: "success",
+  dismissed: "secondary",
+};
+
+/** Sentence-cased status chip for snake_case API values (reminders, membership, etc.). */
+export function StatusChip({
+  status,
+  className,
+  tone,
+}: {
+  status: string;
+  className?: string;
+  tone?: "primary" | "secondary" | "success" | "warning" | "error" | "info";
+}) {
+  const key = status.trim().toLowerCase();
+  const resolvedTone = tone ?? GENERIC_STATUS_TONE[key] ?? "secondary";
+  const label = formatStatusLabel(status);
+  return (
+    <Chip
+      tone={resolvedTone}
+      size="sm"
+      dot
+      className={className}
+      aria-label={`Status: ${label}`}
+    >
+      {label}
+    </Chip>
   );
 }

@@ -19,9 +19,17 @@ Interactive primitives and navigable rows must show `cursor-pointer` (disabled: 
 
 Named exports. Theme tokens (`bg-background`, `text-foreground`, `border-border`, `bg-card`). Feature UI lives in `apps/web/src/features/{module}/`. Shared across features → `apps/web/src/components/`.
 
-## Surfaces (escalation ladder)
+## Surfaces (Vuexy)
 
-Chrome is opt-in. Climb this list and stop at the first level that works: spacing/gap → divider → section with no border → card. Do not start a page with `Card`. No card inside a card. Record lists (patients, appointments, invoices, queue) are rows, not a card grid. Waiting-room Kanban is the reference. Spec: `docs/architecture/design-language.md`. Pass/fail: `anti-slop-design.mdc`.
+Cards on the tinted canvas (`#F3F7FB` / dark `#0F1319`): no border, `shadow-theme-md`, radius 6, 24px padding. Use page templates (`ListTemplate`, `DetailTemplate`, `EditorTemplate`, …). Outlined inner panels (1px border, no shadow) are OK. Spec: `docs/architecture/design-language.md`. Pass/fail: `design-system.mdc`.
+
+## Page / section header actions
+
+`PageHeader`, `SectionHeaderActions`, and `SettingsSection` `action` buttons share one size: default (`h-[38px]`). Do not mix `size="sm"` with default in the same action row. Secondary = `outline` (filled `bg-card`, not transparent). Primary = solid `default`. Let the Button size own icon size; do not override with `className="size-4"` on header icons. Keep `size="sm"` for dense table-row / inline controls only.
+
+## Icons
+
+Tabler via `@/components/icons` or `@tabler/icons-react`. One concept to one icon.
 
 ## Async UI
 
@@ -33,7 +41,7 @@ Every list/detail that loads server state handles **loading**, **error**, and **
 
 ## Motion
 
-New interactive elements use tokens from `apps/web/src/lib/motion.ts` (`DURATION_MICRO_*`, `DURATION_TRANSITION_*`, `SLIDING_PILL_SPRING`). Always include `motion-reduce:` / `useReducedMotion()`. See `motion.mdc`.
+New interactive elements use tokens from `apps/web/src/lib/motion.ts`. Always include `motion-reduce:` / `useReducedMotion()`. See `motion.mdc`. Gradients only where D8 allows (sidebar active, landing hero, auth panel).
 
 ## Don'ts
 
@@ -41,6 +49,5 @@ New interactive elements use tokens from `apps/web/src/lib/motion.ts` (`DURATION
 - Hardcoded `bg-white` / `text-black` without a dark variant
 - Icon-only buttons without `aria-label`
 - Centered `Dialog` on mobile for operational flows (use `ResponsiveModal`)
-- Gradients, confetti, playful micro-illustrations
-- `Stethoscope`, `Armchair`, `Bot`, `Sparkles`, `CalendarClock` as UI icons
-- Pastel-tinted KPI icon chips (`StatCard` on operational screens)
+- Fabricated social proof on public pages
+- Hex outside `styles.css`

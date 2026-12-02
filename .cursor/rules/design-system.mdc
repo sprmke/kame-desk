@@ -1,0 +1,55 @@
+---
+description: Vuexy design-system pass/fail rules for apps/web UI
+globs: apps/web/**/*.{tsx,ts,css}
+alwaysApply: false
+---
+
+# Design system (Vuexy)
+
+Canonical: `DESIGN.md`, `docs/architecture/design-language.md`, `docs/architecture/design-system.md`.
+Review: `.agent/skills/design-review/SKILL.md`. Plan: `docs/workflow/planned/vuexy-design-system-ground-up-redesign.md`.
+
+Product name in UI: **KameDesk**.
+
+## Vuexy fidelity (V)
+
+| # | Pass when |
+| - | --- |
+| V1 | Only Section 2 tokens: colors, emphasis ladder, radius 4/6/8/12/full, shadows xs–xl, type h1–overline |
+| V2 | Cards: no border, shadow-md, radius 6, 24px padding, on canvas `#F3F7FB` / dark `#0F1319` |
+| V3 | List → `ListTemplate`; record → `DetailTemplate`; create/edit → `EditorTemplate` (or document why not) |
+| V4 | Buttons: six colors × five variants; one solid primary per region |
+| V5 | Status chips are tonal label chips with a dot or icon |
+| V6 | Gradients only: active sidebar, landing hero, auth illustration panel |
+| V7 | Icons from `@/components/icons` (Tabler) |
+| V8 | PR includes side-by-side with matching Vuexy reference when feasible |
+
+## Kept accessibility / clinical / data (subset)
+
+| # | Pass when |
+| - | --- |
+| T9 | Columns, timers, money: `lining-nums tabular-nums` (+ `slashed-zero` on finance) |
+| T11 | No hex/`rgb()` outside `apps/web/src/styles.css` |
+| T13 | WCAG 2.2 AA both themes (D1/D2: primary-strong, on-tonal) |
+| T16 | No weight below 400 for body |
+| T26 | Z-index tokens only |
+| H14 | Record lists are tables/rows, not card grids of records |
+| H16–H19, H22, H25–H28 | Scroll, truncation, status Badge vs Chip, a11y dialogs, toasts |
+| D1–D16 | Domain data display, status two channels, empty/loading/error, Intl |
+| C1–C9 | Minimal production copy (`human-copy` / `ui-minimal-copy`) |
+| M1–M14 | Motion ceiling 300ms; route ≤180ms; reduced motion; touch 44px |
+
+## Banned
+
+| # | Banned |
+| - | --- |
+| B5 | Currency symbol as decoration next to a formatted amount |
+| B7 | Page description that restates the title |
+| B11 | Emoji in operational/clinical/billing UI |
+| B13 | Placeholder that duplicates the field label |
+| B16 | "Learn more" / "Get started" / "Explore" in authenticated product |
+| B11b | Fabricated reviews, logos, or usage stats on public pages |
+
+## Ship criteria
+
+Zero unresolved V1–V7 and T11/T13 on the changed surface. `pnpm run check:design-slop` must pass.

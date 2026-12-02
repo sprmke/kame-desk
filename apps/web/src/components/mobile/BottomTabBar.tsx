@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { Link } from "@tanstack/react-router";
-import { MoreHorizontal } from "lucide-react";
+import { IconDots } from "@tabler/icons-react";
 import { SlidingActivePill } from "@/components/ui/sliding-active-pill";
 import { useSlidingActivePill } from "@/hooks/useSlidingActivePill";
 import { cn } from "@/lib/utils";
@@ -9,7 +9,9 @@ export type BottomTabItem = {
   key: string;
   label: string;
   to?: string;
-  Icon: ComponentType<{ className?: string; strokeWidth?: number }>;
+  // Tabler (and Lucide during migration) icon components.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Icon: ComponentType<any>;
   onClick?: () => void;
 };
 
@@ -26,7 +28,7 @@ export function moreTabItem(onClick: () => void): BottomTabItem {
   return {
     key: MORE_TAB_KEY,
     label: "More",
-    Icon: MoreHorizontal,
+    Icon: IconDots,
     onClick,
   };
 }
@@ -62,7 +64,7 @@ export function BottomTabBar({
       <div
         className={cn(
           "pointer-events-auto mx-auto w-full max-w-md",
-          "rounded-2xl border border-border bg-card shadow-theme-md",
+          "rounded-sm bg-card shadow-theme-sm",
         )}
       >
         <div
@@ -73,69 +75,49 @@ export function BottomTabBar({
           {bounds ? (
             <SlidingActivePill
               bounds={bounds}
-              className="rounded-xl bg-primary shadow-none"
+              className="rounded-sm bg-tonal-primary shadow-none"
             />
           ) : null}
           {items.map((item) => {
             const active = item.key === activeKey;
-            const Icon = item.Icon;
-            const sharedClass = cn(
-              "relative z-[1] flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5",
-              "rounded-xl px-1 py-1 native-press",
-              active ? "text-primary-foreground" : "text-muted-foreground",
+            const classNameItem = cn(
+              "relative z-10 flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm px-1 py-1.5 text-[11px] font-medium transition-colors",
+              active
+                ? "text-[var(--primary-on-tonal)]"
+                : "text-muted-foreground",
             );
-
-            const content = (
-              <>
-                <Icon
-                  strokeWidth={1.75}
-                  className="size-[18px] shrink-0"
-                  aria-hidden
-                />
-                <span
-                  className={cn(
-                    "w-full truncate text-center text-[10px] leading-none tracking-tight",
-                    active ? "font-semibold" : "font-medium",
-                  )}
-                >
-                  {item.label}
-                </span>
-              </>
+            const icon = (
+              <item.Icon className="size-5" strokeWidth={1.75} aria-hidden />
             );
-
-            if (item.onClick || !item.to) {
-              return (
-                <button
-                  key={item.key}
-                  ref={setItemRef(item.key)}
-                  type="button"
-                  role="listitem"
-                  onClick={item.onClick}
-                  aria-current={active ? "page" : undefined}
-                  aria-label={item.label}
-                  aria-expanded={item.onClick ? active : undefined}
-                  className={sharedClass}
-                >
-                  {content}
-                </button>
-              );
-            }
+            const label = <span className="truncate">{item.label}</span>;
 
             return (
               <div
                 key={item.key}
                 ref={setItemRef(item.key)}
-                className="flex min-w-0 flex-1"
                 role="listitem"
+                className="flex min-w-0 flex-1"
               >
-                <Link
-                  to={item.to}
-                  aria-current={active ? "page" : undefined}
-                  aria-label={item.label}
-                  className={cn(sharedClass, "w-full")}
-                >
-                  {content}
-                </Link>
+                {item.to ? (
+                  <Link
+                    to={item.to}
+                    className={classNameItem}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    {icon}
+                    {label}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={item.onClick}
+                    className={classNameItem}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    {icon}
+                    {label}
+                  </button>
+                )}
               </div>
             );
           })}

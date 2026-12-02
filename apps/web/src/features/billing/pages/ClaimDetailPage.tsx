@@ -1,11 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft } from "lucide-react";
+import { IconChevronLeft } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { pageContainerClass } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
+import { StatusChip } from "@/components/StatusIndicator";
 import { ClaimsPageSkeleton } from "@/components/skeletons/PageSkeletons";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 
 export function ClaimDetailPage({ claimId }: { claimId: string }) {
   const { data, isLoading } = useQuery({
@@ -28,7 +30,7 @@ export function ClaimDetailPage({ claimId }: { claimId: string }) {
         to="/dashboard/billing/claims"
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft className="size-4" />
+        <IconChevronLeft className="size-4" />
         Claims
       </Link>
       <PageHeader
@@ -38,11 +40,12 @@ export function ClaimDetailPage({ claimId }: { claimId: string }) {
       <Card>
         <CardContent className="grid gap-2 pt-5 text-sm">
           <p>
-            <span className="text-muted-foreground">Status:</span> {data.status}
+            <span className="text-muted-foreground">Status:</span>{" "}
+            <StatusChip status={data.status} />
           </p>
           <p>
             <span className="text-muted-foreground">Payer:</span>{" "}
-            {data.payer_type}
+            {formatStatusLabel(data.payer_type)}
           </p>
           <p>
             <span className="text-muted-foreground">Amount:</span> PHP{" "}

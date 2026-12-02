@@ -64,7 +64,7 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   let payload = {
-    title: "DoctorDesk",
+    title: "KameDesk",
     body: "New alert",
     href: "/dashboard/notifications",
   };
@@ -76,6 +76,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
+      icon: "/icon-192.png",
+      badge: "/brand/notification-icon.png",
       data: { href: payload.href },
     }),
   );

@@ -5,10 +5,11 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Plus, Stamp } from "lucide-react";
+import { IconPlus, IconRubberStamp } from "@tabler/icons-react";
 import { api, type LoaRequest } from "@/lib/apiClient";
 import { useSession } from "@/hooks/useSession";
 import { useListSearch } from "@/hooks/useListSearch";
+import { ListTemplate } from "@/components/layout/templates";
 import { SectionHeaderActions } from "@/components/layout/SectionHeaderActions";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
@@ -33,11 +34,13 @@ import {
   ListSortHeader,
   ListStack,
   ListTableShell,
+  ListPageCard,
   ManagedList,
 } from "@/components/list";
 import type { ListViewMode } from "@/lib/list/viewMode";
 import { LoaCreateModal } from "@/features/billing/components/LoaCreateModal";
 import { RowStatusSelect } from "@/features/billing/components/PayerFormFields";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 
 const STATUSES = ["requested", "submitted", "approved", "denied"] as const;
 const VIEWS: ListViewMode[] = ["table", "list"];
@@ -183,163 +186,166 @@ export function LoaRequestsPage() {
   const filtered = Boolean(list.q || status);
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListTemplate>
       {canWrite ? (
         <SectionHeaderActions>
           <Button type="button" onClick={() => setCreateOpen(true)}>
-            <Plus className="size-4" />
+            <IconPlus aria-hidden />
             New request
           </Button>
         </SectionHeaderActions>
       ) : null}
 
-      <ManagedList
-        entityLabel="requests"
-        total={data?.total ?? 0}
-        page={list.page}
-        limit={list.limit}
-        view={list.view}
-        views={VIEWS}
-        onViewChange={list.setView}
-        onPageChange={list.setPage}
-        onLimitChange={list.setLimit}
-        sort={list.sort}
-        sortOptions={SORTS}
-        onSortChange={list.setSort}
-        searchPlaceholder="Search patient or payer"
-        searchValue={list.q}
-        onSearchChange={list.setQuery}
-        leading={
-          <Select
-            value={status || "all"}
-            onValueChange={(value) =>
-              list.setParams({ status: value, page: 1 })
-            }
-          >
-            <SelectTrigger
-              className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
-              aria-label="Status"
+      <ListPageCard>
+        <ManagedList
+          entityLabel="requests"
+          total={data?.total ?? 0}
+          page={list.page}
+          limit={list.limit}
+          view={list.view}
+          views={VIEWS}
+          onViewChange={list.setView}
+          onPageChange={list.setPage}
+          onLimitChange={list.setLimit}
+          sort={list.sort}
+          sortOptions={SORTS}
+          onSortChange={list.setSort}
+          searchPlaceholder="Search patient or payer"
+          searchValue={list.q}
+          onSearchChange={list.setQuery}
+          leading={
+            <Select
+              value={status || "all"}
+              onValueChange={(value) =>
+                list.setParams({ status: value, page: 1 })
+              }
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {s}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
-        refineCount={status ? 1 : 0}
-        onClearFilters={() => list.setParams({ status: undefined, page: 1 })}
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        onRetry={() => refetch()}
-        hideTableView={list.hideTableView}
-        empty={
-          <EmptyState
-            icon={Stamp}
-            heading={filtered ? "No requests found" : "No LOA requests yet"}
-            action={
-              !filtered && canWrite ? (
-                <Button type="button" onClick={() => setCreateOpen(true)}>
-                  New request
-                </Button>
-              ) : undefined
-            }
-          />
-        }
-      >
-        {isLoading ? (
-          <ListTableShell>
-            <LoaListSkeleton />
-          </ListTableShell>
-        ) : list.view === "table" ? (
-          <ListTableShell>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Patient"
-                      column="patient"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Payer"
-                      column="payer"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>Claim</TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Status"
-                      column="status"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((loa) => (
-                  <TableRow key={loa.id}>
-                    <TableCell className="font-medium">
-                      {loa.patient_name ?? "Patient"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {loaSubtitle(loa)}
-                    </TableCell>
-                    <TableCell>
-                      {loa.claim_id ? (
-                        <span className="text-muted-foreground">Linked</span>
-                      ) : canWrite ? (
+              <SelectTrigger
+                className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
+                aria-label="Status"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                {STATUSES.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {formatStatusLabel(s)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          }
+          refineCount={status ? 1 : 0}
+          onClearFilters={() => list.setParams({ status: undefined, page: 1 })}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          onRetry={() => refetch()}
+          hideTableView={list.hideTableView}
+          empty={
+            <EmptyState
+              icon={IconRubberStamp}
+              heading={filtered ? "No requests found" : "No LOA requests yet"}
+              action={
+                !filtered && canWrite ? (
+                  <Button type="button" onClick={() => setCreateOpen(true)}>
+                    New request
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
+        >
+          {isLoading ? (
+            <ListTableShell>
+              <LoaListSkeleton />
+            </ListTableShell>
+          ) : list.view === "table" ? (
+            <ListTableShell>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Patient"
+                        column="patient"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Payer"
+                        column="payer"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>Claim</TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Status"
+                        column="status"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {items.map((loa) => (
+                    <TableRow key={loa.id}>
+                      <TableCell className="font-medium">
+                        {loa.patient_name ?? "Patient"}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {loaSubtitle(loa)}
+                      </TableCell>
+                      <TableCell>
+                        {loa.claim_id ? (
+                          <span className="text-muted-foreground">Linked</span>
+                        ) : canWrite ? (
+                          <LoaClaimLinker
+                            loaId={loa.id}
+                            patientId={loa.patient_id}
+                          />
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell>{statusControl(loa)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </ListTableShell>
+          ) : (
+            <ListStack>
+              {items.map((loa) => (
+                <li key={loa.id} className="px-5">
+                  <EntityRow
+                    stackOnMobile
+                    title={loa.patient_name ?? "Patient"}
+                    subtitle={loaSubtitle(loa)}
+                    meta={
+                      !loa.claim_id && canWrite ? (
                         <LoaClaimLinker
                           loaId={loa.id}
                           patientId={loa.patient_id}
                         />
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </TableCell>
-                    <TableCell>{statusControl(loa)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ListTableShell>
-        ) : (
-          <ListStack>
-            {items.map((loa) => (
-              <li key={loa.id} className="px-5">
-                <EntityRow
-                  title={loa.patient_name ?? "Patient"}
-                  subtitle={loaSubtitle(loa)}
-                  meta={
-                    !loa.claim_id && canWrite ? (
-                      <LoaClaimLinker
-                        loaId={loa.id}
-                        patientId={loa.patient_id}
-                      />
-                    ) : undefined
-                  }
-                  trailing={statusControl(loa)}
-                />
-              </li>
-            ))}
-          </ListStack>
-        )}
-      </ManagedList>
+                      ) : undefined
+                    }
+                    trailing={statusControl(loa)}
+                  />
+                </li>
+              ))}
+            </ListStack>
+          )}
+        </ManagedList>
+      </ListPageCard>
 
       <LoaCreateModal open={createOpen} onOpenChange={setCreateOpen} />
-    </div>
+    </ListTemplate>
   );
 }

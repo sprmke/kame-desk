@@ -1,36 +1,114 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+import { IconLoader2 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex cursor-pointer touch-manipulation items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-theme disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex box-border cursor-pointer touch-manipulation items-center justify-center gap-2 whitespace-nowrap rounded-sm py-0 text-[15px] font-medium leading-none tracking-[0.43px] transition-[color,background-color,border-color,box-shadow] duration-150 ease-theme disabled:cursor-not-allowed disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-ring/30 [&_svg]:pointer-events-none [&_svg]:block [&_svg]:shrink-0 [&_svg]:self-center",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-theme-xs hover:bg-brand-700 hover:shadow-theme-md hover:brightness-[1.02]",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-theme-xs hover:opacity-90 hover:shadow-theme-md hover:brightness-[1.02]",
+          "border border-transparent bg-[var(--primary-strong)] text-primary-foreground shadow-primary hover:bg-brand-700 hover:shadow-primary-sm disabled:bg-[color-mix(in_srgb,var(--primary-strong)_40%,transparent)] disabled:text-primary-foreground/80 disabled:shadow-none",
+        solid:
+          "border border-transparent bg-[var(--primary-strong)] text-primary-foreground shadow-primary hover:bg-brand-700 hover:shadow-primary-sm disabled:bg-[color-mix(in_srgb,var(--primary-strong)_40%,transparent)] disabled:text-primary-foreground/80 disabled:shadow-none",
+        tonal:
+          "border border-transparent bg-tonal-primary text-[var(--primary-on-tonal)] hover:brightness-[0.97] disabled:opacity-50",
         outline:
-          "border border-input bg-card text-foreground shadow-theme-xs hover:border-primary/30 hover:bg-secondary",
+          "border border-[var(--primary-strong)] bg-card text-[var(--primary-strong)] shadow-none hover:bg-tonal-primary disabled:border-border disabled:text-disabled-foreground",
+        text: "border border-transparent bg-transparent text-[var(--primary-strong)] hover:bg-tonal-primary disabled:opacity-50",
+        destructive:
+          "border border-transparent bg-[var(--color-error-600)] text-destructive-foreground shadow-error hover:bg-error-700 disabled:opacity-50",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-secondary text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        soft: "bg-primary/10 text-primary hover:bg-primary/15",
+          "border border-transparent bg-secondary text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--secondary))] disabled:opacity-50",
+        ghost:
+          "border border-transparent hover:bg-secondary text-heading disabled:opacity-50",
+        link: "border border-transparent text-[var(--primary-strong)] underline-offset-4 hover:underline tracking-normal disabled:opacity-50",
+        soft: "border border-transparent bg-tonal-primary text-[var(--primary-on-tonal)] hover:brightness-[0.97] disabled:opacity-50",
+        icon: "border border-transparent bg-transparent text-muted-foreground hover:bg-secondary hover:text-heading disabled:opacity-50",
+      },
+      color: {
+        primary: "",
+        secondary: "",
+        success: "",
+        info: "",
+        warning: "",
+        error: "",
       },
       size: {
-        default: "h-11 min-h-11 px-4 lg:h-10 lg:min-h-10 [&_svg]:size-4",
-        sm: "h-11 min-h-11 rounded-md px-3 text-sm lg:h-9 lg:min-h-9 [&_svg]:size-4",
-        lg: "h-11 min-h-11 rounded-lg px-5 text-sm [&_svg]:size-4",
-        icon: "size-11 [&_svg]:size-4",
-        "icon-sm": "size-11 lg:size-9 [&_svg]:size-4",
+        xs: "h-6 min-h-6 gap-1.5 px-2.5 text-[13px] tracking-normal [&_svg]:size-3.5",
+        sm: "h-8 min-h-8 gap-1.5 px-3.5 text-[13px] tracking-[0.4px] [&_svg]:size-4 max-lg:h-11 max-lg:min-h-11 max-lg:text-[15px]",
+        default:
+          "h-[38px] min-h-[38px] px-5 [&_svg]:size-[1.125rem] max-lg:h-11 max-lg:min-h-11",
+        md: "h-[38px] min-h-[38px] px-5 [&_svg]:size-[1.125rem] max-lg:h-11 max-lg:min-h-11",
+        lg: "h-[46px] min-h-[46px] px-6 text-[17px] [&_svg]:size-5",
+        xl: "h-[54px] min-h-[54px] px-7 text-[19px] [&_svg]:size-5",
+        icon: "size-10 min-h-10 p-0 [&_svg]:size-5 max-lg:size-11 max-lg:min-h-11",
+        "icon-sm":
+          "size-8 min-h-8 p-0 [&_svg]:size-4 max-lg:size-11 max-lg:min-h-11",
       },
     },
+    compoundVariants: [
+      {
+        variant: ["default", "solid"],
+        color: "success",
+        className:
+          "bg-[var(--color-success-600)] shadow-success hover:bg-[var(--color-success-700)] text-white",
+      },
+      {
+        variant: ["default", "solid"],
+        color: "info",
+        className:
+          "bg-[var(--color-info-600)] shadow-info hover:bg-[var(--color-info-700)] text-white",
+      },
+      {
+        variant: ["default", "solid"],
+        color: "warning",
+        className:
+          "bg-[var(--color-warning-600)] shadow-warning hover:bg-[var(--color-warning-700)] text-white",
+      },
+      {
+        variant: ["default", "solid"],
+        color: "error",
+        className:
+          "bg-[var(--color-error-600)] shadow-error hover:bg-[var(--color-error-700)] text-white",
+      },
+      {
+        variant: ["default", "solid"],
+        color: "secondary",
+        className:
+          "bg-[var(--color-secondary-600)] shadow-secondary hover:opacity-90 text-white",
+      },
+      {
+        variant: "tonal",
+        color: "success",
+        className: "bg-tonal-success",
+      },
+      {
+        variant: "tonal",
+        color: "warning",
+        className: "bg-tonal-warning",
+      },
+      {
+        variant: "tonal",
+        color: "error",
+        className: "bg-tonal-error",
+      },
+      {
+        variant: "tonal",
+        color: "info",
+        className: "bg-tonal-info",
+      },
+      {
+        variant: "tonal",
+        color: "secondary",
+        className: "bg-tonal-secondary",
+      },
+    ],
     defaultVariants: {
       variant: "default",
+      color: "primary",
       size: "default",
     },
   },
@@ -40,6 +118,7 @@ function Button({
   className,
   variant,
   size,
+  color,
   asChild = false,
   loading = false,
   children,
@@ -54,7 +133,7 @@ function Button({
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, color, className }))}
       disabled={disabled || loading}
       {...props}
     >
@@ -63,7 +142,7 @@ function Button({
       ) : (
         <>
           {loading ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
+            <IconLoader2 className="size-4 animate-spin" aria-hidden />
           ) : null}
           {children}
         </>

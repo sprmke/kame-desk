@@ -49,13 +49,13 @@ const itemPositionClass: Record<
   Record<ButtonGroupPosition, string>
 > = {
   default: {
-    only: "rounded-lg px-3 py-2.5",
+    only: "rounded-sm px-3 py-2.5",
     first: "min-w-11 rounded-l-lg rounded-r-none px-0",
     middle: "min-w-0 flex-1 rounded-none px-3 py-2.5",
     last: "min-w-11 rounded-r-lg rounded-l-none px-0",
   },
   compact: {
-    only: "rounded-lg px-2.5 py-1.5 sm:px-3 sm:py-2",
+    only: "rounded-sm px-2.5 py-1.5 sm:px-3 sm:py-2",
     first: "min-w-9 rounded-l-lg rounded-r-none px-0 sm:min-w-10",
     middle: "min-w-0 flex-1 rounded-none px-2.5 py-1.5 sm:px-3 sm:py-2",
     last: "min-w-9 rounded-r-lg rounded-l-none px-0 sm:min-w-10",

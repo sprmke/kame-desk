@@ -1,17 +1,28 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Mail, UserPlus, Users, X } from "lucide-react";
+import {
+  IconDotsVertical,
+  IconMail,
+  IconUserPlus,
+  IconUsers,
+  IconX,
+} from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { SettingsSection } from "@/components/settings/SettingsSection";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState, SectionCard } from "@/components/EmptyState";
+import { StatusChip } from "@/components/StatusIndicator";
+import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { TeamSettingsSkeleton } from "@/components/skeletons/PageSkeletons";
 import { EntityList, EntityRow } from "@/components/ui/entity-row";
 import { InviteTeammateModal } from "@/features/settings/team/components/InviteTeammateModal";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -80,96 +91,107 @@ export function TeamSettingsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Team"
-        actions={
+      <SettingsSection
+        title="Members"
+        divided={false}
+        contentClassName="!p-0 !gap-0"
+        action={
           <Button type="button" onClick={() => setInviteOpen(true)}>
-            <UserPlus className="size-4" />
+            <IconUserPlus aria-hidden />
             Invite
           </Button>
         }
-      />
+      >
+        {seats?.limit != null ? (
+          <p className="px-6 pb-1 pt-4 text-sm text-muted-foreground">
+            Doctor seats: {seats.used} of {seats.limit} used
+            {seats.remaining === 0 ? " (limit reached)" : ""}
+          </p>
+        ) : null}
 
-      {seats?.limit != null ? (
-        <p className="mb-4 text-sm text-muted-foreground">
-          Doctor seats: {seats.used} of {seats.limit} used
-          {seats.remaining === 0 ? " (limit reached)" : ""}
-        </p>
-      ) : null}
-
-      {pendingInvites.length > 0 && (
-        <SettingsSection title="Pending invites" divided={false}>
-          <SectionCard>
-            <div className="flex flex-col gap-1">
+        {pendingInvites.length > 0 ? (
+          <div className="border-t border-border">
+            <p className="px-6 pb-1 pt-4 text-overline text-disabled-foreground">
+              Pending invites
+            </p>
+            <EntityList>
               {pendingInvites.map((i) => (
-                <div
-                  key={i.id}
-                  className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm"
-                >
-                  <span className="text-foreground">
-                    {i.email}{" "}
-                    <span className="text-muted-foreground">
-                      · {ROLE_LABEL[i.role] ?? i.role}
-                    </span>
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => resendInvite.mutate(i.id)}
-                      disabled={resendInvite.isPending}
-                    >
-                      <Mail className="size-4" />
-                      Resend
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8 text-destructive hover:text-destructive"
-                      onClick={() => revokeInvite.mutate(i.id)}
-                      aria-label="Revoke invite"
-                    >
-                      <X className="size-4" />
-                    </Button>
-                  </div>
-                </div>
+                <li key={i.id} className="px-6">
+                  <EntityRow
+                    title={i.email}
+                    subtitle={ROLE_LABEL[i.role] ?? i.role}
+                    trailing={
+                      <div className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => resendInvite.mutate(i.id)}
+                          disabled={resendInvite.isPending}
+                        >
+                          <IconMail className="size-4" />
+                          Resend
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => revokeInvite.mutate(i.id)}
+                          aria-label="Revoke invite"
+                        >
+                          <IconX className="size-4" />
+                        </Button>
+                      </div>
+                    }
+                  />
+                </li>
               ))}
-            </div>
-          </SectionCard>
-        </SettingsSection>
-      )}
+            </EntityList>
+          </div>
+        ) : null}
 
-      <SettingsSection title="Members" divided={false}>
-        <SectionCard>
+        <div
+          className={
+            seats?.limit != null || pendingInvites.length > 0
+              ? "border-t border-border"
+              : undefined
+          }
+        >
           {isLoading ? (
-            <TeamSettingsSkeleton />
+            <div className="px-6 py-4">
+              <TeamSettingsSkeleton />
+            </div>
           ) : isError ? (
-            <ErrorState onRetry={() => refetch()} />
+            <div className="px-6 py-4">
+              <ErrorState onRetry={() => refetch()} />
+            </div>
           ) : (members ?? []).length === 0 ? (
-            <EmptyState
-              icon={Users}
-              heading="No members yet"
-              size="sm"
-              action={
-                <Button type="button" onClick={() => setInviteOpen(true)}>
-                  Invite
-                </Button>
-              }
-            />
+            <div className="px-6 py-6">
+              <EmptyState
+                icon={IconUsers}
+                heading="No members yet"
+                size="sm"
+                action={
+                  <Button type="button" onClick={() => setInviteOpen(true)}>
+                    Invite
+                  </Button>
+                }
+              />
+            </div>
           ) : (
             <EntityList>
               {(members ?? []).map((m) => (
-                <li key={m.id} className="px-2">
+                <li key={m.id} className="px-6">
                   <EntityRow
+                    stackOnMobile
                     title={m.full_name}
                     subtitle={m.email}
                     trailing={
                       <div className="flex items-center gap-2">
-                        {!m.is_active && (
-                          <Badge variant="warning">Inactive</Badge>
-                        )}
+                        {!m.is_active ? (
+                          <StatusChip status="inactive" tone="warning" />
+                        ) : null}
                         <Select
                           value={m.role}
                           disabled={!m.is_active}
@@ -180,7 +202,11 @@ export function TeamSettingsPage() {
                             })
                           }
                         >
-                          <SelectTrigger className="h-8 w-[110px]">
+                          <SelectTrigger
+                            size="sm"
+                            className="w-[9.5rem]"
+                            aria-label={`Role for ${m.full_name}`}
+                          >
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -190,22 +216,34 @@ export function TeamSettingsPage() {
                             <SelectItem value="reception">Secretary</SelectItem>
                           </SelectContent>
                         </Select>
-                        {m.is_active && m.role !== "owner" && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="text-destructive hover:text-destructive"
-                            onClick={() =>
-                              patchMember.mutate({
-                                membershipId: m.id,
-                                body: { is_active: false },
-                              })
-                            }
-                          >
-                            Deactivate
-                          </Button>
-                        )}
+                        {m.is_active && m.role !== "owner" ? (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="size-10 text-muted-foreground"
+                                aria-label={`Actions for ${m.full_name}`}
+                              >
+                                <IconDotsVertical />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onSelect={() =>
+                                  patchMember.mutate({
+                                    membershipId: m.id,
+                                    body: { is_active: false },
+                                  })
+                                }
+                              >
+                                Deactivate
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        ) : null}
                       </div>
                     }
                   />
@@ -213,7 +251,7 @@ export function TeamSettingsPage() {
               ))}
             </EntityList>
           )}
-        </SectionCard>
+        </div>
       </SettingsSection>
 
       <InviteTeammateModal

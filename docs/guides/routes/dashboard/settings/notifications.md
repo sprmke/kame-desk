@@ -4,7 +4,7 @@
 
 ## Behavior
 
-- Owner/admin configure email, SMS, and WhatsApp reminders, lead-time toggles (confirmation, 24h, 2h), and sender name. Loading uses a form skeleton. Sender name and recall-condition fields use shared placeholders. Controls sit in divider rows (`SettingsSection` / `SettingsRow`).
+- Owner/admin configure email, SMS, and WhatsApp reminders, lead-time toggles (confirmation, 24h, 2h), and sender name. Loading uses a form skeleton. Sender name and recall-condition fields use shared placeholders. The **Notifications** card carries **Save** in its header; Reminders and Recall rules follow as sibling cards with the same header and body padding.
 - SMS requires Twilio credentials on first enable; API returns 400 if SMS is turned on without credentials. WhatsApp requires a Meta Business Cloud API phone number ID + access token on first enable, same 400-on-missing-credentials behavior.
 - When credentials are saved, due SMS/WhatsApp reminders call the respective provider. A failed send is marked `failed` (never a fake success id).
 - WhatsApp sends as a pre-approved message template (Meta requires this for business-initiated messages) with a Confirm/Cancel quick-reply button; tapping it resolves the reminder the same way the public reminder link does. See `docs/architecture/messaging-channels.md`.

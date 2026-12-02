@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Eye, Pencil } from "lucide-react";
+import { IconEye, IconEdit } from "@tabler/icons-react";
 import { Field } from "@/components/forms/Field";
 import { FieldLabel } from "@/components/forms/FieldLabel";
 import { SegmentedControl } from "@/components/ui/sliding-tabs";
@@ -25,13 +25,13 @@ const EDITOR_VIEW_OPTIONS = [
     value: "edit" as const,
     label: <span className="hidden sm:inline">Edit</span>,
     ariaLabel: "Edit",
-    icon: Pencil,
+    icon: IconEdit,
   },
   {
     value: "preview" as const,
     label: <span className="hidden sm:inline">Preview</span>,
     ariaLabel: "Preview",
-    icon: Eye,
+    icon: IconEye,
   },
 ];
 
@@ -82,7 +82,7 @@ export function DocumentTemplateEditor({
     <Field className={className}>
       <FieldLabel label="Body" required />
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="overflow-hidden rounded-sm border border-border bg-card">
         <div className="flex flex-nowrap items-center justify-between gap-1.5 border-b px-2.5 py-1.5 sm:gap-2 sm:px-4 sm:py-2">
           <SegmentedControl
             size="dense"

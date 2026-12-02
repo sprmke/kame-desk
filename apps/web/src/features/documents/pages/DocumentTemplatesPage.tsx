@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FileText, Plus } from "lucide-react";
+import { IconChevronRight, IconFileText, IconPlus } from "@tabler/icons-react";
 import { api, type DocumentTemplate } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
-import {
-  DocumentTemplateFormModal,
-  TEMPLATE_TYPE_LABEL,
-} from "@/features/documents/components/DocumentTemplateFormModal";
-import { SettingsSection } from "@/components/settings/SettingsSection";
+import { DocumentTemplateFormModal } from "@/features/documents/components/DocumentTemplateFormModal";
+import { DetailSection } from "@/components/layout/DetailSection";
 import { Button } from "@/components/ui/button";
-import { EmptyState, SectionCard } from "@/components/EmptyState";
+import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { DocumentTemplatesSkeleton } from "@/components/skeletons/PageSkeletons";
 import { EntityList, EntityRow } from "@/components/ui/entity-row";
@@ -44,29 +41,28 @@ export function DocumentTemplatesPage() {
 
   return (
     <div>
-      <SettingsSection
-        title="Templates"
-        divided={false}
+      <DetailSection
+        title="Document templates"
+        contentClassName="!p-0 gap-0"
         action={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={openCreate}
-          >
-            <Plus className="size-4" />
+          <Button type="button" size="sm" onClick={openCreate}>
+            <IconPlus aria-hidden />
             New template
           </Button>
         }
       >
-        <SectionCard>
-          {isLoading ? (
+        {isLoading ? (
+          <div className="px-6 py-4">
             <DocumentTemplatesSkeleton />
-          ) : isError ? (
+          </div>
+        ) : isError ? (
+          <div className="px-6 py-4">
             <ErrorState onRetry={() => refetch()} />
-          ) : items.length === 0 ? (
+          </div>
+        ) : items.length === 0 ? (
+          <div className="px-6 py-6">
             <EmptyState
-              icon={FileText}
+              icon={IconFileText}
               heading="No templates yet"
               size="sm"
               action={
@@ -75,26 +71,32 @@ export function DocumentTemplatesPage() {
                 </Button>
               }
             />
-          ) : (
-            <EntityList>
-              {items.map((t) => (
-                <li key={t.id} className="px-2">
-                  <button
-                    type="button"
-                    className="native-press w-full cursor-pointer rounded-lg px-1 text-left"
-                    onClick={() => openEdit(t)}
-                  >
-                    <EntityRow
-                      title={t.name}
-                      subtitle={`${TEMPLATE_TYPE_LABEL[t.template_type] ?? t.template_type} · ${t.template_key}${t.is_active ? "" : " · Inactive"}`}
-                    />
-                  </button>
-                </li>
-              ))}
-            </EntityList>
-          )}
-        </SectionCard>
-      </SettingsSection>
+          </div>
+        ) : (
+          <EntityList>
+            {items.map((t) => (
+              <li key={t.id} className="px-6">
+                <button
+                  type="button"
+                  className="native-press w-full cursor-pointer rounded-sm text-left"
+                  onClick={() => openEdit(t)}
+                >
+                  <EntityRow
+                    title={t.name}
+                    subtitle={t.is_active ? undefined : "Inactive"}
+                    trailing={
+                      <IconChevronRight
+                        className="size-4 text-muted-foreground"
+                        aria-hidden
+                      />
+                    }
+                  />
+                </button>
+              </li>
+            ))}
+          </EntityList>
+        )}
+      </DetailSection>
 
       {clinicId ? (
         <DocumentTemplateFormModal

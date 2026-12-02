@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays } from "lucide-react";
+import { IconCalendarEvent } from "@tabler/icons-react";
 import { PatientPortalAppShell } from "@/features/patient-portal/components/PatientPortalAppShell";
 import { PortalConsentNotice } from "@/features/patient-portal/components/PortalConsentNotice";
 import { patientPortalApi } from "@/features/patient-portal/lib/patientPortalClient";
@@ -56,7 +56,7 @@ export function PatientPortalVisitsPage({ slug }: { slug: string }) {
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Dr. {v.doctor_name}
-                    {v.reason_for_visit ? ` — ${v.reason_for_visit}` : ""}
+                    {v.reason_for_visit ? ` · ${v.reason_for_visit}` : ""}
                   </p>
                 </div>
                 <Badge variant="outline" className="shrink-0">
@@ -69,7 +69,7 @@ export function PatientPortalVisitsPage({ slug }: { slug: string }) {
       ) : (
         <SectionCard>
           <EmptyState
-            icon={CalendarDays}
+            icon={IconCalendarEvent}
             heading="No visits yet"
             description="Your visit history will appear here after your first appointment."
           />

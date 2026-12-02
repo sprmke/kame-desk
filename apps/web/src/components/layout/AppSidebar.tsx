@@ -1,15 +1,21 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { PanelLeftClose } from "lucide-react";
+import {
+  IconLayoutSidebarLeftCollapse,
+  IconChevronRight,
+} from "@tabler/icons-react";
 import { ProductMark } from "@/components/brand/ProductMark";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
-  filterNavItems,
-  mainNavItems,
+  filterNavSections,
+  mainNavSections,
+  settingsNavLeaf,
   type NavLeaf,
 } from "@/components/layout/nav-config";
 import { useSidebar } from "@/components/layout/SidebarContext";
 import { WorkspaceSwitcher } from "@/components/layout/WorkspaceSwitcher";
 import { useSession } from "@/hooks/useSession";
+import { useWaitingRoom } from "@/features/waiting-room/hooks/useWaitingRoom";
 import {
   Tooltip,
   TooltipContent,
@@ -29,54 +35,42 @@ function SidebarHeader({
   toggle: () => void;
 }) {
   if (collapsed) {
-    // Collapsed rail has room for one control: the mark doubles as the expander.
     return (
-      <div className="flex h-14 shrink-0 items-center justify-center px-2">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label="Expand sidebar"
-              className="group relative flex size-11 items-center justify-center rounded-xl transition-colors duration-150 ease-theme hover:bg-sidebar-accent/60"
-            >
-              <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <ProductMark className="size-5" />
-              </span>
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="right">Expand sidebar</TooltipContent>
-        </Tooltip>
+      <div className="flex h-[62px] shrink-0 items-center justify-center px-2">
+        <Link
+          to="/dashboard"
+          aria-label="KameDesk dashboard"
+          className="flex size-[38px] items-center justify-center rounded-sm transition-colors duration-150 ease-theme hover:bg-sidebar-accent"
+        >
+          <span className="flex size-9 items-center justify-center rounded-[32%]">
+            <ProductMark className="size-full" title="KameDesk" />
+          </span>
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="flex h-14 shrink-0 items-center gap-1 px-3">
+    <div className="flex h-[62px] shrink-0 items-center gap-1 px-3 pe-2">
       <Link
         to="/dashboard"
-        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1 py-1"
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-sm px-1 py-1"
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <ProductMark className="size-5" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[32%]">
+          <ProductMark className="size-full" title="KameDesk" />
         </span>
-        <span className="truncate text-base font-semibold text-foreground">
-          DoctorDesk
+        <span className="truncate text-[22px] font-bold leading-6 tracking-[0.25px] text-[var(--foreground)]">
+          KameDesk
         </span>
       </Link>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label="Collapse sidebar"
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-theme hover:bg-sidebar-accent/60 hover:text-foreground"
-          >
-            <PanelLeftClose className="size-4" aria-hidden />
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="right">Collapse sidebar</TooltipContent>
-      </Tooltip>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label="Collapse sidebar"
+        className="flex size-[38px] shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors duration-150 ease-theme hover:bg-sidebar-accent hover:text-foreground"
+      >
+        <IconLayoutSidebarLeftCollapse className="size-5" aria-hidden />
+      </button>
     </div>
   );
 }
@@ -85,10 +79,12 @@ function NavLink({
   item,
   active,
   collapsed,
+  badgeCount,
 }: {
   item: NavLeaf;
   active: boolean;
   collapsed: boolean;
+  badgeCount?: number;
 }) {
   const Icon = item.icon;
   const link = (
@@ -96,20 +92,31 @@ function NavLink({
       to={item.to}
       aria-label={collapsed ? item.label : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ease-theme",
-        collapsed && "justify-center px-0",
+        "relative mx-3 flex h-[42px] items-center gap-3 rounded-sm px-3 text-[15px] leading-none transition-[color,background-color,box-shadow] duration-150 ease-theme",
+        collapsed && "mx-2 justify-center px-0",
         active
-          ? "bg-sidebar-accent text-sidebar-accent-foreground"
-          : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+          ? "bg-nav-active font-medium text-white shadow-primary"
+          : "font-normal text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
       )}
     >
       <Icon
-        className="size-[18px] shrink-0"
-        absoluteStrokeWidth
-        strokeWidth={1.75}
+        className={cn(
+          "size-[22px] shrink-0",
+          active ? "text-white" : "text-sidebar-foreground",
+        )}
+        strokeWidth={active ? 2 : 1.5}
         aria-hidden
       />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && (
+        <>
+          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+          {badgeCount != null && badgeCount > 0 ? (
+            <Badge variant="destructive" className="ms-auto">
+              {badgeCount > 99 ? "99+" : badgeCount}
+            </Badge>
+          ) : null}
+        </>
+      )}
     </Link>
   );
 
@@ -127,21 +134,78 @@ function NavLink({
 
 function SidebarBody({ collapsed }: { collapsed: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { can } = useSession();
-  const items = filterNavItems(mainNavItems, can);
+  const { toggle } = useSidebar();
+  const { can, canAny } = useSession();
+  const sections = filterNavSections(mainNavSections, can);
+  const waiting = useWaitingRoom();
+  const waitingCount = waiting.data?.items?.length ?? 0;
+  const showSettings = canAny([
+    "settings:account",
+    "settings:doctor",
+    "settings:clinic",
+    "settings:team",
+    "settings:services",
+    "settings:notifications",
+    "settings:assistant",
+    "settings:templates",
+    "settings:plan",
+  ]);
 
   return (
-    <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-2">
-      <div className="flex flex-col gap-0.5">
-        {items.map((item) => (
-          <NavLink
-            key={item.to}
-            item={item}
-            active={isActive(pathname, item.to)}
-            collapsed={collapsed}
-          />
+    <nav
+      className="flex flex-1 flex-col overflow-y-auto pb-4 pt-3"
+      aria-label="Main"
+    >
+      {collapsed ? (
+        <div className="px-2 pb-1">
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label="Expand sidebar"
+            className="flex h-10 w-full items-center justify-center rounded-sm border border-sidebar-border bg-card text-muted-foreground shadow-theme-xs transition-colors duration-150 ease-theme hover:bg-sidebar-accent hover:text-foreground"
+          >
+            <IconChevronRight className="size-5" aria-hidden />
+          </button>
+        </div>
+      ) : null}
+      <div className="flex flex-col">
+        {sections.map((section, idx) => (
+          <div key={section.title ?? `top-${idx}`}>
+            {section.title && !collapsed ? (
+              <p className="mx-3 mb-2 mt-5 text-overline text-disabled-foreground">
+                {section.title}
+              </p>
+            ) : null}
+            <div className="flex flex-col gap-1">
+              {section.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  item={item}
+                  active={isActive(pathname, item.to)}
+                  collapsed={collapsed}
+                  badgeCount={
+                    item.badgeKey === "waiting" ? waitingCount : undefined
+                  }
+                />
+              ))}
+            </div>
+          </div>
         ))}
       </div>
+      {showSettings ? (
+        <div className="mt-auto pt-4">
+          {!collapsed ? (
+            <p className="mx-3 mb-1.5 mt-1 text-overline text-disabled-foreground">
+              Account
+            </p>
+          ) : null}
+          <NavLink
+            item={settingsNavLeaf}
+            active={isActive(pathname, settingsNavLeaf.to)}
+            collapsed={collapsed}
+          />
+        </div>
+      ) : null}
     </nav>
   );
 }
@@ -152,8 +216,8 @@ export function AppSidebar() {
   return (
     <aside
       className={cn(
-        "hidden shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-150 ease-theme lg:flex",
-        collapsed ? "w-[76px]" : "w-64",
+        "hidden shrink-0 flex-col bg-sidebar shadow-theme-sm transition-[width] duration-[250ms] ease-in-out lg:flex",
+        collapsed ? "w-[71px]" : "w-[260px]",
       )}
     >
       <SidebarHeader collapsed={collapsed} toggle={toggle} />

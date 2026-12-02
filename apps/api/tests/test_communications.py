@@ -1,5 +1,5 @@
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from httpx import AsyncClient
@@ -8,7 +8,12 @@ from sqlalchemy import select, update
 from app.core.db import AsyncSessionLocal
 from app.models import Patient, Reminder
 from tests.test_patients_appointments import _setup_clinic
-from tests.test_reminders import _book_appointment, _list_reminders, _patient_with_email
+from tests.test_reminders import (
+    _book_appointment,
+    _future_working_start,
+    _list_reminders,
+    _patient_with_email,
+)
 
 
 @pytest.mark.asyncio
@@ -36,7 +41,7 @@ async def test_high_no_show_risk_shifts_reminder_lead(client: AsyncClient):
             update(Patient).where(Patient.id == uuid.UUID(patient_id)).values(no_show_count=2)
         )
         await db.commit()
-    start = datetime(2026, 11, 2, 2, 0, tzinfo=UTC)
+    start = _future_working_start(4)
     appt_id = await _book_appointment(
         client, ctx["headers"], patient_id, ctx["doctor_id"], start=start
     )

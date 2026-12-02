@@ -9,7 +9,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom text-[15px]", className)}
         {...props}
       />
     </div>
@@ -21,7 +21,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "sticky top-0 z-10 bg-background [&_tr]:border-b [&_tr]:border-border",
+        "sticky top-0 z-10 bg-secondary/50 [&_tr]:border-b [&_tr]:border-border",
         className,
       )}
       {...props}
@@ -57,7 +57,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-border transition-colors hover:bg-secondary/50 focus-visible:bg-secondary/50 data-[state=selected]:bg-secondary",
+        "h-[50px] border-b border-border transition-colors duration-[280ms] ease-theme hover:bg-secondary/60 focus-visible:bg-secondary/60 data-[state=selected]:bg-[color-mix(in_srgb,var(--primary)_8%,transparent)]",
         className,
       )}
       {...props}
@@ -70,7 +70,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-8 px-3 text-left align-middle text-xs font-medium text-muted-foreground whitespace-nowrap",
+        "h-14 px-4 text-left align-middle text-[13px] font-medium uppercase tracking-[0.2px] text-heading whitespace-nowrap",
         className,
       )}
       {...props}
@@ -82,7 +82,10 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("px-3 py-1.5 align-middle whitespace-nowrap", className)}
+      className={cn(
+        "px-4 align-middle text-body-1 text-heading whitespace-nowrap",
+        className,
+      )}
       {...props}
     />
   );

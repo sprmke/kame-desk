@@ -12,7 +12,7 @@ Clinic-wide list of insurance claims with status `draft` / `submitted` / `approv
 - **Create:** **New claim** opens a `ResponsiveModal` (bottom sheet below `lg`, dialog at `lg+`) with patient search, HMO / payer name, payer type, member ID, and amount. The payer name field autocompletes from the clinic payer directory. Save is disabled until patient, payer name, and amount are filled. Closing the modal by any route (Cancel, X, Escape, overlay) resets the form.
 - **Table columns:** Patient, Payer, Amount, LOA, Status. LOA and Status are separate columns so row heights stay uniform.
 - **Status changes** stay in-app — no live insurer submission (kame-desk does not pursue its own HITP/EDI accreditation for MVP; submission goes through a pluggable `claims_partner` adapter, `ManualClaimsPartner` by default).
-- **Request LOA** on an HMO claim with no linked LOA creates the LOA request and links it back to the claim. Rows already linked show `Linked`; non-HMO rows show an em-dash.
+- **Request LOA** on an HMO claim with no linked LOA creates the LOA request and links it back to the claim. Rows already linked show `Linked`; non-HMO rows show a short dash. Below `lg`, the status select moves under the patient text instead of squeezing it.
 - Users without `billing:write` see the list read-only: no New claim button, no Request LOA, and the status select is disabled.
 
 Eligibility checks, LOA requests, and the payer directory each moved to their own route — see [eligibility.md](./eligibility.md), [loa.md](./loa.md), and [../settings/payers.md](../settings/payers.md).

@@ -1,5 +1,8 @@
 import type { Appointment } from "@/lib/apiClient";
-import { CALENDAR_STATUS_COLOR } from "@/components/StatusIndicator";
+import {
+  CALENDAR_STATUS_BORDER,
+  CALENDAR_STATUS_COLOR,
+} from "@/components/StatusIndicator";
 
 export type CalendarEvent = {
   id: string;
@@ -7,6 +10,8 @@ export type CalendarEvent = {
   start: string;
   end: string;
   backgroundColor?: string;
+  borderColor?: string;
+  textColor?: string;
   extendedProps: {
     appointment: Appointment;
   };
@@ -21,7 +26,11 @@ export function appointmentToEvent(appt: Appointment): CalendarEvent {
     end: appt.scheduled_end,
     backgroundColor:
       CALENDAR_STATUS_COLOR[appt.appointment_status] ??
+      "var(--calendar-event-scheduled)",
+    borderColor:
+      CALENDAR_STATUS_BORDER[appt.appointment_status] ??
       "var(--status-scheduled)",
+    textColor: "var(--foreground)",
     extendedProps: { appointment: appt },
   };
 }

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { ChevronLeft, Download } from "lucide-react";
+import { IconChevronLeft, IconDownload } from "@tabler/icons-react";
 import { AssistantMark } from "@/components/brand/AssistantMark";
 import { API_BASE } from "@/lib/apiBase";
 import { api, type SoapNote } from "@/lib/apiClient";
@@ -22,9 +22,12 @@ import { soapTemplateForSpecialtyKey } from "@/lib/doctorSpecialties";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
 import { pageContainerClass } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { EditorTemplate } from "@/components/layout/templates";
 import { SoapNoteSkeleton } from "@/components/skeletons/PageSkeletons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -243,7 +246,7 @@ export function SoapNotePage({ appointmentId }: Props) {
           to="/dashboard/appointments"
           className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
-          <ChevronLeft className="size-4" />
+          <IconChevronLeft className="size-4" />
           Appointments
         </Link>
         <SoapNoteSkeleton />
@@ -252,340 +255,381 @@ export function SoapNotePage({ appointmentId }: Props) {
   }
 
   return (
-    <div className={pageContainerClass("narrow")}>
+    <div className={pageContainerClass()}>
       <Link
         to="/dashboard/appointments"
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft className="size-4" />
+        <IconChevronLeft className="size-4" />
         Appointments
       </Link>
-      <PageHeader
-        title="SOAP note"
-        description={
-          appointment
-            ? `${appointment.patient_name} · ${appointment.doctor_name}`
-            : undefined
-        }
-      />
-
-      {soapHistory?.items.length ? (
-        <section className="mb-6">
-          <h2 className="mb-2 text-sm font-semibold text-foreground">
-            Versions
-          </h2>
-          <div className="flex flex-col gap-2">
-            {soapHistory.items.map((note) => (
-              <div
-                key={note.id}
-                className="flex flex-wrap items-center gap-2 text-sm"
-              >
-                <button
-                  type="button"
-                  className="font-medium text-primary hover:underline"
-                  onClick={() => setViewVersion(note.version_number)}
-                >
-                  v{note.version_number} · {formatWhen(note.created_at)}
-                  {note.author_name ? ` · ${note.author_name}` : ""}
-                </button>
-                {note.signed_at && (
-                  <span className="text-xs text-muted-foreground">Signed</span>
-                )}
-                {viewVersion !== null &&
-                  note.version_number !== viewVersion && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setCompareVersion(note.version_number)}
-                    >
-                      Diff
-                    </Button>
-                  )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => downloadPdf(note.version_number)}
-                >
-                  <Download className="size-3.5" />
-                  PDF
-                </Button>
-              </div>
-            ))}
-            {viewVersion !== null && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-fit"
-                onClick={() => setViewVersion(null)}
-              >
-                New version
-              </Button>
-            )}
-          </div>
-        </section>
+      <PageHeader title="SOAP note" />
+      {appointment ? (
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          <Chip tone="primary" size="sm">
+            {appointment.patient_name}
+          </Chip>
+          <Chip tone="secondary" size="sm">
+            {appointment.doctor_name}
+          </Chip>
+        </div>
       ) : null}
 
-      {viewVersion !== null && compareVersion !== null && soapHistory && (
-        <section className="mb-6">
-          <h2 className="mb-2 text-sm font-semibold text-foreground">
-            Diff v{compareVersion} → v{viewVersion}
-          </h2>
-          <div className="flex flex-col gap-2 text-sm">
-            {(["subjective", "objective", "assessment", "plan"] as const).map(
-              (field) => {
-                const left = soapHistory.items.find(
-                  (n) => n.version_number === compareVersion,
-                )?.[field];
-                const right = soapHistory.items.find(
-                  (n) => n.version_number === viewVersion,
-                )?.[field];
-                if (left === right) return null;
-                return (
-                  <div key={field}>
-                    <p className="font-medium capitalize">{field}</p>
-                    <p className="text-muted-foreground">{left || "(empty)"}</p>
-                    <p className="text-foreground">{right || "(empty)"}</p>
-                  </div>
-                );
-              },
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="w-fit"
-              onClick={() => setCompareVersion(null)}
-            >
-              Close
-            </Button>
-          </div>
-        </section>
-      )}
+      <EditorTemplate
+        wide
+        main={
+          <>
+            {soapHistory?.items.length ? (
+              <section className="mb-6">
+                <h2 className="mb-2 text-sm font-semibold text-foreground">
+                  Versions
+                </h2>
+                <div className="flex flex-col gap-2">
+                  {soapHistory.items.map((note) => (
+                    <div
+                      key={note.id}
+                      className="flex flex-wrap items-center gap-2 text-sm"
+                    >
+                      <button
+                        type="button"
+                        className="font-medium text-primary hover:underline"
+                        onClick={() => setViewVersion(note.version_number)}
+                      >
+                        v{note.version_number} · {formatWhen(note.created_at)}
+                        {note.author_name ? ` · ${note.author_name}` : ""}
+                      </button>
+                      {note.signed_at && (
+                        <span className="text-xs text-muted-foreground">
+                          Signed
+                        </span>
+                      )}
+                      {viewVersion !== null &&
+                        note.version_number !== viewVersion && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              setCompareVersion(note.version_number)
+                            }
+                          >
+                            Diff
+                          </Button>
+                        )}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => downloadPdf(note.version_number)}
+                      >
+                        <IconDownload className="size-3.5" />
+                        PDF
+                      </Button>
+                    </div>
+                  ))}
+                  {viewVersion !== null && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="w-fit"
+                      onClick={() => setViewVersion(null)}
+                    >
+                      New version
+                    </Button>
+                  )}
+                </div>
+              </section>
+            ) : null}
 
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={form.handleSubmit((values) => saveSoap.mutate(values))}
-      >
-        {!isReadOnly && (
-          <SoapRecordingPanel
-            appointmentId={appointmentId}
-            disabled={isStreaming}
-            onUseTranscript={(text) => {
-              void handleGenerateDraft(text);
-            }}
-          />
-        )}
-
-        {!isReadOnly && (
-          <section className="mb-4 rounded-lg border border-dashed border-border p-4">
-            <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <AssistantMark className="size-4 text-primary" />
-              AI draft
-            </h2>
-            <div>
-              <Textarea
-                rows={2}
-                value={draftInput}
-                disabled={isStreaming}
-                placeholder="Visit notes to draft from"
-                onChange={(e) => setDraftInput(e.target.value)}
-              />
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={isStreaming || !draftInput.trim()}
-                  onClick={() => handleGenerateDraft()}
-                >
-                  {isStreaming ? "Drafting…" : "Draft"}
-                </Button>
-                {isStreaming && (
+            {viewVersion !== null && compareVersion !== null && soapHistory && (
+              <section className="mb-6">
+                <h2 className="mb-2 text-sm font-semibold text-foreground">
+                  Diff v{compareVersion} → v{viewVersion}
+                </h2>
+                <div className="flex flex-col gap-2 text-sm">
+                  {(
+                    ["subjective", "objective", "assessment", "plan"] as const
+                  ).map((field) => {
+                    const left = soapHistory.items.find(
+                      (n) => n.version_number === compareVersion,
+                    )?.[field];
+                    const right = soapHistory.items.find(
+                      (n) => n.version_number === viewVersion,
+                    )?.[field];
+                    if (left === right) return null;
+                    return (
+                      <div key={field}>
+                        <p className="font-medium capitalize">{field}</p>
+                        <p className="text-muted-foreground">
+                          {left || "(empty)"}
+                        </p>
+                        <p className="text-foreground">{right || "(empty)"}</p>
+                      </div>
+                    );
+                  })}
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => cancelDraft()}
+                    className="w-fit"
+                    onClick={() => setCompareVersion(null)}
                   >
-                    Stop
+                    Close
                   </Button>
-                )}
-              </div>
-              {aiDraftActive && (
-                <p className="mt-2 text-xs text-warning">
-                  AI draft. Review before saving.
-                </p>
-              )}
-              {draftError && (
-                <p className="mt-2 text-sm text-destructive">{draftError}</p>
-              )}
-            </div>
-          </section>
-        )}
-
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="template">Template</Label>
-            <Select
-              disabled={isReadOnly}
-              value={templateKey}
-              onValueChange={(value) =>
-                form.setValue("specialty_template_key", value)
-              }
-            >
-              <SelectTrigger id="template" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(templates ?? []).map((t) => (
-                  <SelectItem key={t.template_key} value={t.template_key}>
-                    {t.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <SpecialtyFields
-            templateKey={templateKey}
-            value={specialtyData}
-            disabled={isReadOnly}
-            onChange={(next) => form.setValue("specialty_data", next)}
-            patientId={appointment?.patient_id}
-            appointmentId={appointmentId}
-            soapNoteId={viewingNote?.id}
-          />
-
-          {(["subjective", "objective", "assessment", "plan"] as const).map(
-            (field) => (
-              <div key={field} className="flex flex-col gap-1.5">
-                <Label htmlFor={field} className="capitalize">
-                  {field}
-                </Label>
-                <Textarea
-                  id={field}
-                  rows={3}
-                  disabled={isReadOnly}
-                  placeholder={
-                    field === "subjective"
-                      ? FORM_PLACEHOLDERS.soapSubjective
-                      : field === "objective"
-                        ? FORM_PLACEHOLDERS.soapObjective
-                        : field === "assessment"
-                          ? FORM_PLACEHOLDERS.soapAssessment
-                          : FORM_PLACEHOLDERS.soapPlan
-                  }
-                  {...form.register(field, {
-                    onChange: () => clearAiDraftIndicator(),
-                  })}
-                />
-              </div>
-            ),
-          )}
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="diagnosis_primary">Primary diagnosis</Label>
-            <Input
-              id="diagnosis_primary"
-              disabled={isReadOnly}
-              placeholder={FORM_PLACEHOLDERS.diagnosis}
-              {...form.register("diagnosis_primary")}
-            />
-          </div>
-
-          {!isReadOnly && (
-            <div className="relative flex flex-col gap-1.5">
-              <Label htmlFor="icd-search">ICD-10 search</Label>
-              <Input
-                id="icd-search"
-                placeholder={FORM_PLACEHOLDERS.icdSearch}
-                value={icdQuery}
-                onChange={(e) => setIcdQuery(e.target.value)}
-              />
-              {icdHits.length > 0 && (
-                <ul className="absolute top-full z-10 mt-1 w-full overflow-hidden rounded-lg border border-border bg-popover shadow-theme-md">
-                  {icdHits.map((hit) => (
-                    <li key={hit.code}>
-                      <button
-                        type="button"
-                        className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
-                        onClick={() => {
-                          const current = form.getValues("icd10_codes") ?? [];
-                          if (!current.includes(hit.code)) {
-                            form.setValue("icd10_codes", [
-                              ...current,
-                              hit.code,
-                            ]);
-                          }
-                          setIcdQuery("");
-                        }}
-                      >
-                        {hit.code} · {hit.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-
-          {icdCodes.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {icdCodes.map((code) => (
-                <Badge key={code} variant="brand">
-                  {code}
-                </Badge>
-              ))}
-            </div>
-          )}
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="follow_up_date">Follow-up date</Label>
-            <DatePicker
-              id="follow_up_date"
-              disabled={isReadOnly}
-              {...form.register("follow_up_date")}
-              value={form.watch("follow_up_date") ?? ""}
-            />
-          </div>
-        </section>
-
-        {!isReadOnly && (
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={saveSoap.isPending}>
-                {saveSoap.isPending ? "Saving…" : "Save"}
-              </Button>
-              {soapHistory?.items[0] && !soapHistory.items[0].signed_at && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() =>
-                    signSoap.mutate(soapHistory.items[0].version_number)
-                  }
-                >
-                  Sign latest
-                </Button>
-              )}
-            </div>
-            {queuedOffline && (
-              <p className="text-sm text-warning">
-                Saved locally. Will sync when you are back online.
-              </p>
+                </div>
+              </section>
             )}
-          </div>
-        )}
-      </form>
 
-      <div className="mt-4">
-        <ActivityTrail
-          targetType="appointment"
-          targetId={appointmentId}
-          title="Activity"
-        />
-      </div>
+            <form
+              id="soap-form"
+              className="flex flex-col gap-4"
+              onSubmit={form.handleSubmit((values) => saveSoap.mutate(values))}
+            >
+              {!isReadOnly && (
+                <SoapRecordingPanel
+                  appointmentId={appointmentId}
+                  disabled={isStreaming}
+                  onUseTranscript={(text) => {
+                    void handleGenerateDraft(text);
+                  }}
+                />
+              )}
+
+              {!isReadOnly && (
+                <section className="mb-4 rounded-sm border border-dashed border-border bg-card p-6 shadow-theme-xs">
+                  <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                    <AssistantMark className="size-4 text-primary" />
+                    AI draft
+                  </h2>
+                  <div>
+                    <Textarea
+                      rows={2}
+                      value={draftInput}
+                      disabled={isStreaming}
+                      placeholder="Visit notes to draft from"
+                      onChange={(e) => setDraftInput(e.target.value)}
+                    />
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={isStreaming || !draftInput.trim()}
+                        onClick={() => handleGenerateDraft()}
+                      >
+                        {isStreaming ? "Drafting…" : "Draft"}
+                      </Button>
+                      {isStreaming && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => cancelDraft()}
+                        >
+                          Stop
+                        </Button>
+                      )}
+                    </div>
+                    {aiDraftActive && (
+                      <p className="mt-2 text-xs text-warning">
+                        AI draft. Review before saving.
+                      </p>
+                    )}
+                    {draftError && (
+                      <p className="mt-2 text-sm text-destructive">
+                        {draftError}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              )}
+
+              <Card>
+                <CardHeader divided className="!px-6 !py-3.5">
+                  <CardTitle>Clinical note</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="template">Template</Label>
+                    <Select
+                      disabled={isReadOnly}
+                      value={templateKey}
+                      onValueChange={(value) =>
+                        form.setValue("specialty_template_key", value)
+                      }
+                    >
+                      <SelectTrigger id="template" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(templates ?? []).map((t) => (
+                          <SelectItem
+                            key={t.template_key}
+                            value={t.template_key}
+                          >
+                            {t.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <SpecialtyFields
+                    templateKey={templateKey}
+                    value={specialtyData}
+                    disabled={isReadOnly}
+                    onChange={(next) => form.setValue("specialty_data", next)}
+                    patientId={appointment?.patient_id}
+                    appointmentId={appointmentId}
+                    soapNoteId={viewingNote?.id}
+                  />
+
+                  {(
+                    ["subjective", "objective", "assessment", "plan"] as const
+                  ).map((field) => (
+                    <div key={field} className="flex flex-col gap-1.5">
+                      <Label htmlFor={field} className="capitalize">
+                        {field}
+                      </Label>
+                      <Textarea
+                        id={field}
+                        rows={3}
+                        disabled={isReadOnly}
+                        placeholder={
+                          field === "subjective"
+                            ? FORM_PLACEHOLDERS.soapSubjective
+                            : field === "objective"
+                              ? FORM_PLACEHOLDERS.soapObjective
+                              : field === "assessment"
+                                ? FORM_PLACEHOLDERS.soapAssessment
+                                : FORM_PLACEHOLDERS.soapPlan
+                        }
+                        {...form.register(field, {
+                          onChange: () => clearAiDraftIndicator(),
+                        })}
+                      />
+                    </div>
+                  ))}
+
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="diagnosis_primary">Primary diagnosis</Label>
+                    <Input
+                      id="diagnosis_primary"
+                      disabled={isReadOnly}
+                      placeholder={FORM_PLACEHOLDERS.diagnosis}
+                      {...form.register("diagnosis_primary")}
+                    />
+                  </div>
+
+                  {!isReadOnly && (
+                    <div className="relative flex flex-col gap-1.5">
+                      <Label htmlFor="icd-search">ICD-10 search</Label>
+                      <Input
+                        id="icd-search"
+                        placeholder={FORM_PLACEHOLDERS.icdSearch}
+                        value={icdQuery}
+                        onChange={(e) => setIcdQuery(e.target.value)}
+                      />
+                      {icdHits.length > 0 && (
+                        <ul className="absolute top-full z-10 mt-1 w-full overflow-hidden rounded-sm border border-border bg-popover shadow-theme-md">
+                          {icdHits.map((hit) => (
+                            <li key={hit.code}>
+                              <button
+                                type="button"
+                                className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+                                onClick={() => {
+                                  const current =
+                                    form.getValues("icd10_codes") ?? [];
+                                  if (!current.includes(hit.code)) {
+                                    form.setValue("icd10_codes", [
+                                      ...current,
+                                      hit.code,
+                                    ]);
+                                  }
+                                  setIcdQuery("");
+                                }}
+                              >
+                                {hit.code} · {hit.label}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {icdCodes.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {icdCodes.map((code) => (
+                        <Badge key={code} variant="brand">
+                          {code}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="follow_up_date">Follow-up date</Label>
+                    <DatePicker
+                      id="follow_up_date"
+                      disabled={isReadOnly}
+                      {...form.register("follow_up_date")}
+                      value={form.watch("follow_up_date") ?? ""}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </form>
+          </>
+        }
+        aside={
+          <div className="flex flex-col gap-6">
+            <Card>
+              <CardContent className="flex flex-col gap-3 !py-6">
+                {!isReadOnly ? (
+                  <>
+                    <Button
+                      type="submit"
+                      form="soap-form"
+                      disabled={saveSoap.isPending}
+                      className="w-full"
+                    >
+                      {saveSoap.isPending ? "Saving…" : "Save"}
+                    </Button>
+                    {soapHistory?.items[0] &&
+                      !soapHistory.items[0].signed_at && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full"
+                          onClick={() =>
+                            signSoap.mutate(soapHistory.items[0].version_number)
+                          }
+                        >
+                          Sign latest
+                        </Button>
+                      )}
+                    {queuedOffline && (
+                      <p className="text-sm text-warning">
+                        Saved locally. Will sync when you are back online.
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-body-2 text-muted-foreground">
+                    Viewing a signed version.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+            <ActivityTrail
+              targetType="appointment"
+              targetId={appointmentId}
+              title="Activity"
+            />
+          </div>
+        }
+      />
     </div>
   );
 }

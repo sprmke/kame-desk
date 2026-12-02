@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/apiClient";
 import { useSession } from "@/hooks/useSession";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,9 +45,9 @@ export function OrganizationSettingsPage() {
         <SettingsRow label="Name">{displayOrg.name}</SettingsRow>
         {displayOrg.subscription ? (
           <SettingsRow label="Plan">
-            <span className="capitalize">
-              {displayOrg.subscription.plan_key} ·{" "}
-              {displayOrg.subscription.status}
+            <span>
+              {formatStatusLabel(displayOrg.subscription.plan_key)} ·{" "}
+              {formatStatusLabel(displayOrg.subscription.status)}
             </span>
           </SettingsRow>
         ) : null}
@@ -60,8 +61,8 @@ export function OrganizationSettingsPage() {
                 className="flex items-center justify-between gap-2 py-2"
               >
                 <span>{row.clinic_name}</span>
-                <span className="text-muted-foreground capitalize">
-                  {row.status === "pending_enrollment" ? "Pending" : row.status}
+                <span className="text-muted-foreground">
+                  {formatStatusLabel(row.status)}
                 </span>
               </li>
             ))}

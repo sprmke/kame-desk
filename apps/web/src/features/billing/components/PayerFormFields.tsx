@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { IconX } from "@tabler/icons-react";
 import { api, type PayerType } from "@/lib/apiClient";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import { Field } from "@/components/forms/Field";
 import { FieldLabel } from "@/components/forms/FieldLabel";
 import { SearchInput } from "@/components/ui/search-input";
@@ -75,12 +76,12 @@ export function RowStatusSelect({
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
       <SelectTrigger size="sm" className="w-[130px]" aria-label={ariaLabel}>
-        <SelectValue />
+        <SelectValue>{formatStatusLabel(value)}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option} value={option}>
-            {option}
+            {formatStatusLabel(option)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -161,7 +162,7 @@ export function PatientField({
             aria-label="Clear patient"
             onClick={field.reset}
           >
-            <X className="size-4" />
+            <IconX className="size-4" />
           </Button>
         </div>
       </Field>

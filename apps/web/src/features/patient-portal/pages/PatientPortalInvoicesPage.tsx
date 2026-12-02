@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Receipt } from "lucide-react";
+import { IconReceipt } from "@tabler/icons-react";
 import { PatientPortalAppShell } from "@/features/patient-portal/components/PatientPortalAppShell";
 import { patientPortalApi } from "@/features/patient-portal/lib/patientPortalClient";
 import { Card, CardContent } from "@/components/ui/card";
@@ -86,7 +86,7 @@ export function PatientPortalInvoicesPage({ slug }: { slug: string }) {
             </div>
           ) : (
             <SectionCard>
-              <EmptyState icon={Receipt} heading="No invoices yet" />
+              <EmptyState icon={IconReceipt} heading="No invoices yet" />
             </SectionCard>
           )}
         </div>

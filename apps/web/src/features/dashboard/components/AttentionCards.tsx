@@ -1,12 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bell, CircleDollarSign, RotateCcw, Shield } from "lucide-react";
+import {
+  IconBell,
+  IconCash,
+  IconRotateClockwise,
+  IconShield,
+} from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import type { OutstandingBalanceEntry, PatientRecall } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
+import { InitialsAvatar } from "@/components/PersonIdentity";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import { formatPhp } from "../lib/dashboardRange";
 import {
   dashboardCardClass,
@@ -44,27 +51,33 @@ export function OutstandingCard({
           <RowSkeleton />
         ) : items.length === 0 ? (
           <EmptyState
-            icon={CircleDollarSign}
+            icon={IconCash}
             heading="No balances due"
             className="m-auto py-4"
           />
         ) : (
           <>
-            <p className="px-2 pb-1 text-sm font-medium text-foreground">
+            <p className="pb-3 text-h5 text-heading dd-nums-finance">
               {formatPhp(total)}
             </p>
-            <ul className="flex flex-col">
+            <ul className="flex flex-col gap-0.5">
               {items.slice(0, 5).map((row) => (
                 <li key={row.patient_id}>
                   <Link
                     to="/dashboard/patients/$patientId"
                     params={{ patientId: row.patient_id }}
-                    className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm native-press hover:bg-secondary"
+                    className="flex min-h-11 items-center justify-between gap-3 rounded-sm px-2 py-2 native-press hover:bg-secondary"
                   >
-                    <span className="min-w-0 truncate font-medium text-foreground">
-                      {row.patient_name}
+                    <span className="flex min-w-0 items-center gap-3">
+                      <InitialsAvatar
+                        name={row.patient_name}
+                        className="size-9 text-[12px]"
+                      />
+                      <span className="truncate text-body-1 font-medium text-heading">
+                        {row.patient_name}
+                      </span>
                     </span>
-                    <span className="shrink-0 text-muted-foreground">
+                    <span className="shrink-0 text-body-1 font-medium text-heading dd-nums-finance">
                       {formatPhp(row.outstanding_balance)}
                     </span>
                   </Link>
@@ -93,7 +106,7 @@ export function RecallsCard({
           <RowSkeleton />
         ) : items.length === 0 ? (
           <EmptyState
-            icon={RotateCcw}
+            icon={IconRotateClockwise}
             heading="No recalls due"
             className="m-auto py-4"
           />
@@ -104,7 +117,7 @@ export function RecallsCard({
                 <Link
                   to="/dashboard/appointments/new"
                   search={{ patientId: row.patient_id }}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm native-press hover:bg-secondary"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-sm px-2 py-2 text-sm native-press hover:bg-secondary"
                 >
                   <span className="min-w-0 truncate font-medium text-foreground">
                     {row.patient_name ?? "Patient"}
@@ -149,7 +162,7 @@ export function FailedRemindersCard({
           <RowSkeleton />
         ) : items.length === 0 ? (
           <EmptyState
-            icon={Bell}
+            icon={IconBell}
             heading="No failed sends"
             className="m-auto py-4"
           />
@@ -158,19 +171,20 @@ export function FailedRemindersCard({
             {items.slice(0, 5).map((row) => (
               <li
                 key={row.id}
-                className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm"
+                className="flex min-h-11 items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-sm"
               >
                 <div className="min-w-0">
                   <p className="truncate font-medium text-foreground">
                     {row.patient_name ?? "Patient"}
                   </p>
-                  <p className="text-xs text-muted-foreground">{row.channel}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatStatusLabel(row.channel)}
+                  </p>
                 </div>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="min-h-11"
                   loading={retry.isPending && retry.variables === row.id}
                   onClick={() => retry.mutate(row.id)}
                 >
@@ -205,7 +219,7 @@ export function OpenClaimsCard({
           <RowSkeleton />
         ) : items.length === 0 ? (
           <EmptyState
-            icon={Shield}
+            icon={IconShield}
             heading="No open claims"
             className="m-auto py-4"
           />
@@ -216,13 +230,13 @@ export function OpenClaimsCard({
                 <Link
                   to="/dashboard/billing/claims/$claimId"
                   params={{ claimId: row.id }}
-                  className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm native-press hover:bg-secondary"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-sm px-2 py-2 text-sm native-press hover:bg-secondary"
                 >
                   <span className="min-w-0 truncate font-medium text-foreground">
                     {row.patient_name ?? "Patient"}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
-                    {row.status} · {formatPhp(row.amount)}
+                    {formatStatusLabel(row.status)} · {formatPhp(row.amount)}
                   </span>
                 </Link>
               </li>

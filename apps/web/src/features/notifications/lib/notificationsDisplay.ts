@@ -1,16 +1,17 @@
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
+type LucideIcon = ComponentType<SVGProps<SVGSVGElement>>;
 import {
-  AlertTriangle,
-  Bell,
-  CalendarDays,
-  CreditCard,
-  FileText,
-  MessageSquare,
-  Pill,
-  Shield,
-  UserPlus,
-  Users,
-} from "lucide-react";
+  IconAlertTriangle,
+  IconBell,
+  IconCalendarEvent,
+  IconCreditCard,
+  IconFileText,
+  IconMessage,
+  IconPill,
+  IconShield,
+  IconUserPlus,
+  IconUsers,
+} from "@tabler/icons-react";
 
 export type NotificationType =
   | "appointment.public_booked"
@@ -42,37 +43,37 @@ export type NotificationType =
   | "clinic.deletion_requested";
 
 const NOTIFICATION_ICONS: Record<NotificationType, LucideIcon> = {
-  "appointment.public_booked": CalendarDays,
-  "appointment.needs_confirm": CalendarDays,
-  "appointment.patient_reschedule_requested": CalendarDays,
-  "appointment.cancelled": CalendarDays,
-  "appointment.no_show": CalendarDays,
-  "appointment.rescheduled": CalendarDays,
-  "visit.arrived": Users,
-  "visit.completed": Users,
-  "waitlist.created": CalendarDays,
-  "waitlist.slot_offered": CalendarDays,
-  "prescription.issued": Pill,
-  "document.issued": FileText,
-  "transcription.ready": FileText,
-  "visit_summary.failed": AlertTriangle,
-  "clinical_order.updated": FileText,
-  "invoice.payment_recorded": CreditCard,
-  "invoice.voided": CreditCard,
-  "invoice.credit_issued": CreditCard,
-  "insurance_claim.denied": Shield,
-  "loa_request.status_changed": Shield,
-  "eligibility_check.updated": Shield,
-  "reminder.send_failed": AlertTriangle,
-  "messaging.inbound": MessageSquare,
-  "staff.joined": UserPlus,
-  "membership.role_changed": UserPlus,
-  "auth.refresh_reuse": AlertTriangle,
-  "clinic.deletion_requested": AlertTriangle,
+  "appointment.public_booked": IconCalendarEvent,
+  "appointment.needs_confirm": IconCalendarEvent,
+  "appointment.patient_reschedule_requested": IconCalendarEvent,
+  "appointment.cancelled": IconCalendarEvent,
+  "appointment.no_show": IconCalendarEvent,
+  "appointment.rescheduled": IconCalendarEvent,
+  "visit.arrived": IconUsers,
+  "visit.completed": IconUsers,
+  "waitlist.created": IconCalendarEvent,
+  "waitlist.slot_offered": IconCalendarEvent,
+  "prescription.issued": IconPill,
+  "document.issued": IconFileText,
+  "transcription.ready": IconFileText,
+  "visit_summary.failed": IconAlertTriangle,
+  "clinical_order.updated": IconFileText,
+  "invoice.payment_recorded": IconCreditCard,
+  "invoice.voided": IconCreditCard,
+  "invoice.credit_issued": IconCreditCard,
+  "insurance_claim.denied": IconShield,
+  "loa_request.status_changed": IconShield,
+  "eligibility_check.updated": IconShield,
+  "reminder.send_failed": IconAlertTriangle,
+  "messaging.inbound": IconMessage,
+  "staff.joined": IconUserPlus,
+  "membership.role_changed": IconUserPlus,
+  "auth.refresh_reuse": IconAlertTriangle,
+  "clinic.deletion_requested": IconAlertTriangle,
 };
 
 export function notificationIconFor(type: string): LucideIcon {
-  return NOTIFICATION_ICONS[type as NotificationType] ?? Bell;
+  return NOTIFICATION_ICONS[type as NotificationType] ?? IconBell;
 }
 
 export function formatRelativeTime(iso: string): string {

@@ -13,7 +13,7 @@ test("organization settings redirect to billing plan", async ({ page }) => {
   await page.goto("/dashboard/settings/organization");
   await expect(page).toHaveURL(/\/dashboard\/settings\/plan/);
   await expect(
-    page.getByRole("heading", { name: "Billing plan" }),
+    page.getByRole("heading", { name: "Billing plan", level: 3 }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Add clinic" })).toHaveCount(0);
 });

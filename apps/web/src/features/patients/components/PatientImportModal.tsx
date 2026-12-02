@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { FileUp } from "lucide-react";
+import { IconFileUpload } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { Button } from "@/components/ui/button";
 import { FileDropzone } from "@/components/ui/file-dropzone";
@@ -85,7 +85,7 @@ export function PatientImportModal() {
     >
       <ResponsiveModalTrigger asChild>
         <Button type="button" variant="outline">
-          <FileUp className="size-4" aria-hidden />
+          <IconFileUpload aria-hidden />
           Import
         </Button>
       </ResponsiveModalTrigger>
@@ -110,7 +110,7 @@ export function PatientImportModal() {
           />
 
           {preview ? (
-            <div className="rounded-lg border border-border bg-muted/20 p-3 text-sm">
+            <div className="rounded-sm border border-border bg-muted/20 p-3 text-sm">
               <p className="font-medium text-foreground">
                 {preview.items.length.toLocaleString()} rows
               </p>

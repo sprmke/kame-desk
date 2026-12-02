@@ -7,7 +7,7 @@
 
 Clinic-managed directory of HMO and PhilHealth payer names, listed in Settings under the **Clinic** group beside Services and fees. It is configuration, not day-to-day operational work, which is why it sits in Settings rather than in the Billing hub.
 
-- **New payer** in the page header opens a `ResponsiveModal` with name and payer type (HMO / PhilHealth / Self-pay / Other). Save is disabled until a name is entered; closing by any route resets the form. The directory and the empty state both sit in a card.
+- **New payer** in the **Payers** card header opens a `ResponsiveModal` with name and payer type (HMO / PhilHealth / Self-pay / Other). Save is disabled until a name is entered; closing by any route resets the form. The directory and the empty state both sit in the card.
 - Payers are **deactivated, never deleted**, so historical claims keep their payer name. Inactive rows render struck through with a **Reactivate** action.
 - The directory backs the payer-name autocomplete on the claim, eligibility, and LOA create forms, so the same HMO is spelled consistently everywhere. Only active payers are offered as suggestions; the field still accepts free text for a payer not yet in the directory.
 - Without `billing:write` the list is read-only: no New payer button and no activate/deactivate action.

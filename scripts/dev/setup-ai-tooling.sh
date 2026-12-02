@@ -61,5 +61,8 @@ chmod +x .claude/hooks/*.sh .cursor/hooks/*.sh 2>/dev/null || true
 info "Optional tools"
 command -v markitdown-mcp >/dev/null 2>&1 && ok "markitdown-mcp on PATH" || warn "markitdown-mcp not on PATH — uv tool install markitdown-mcp"
 
+info "Design skills (impeccable, ui-ux-pro-max, frontend-design)"
+bash "$ROOT/scripts/dev/setup-design-skills.sh" || warn "setup-design-skills failed — run pnpm run setup:design-skills"
+
 bash "$ROOT/scripts/dev/check-ai-tooling-sync.sh"
 ok "AI tooling setup complete — re-run: pnpm run setup:ai-tooling"

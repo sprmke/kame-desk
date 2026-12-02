@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
-import { ChevronRightIcon } from "lucide-react";
+import { IconChevronRight } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
 function Breadcrumb(props: React.ComponentProps<"nav">) {
@@ -71,7 +71,7 @@ function BreadcrumbSeparator({
       className={cn("[&_svg]:size-3.5", className)}
       {...props}
     >
-      {children ?? <ChevronRightIcon />}
+      {children ?? <IconChevronRight />}
     </li>
   );
 }

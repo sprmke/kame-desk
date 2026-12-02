@@ -1,12 +1,14 @@
-# Activity log (`/dashboard/audit-log`)
+# Activity log (`/dashboard/activity-log`)
 
 **Status:** Documented
+**Route:** `/dashboard/activity-log` (mobile: More → Activity log)
 
 ## Behavior
 
-- The fixed **Insights** title and description sit above the Reports / Activity log tabs; the audit controls render below the tabs. Switching tabs changes only the content, never the title or description.
+- A standalone **Activity log** page under Analyze, with its own page title. It is no longer a tab inside Insights.
 - Paginated clinic activity log for owner, admin, and doctor roles.
 - Shared list chrome: search by action, actor/action/target filters, one date-range picker (start click, then end click, writing both `from` and `to`), sort, per-page, Table / List views. Phone defaults to List.
+- Action codes stay machine-readable in the API, but the UI shows sentence case (`invoice.payment_recorded` → **Invoice payment recorded**). Actor and target filters use the same formatter.
 - Append-only: no edit or delete in the app; DB trigger rejects updates.
 - The empty state explains that this is an audit trail and describes how to filter. Empty and error states use the same bordered card as the table.
 

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Clock } from "lucide-react";
+import { IconClock } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -103,7 +103,7 @@ export const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
           aria-expanded={open}
           onBlur={onBlur}
           className={cn(
-            "flex h-10 w-full items-center rounded-lg border border-input bg-card px-3 text-left text-sm shadow-theme-xs transition-[color,background-color,border-color,box-shadow] duration-150 ease-theme",
+            "flex h-10 w-full items-center rounded-sm border border-input bg-card px-3 text-left text-sm shadow-theme-xs transition-[color,background-color,border-color,box-shadow] duration-150 ease-theme",
             "hover:border-muted-foreground/40",
             "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-50",
@@ -112,7 +112,7 @@ export const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
             className,
           )}
         >
-          <Clock
+          <IconClock
             className={cn(
               "mr-2 size-4 shrink-0",
               value ? "text-foreground" : "text-muted-foreground",

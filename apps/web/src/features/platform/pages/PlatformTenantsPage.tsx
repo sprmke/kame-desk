@@ -1,13 +1,16 @@
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Building2 } from "lucide-react";
+import { IconBuilding } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { pageContainerClass } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ListTemplate } from "@/components/layout/templates";
 import { EmptyState } from "@/components/EmptyState";
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/StatusIndicator";
 import { EntityRow } from "@/components/ui/entity-row";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
+import { ListPageCard } from "@/components/list";
 import {
   Table,
   TableBody,
@@ -65,88 +68,96 @@ export function PlatformTenantsPage() {
   return (
     <div className={pageContainerClass()}>
       <PageHeader title="Tenants" />
-      <ManagedList
-        entityLabel="organizations"
-        total={total}
-        page={list.page}
-        limit={list.limit}
-        view={list.view}
-        views={TENANT_VIEWS}
-        onViewChange={list.setView}
-        onPageChange={list.setPage}
-        onLimitChange={list.setLimit}
-        sort={list.sort}
-        sortOptions={TENANT_SORTS}
-        onSortChange={list.setSort}
-        searchPlaceholder="Search clinics"
-        searchValue={list.q}
-        onSearchChange={list.setQuery}
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        onRetry={() => refetch()}
-        hideTableView={list.hideTableView}
-        empty={<EmptyState icon={Building2} heading="No organizations" />}
-      >
-        {isLoading ? (
-          <ListTableShell>
-            <div className="h-40 animate-pulse bg-muted" />
-          </ListTableShell>
-        ) : list.view === "table" ? (
-          <ListTableShell>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Organization</TableHead>
-                  <TableHead>Plan</TableHead>
-                  <TableHead>Clinics</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    className="cursor-pointer native-press"
-                  >
-                    <TableCell>
-                      <Link
-                        to="/platform/tenants/$clinicId"
-                        params={{ clinicId: row.id }}
-                        className="font-medium text-foreground"
+      <ListTemplate>
+        <ListPageCard title="Tenants">
+          <ManagedList
+            entityLabel="organizations"
+            total={total}
+            page={list.page}
+            limit={list.limit}
+            view={list.view}
+            views={TENANT_VIEWS}
+            onViewChange={list.setView}
+            onPageChange={list.setPage}
+            onLimitChange={list.setLimit}
+            sort={list.sort}
+            sortOptions={TENANT_SORTS}
+            onSortChange={list.setSort}
+            searchPlaceholder="Search clinics"
+            searchValue={list.q}
+            onSearchChange={list.setQuery}
+            isLoading={isLoading}
+            isFetching={isFetching}
+            isError={isError}
+            onRetry={() => refetch()}
+            hideTableView={list.hideTableView}
+            empty={
+              <EmptyState icon={IconBuilding} heading="No organizations" />
+            }
+          >
+            {isLoading ? (
+              <ListTableShell>
+                <div className="h-40 animate-pulse bg-muted" />
+              </ListTableShell>
+            ) : list.view === "table" ? (
+              <ListTableShell>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Organization</TableHead>
+                      <TableHead>Plan</TableHead>
+                      <TableHead>Clinics</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {items.map((row) => (
+                      <TableRow
+                        key={row.id}
+                        className="cursor-pointer native-press"
                       >
-                        {row.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {row.plan_key}
-                    </TableCell>
-                    <TableCell>{row.clinic_count ?? 1}</TableCell>
-                    <TableCell>{row.status}</TableCell>
-                  </TableRow>
+                        <TableCell>
+                          <Link
+                            to="/platform/tenants/$clinicId"
+                            params={{ clinicId: row.id }}
+                            className="font-medium text-foreground"
+                          >
+                            {row.name}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {formatStatusLabel(row.plan_key)}
+                        </TableCell>
+                        <TableCell>{row.clinic_count ?? 1}</TableCell>
+                        <TableCell>
+                          <StatusChip status={row.status} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </ListTableShell>
+            ) : (
+              <ListStack>
+                {items.map((row) => (
+                  <li key={row.id}>
+                    <Link
+                      to="/platform/tenants/$clinicId"
+                      params={{ clinicId: row.id }}
+                      className="block cursor-pointer px-5 native-press hover:bg-muted/40"
+                    >
+                      <EntityRow
+                        title={row.name}
+                        subtitle={`${formatStatusLabel(row.status)} · ${formatStatusLabel(row.plan_key)}`}
+                      />
+                    </Link>
+                  </li>
                 ))}
-              </TableBody>
-            </Table>
-          </ListTableShell>
-        ) : (
-          <ListStack>
-            {items.map((row) => (
-              <li key={row.id}>
-                <Link
-                  to="/platform/tenants/$clinicId"
-                  params={{ clinicId: row.id }}
-                  className="block cursor-pointer px-5 native-press hover:bg-muted/40"
-                >
-                  <EntityRow
-                    title={row.name}
-                    subtitle={`${row.status} · ${row.plan_key}`}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ListStack>
-        )}
-      </ManagedList>
+              </ListStack>
+            )}
+          </ManagedList>
+        </ListPageCard>
+      </ListTemplate>
     </div>
   );
 }

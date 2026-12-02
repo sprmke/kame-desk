@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, CircleDollarSign } from "lucide-react";
+import { IconPlus, IconCash, IconTrash } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { SettingsSection } from "@/components/settings/SettingsSection";
 import { Button } from "@/components/ui/button";
-import { EmptyState, SectionCard } from "@/components/EmptyState";
+import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { ServicesListSkeleton } from "@/components/skeletons/PageSkeletons";
 import { EntityList, EntityRow } from "@/components/ui/entity-row";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import { ServiceCreateModal } from "@/features/settings/services/components/ServiceCreateModal";
 
 export function ServicesSettingsPage() {
@@ -37,24 +37,29 @@ export function ServicesSettingsPage() {
 
   return (
     <div>
-      <PageHeader
+      <SettingsSection
         title="Services and fees"
-        actions={
+        divided={false}
+        contentClassName="!p-0"
+        action={
           <Button type="button" onClick={() => setCreateOpen(true)}>
-            <Plus className="size-4" />
+            <IconPlus aria-hidden />
             New service
           </Button>
         }
-      />
-      <SettingsSection divided={false}>
-        <SectionCard>
-          {isLoading ? (
+      >
+        {isLoading ? (
+          <div className="px-6 py-4">
             <ServicesListSkeleton />
-          ) : isError ? (
+          </div>
+        ) : isError ? (
+          <div className="px-6 py-4">
             <ErrorState onRetry={() => refetch()} />
-          ) : items.length === 0 ? (
+          </div>
+        ) : items.length === 0 ? (
+          <div className="px-6 py-6">
             <EmptyState
-              icon={CircleDollarSign}
+              icon={IconCash}
               heading="No services yet"
               size="sm"
               action={
@@ -63,36 +68,35 @@ export function ServicesSettingsPage() {
                 </Button>
               }
             />
-          ) : (
-            <EntityList>
-              {items.map((fee) => (
-                <li key={fee.id} className="px-2">
-                  <EntityRow
-                    title={fee.name}
-                    subtitle={`${fee.amount}${
-                      fee.category ? ` · ${fee.category}` : ""
-                    }${
-                      fee.duration_minutes
-                        ? ` · ${fee.duration_minutes} min`
-                        : ""
-                    }`}
-                    trailing={
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => remove.mutate(fee.id)}
-                      >
-                        Remove
-                      </Button>
-                    }
-                  />
-                </li>
-              ))}
-            </EntityList>
-          )}
-        </SectionCard>
+          </div>
+        ) : (
+          <EntityList>
+            {items.map((fee) => (
+              <li key={fee.id} className="px-6">
+                <EntityRow
+                  title={fee.name}
+                  subtitle={`${fee.amount}${
+                    fee.category ? ` · ${formatStatusLabel(fee.category)}` : ""
+                  }${
+                    fee.duration_minutes ? ` · ${fee.duration_minutes} min` : ""
+                  }`}
+                  trailing={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-10 text-muted-foreground hover:text-destructive"
+                      aria-label={`Remove ${fee.name}`}
+                      onClick={() => remove.mutate(fee.id)}
+                    >
+                      <IconTrash />
+                    </Button>
+                  }
+                />
+              </li>
+            ))}
+          </EntityList>
+        )}
       </SettingsSection>
 
       <ServiceCreateModal

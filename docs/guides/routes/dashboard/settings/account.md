@@ -4,7 +4,7 @@
 
 ## Behavior
 
-Lists active refresh sessions and lets the user sign out everywhere. Owners and admins can download patient and appointment CSV. Owners can file a clinic deletion request (timestamp only; PHI is not wiped in this step). Layout is divider rows (`SettingsSection` / `SettingsRow`), not stacked cards.
+Lists active refresh sessions and lets the user sign out everywhere. Owners and admins can download patient and appointment CSV. Owners can file a clinic deletion request (timestamp only; PHI is not wiped in this step). The page title lives in the **Account** card header; sessions are divider rows (`SettingsSection` / `SettingsRow`). Export and clinic deletion are sibling cards with the same header and body padding. On phones the settings nav becomes a section picker above the content; on `lg+` it is the grouped sidebar card.
 
 ## Save paths
 

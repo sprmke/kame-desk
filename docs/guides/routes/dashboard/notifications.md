@@ -8,7 +8,8 @@ Not the same as `/dashboard/settings/notifications` (patient email/SMS/WhatsApp 
 
 - Clinic-scoped inbox for operational events (bookings, visit flow, billing, messaging, team). The list uses the same full page width as other dashboard pages.
 - Per-user read state; marking read does not affect other staff.
-- The page header describes the purpose of alerts. Filter and "Mark all read" actions are hidden when there are no alerts. The empty state explains what will appear here.
+- **All / Unread** are tabs under the title. Actions are **Mark all read**, a refresh icon, and an overflow menu for push alerts when `VAPID_*` is configured. Actions are hidden when there are no alerts.
+- The empty state explains what will appear here.
 - Bell in the header (`AppHeader`) shows unread count (capped at 99+). Only the count query runs on page load; the list is fetched when the panel opens. Popover on `lg+`, bottom sheet below.
 - Realtime: `notification.created` / `notification.updated` on the clinic WebSocket; falls back to polling when the socket degrades.
 - Toasts via Sonner; the actor who triggered an action does not get a toast for that row.

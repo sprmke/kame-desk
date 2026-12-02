@@ -1,10 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { UserPlus, Users } from "lucide-react";
+import { IconUserPlus, IconUsers } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { useSession } from "@/hooks/useSession";
 import { useListSearch } from "@/hooks/useListSearch";
 import { SectionHeaderActions } from "@/components/layout/SectionHeaderActions";
+import { ListTemplate } from "@/components/layout/templates";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -17,6 +18,7 @@ import {
 import { EmptyState } from "@/components/EmptyState";
 import { PatientListSkeleton } from "@/components/skeletons/PageSkeletons";
 import {
+  ListPageCard,
   ListSortHeader,
   ListStack,
   ListTableShell,
@@ -69,129 +71,131 @@ export function PatientListPage() {
   }
 
   return (
-    <div>
+    <ListTemplate>
       <SectionHeaderActions>
         {canImport ? <PatientImportModal /> : null}
         <Button asChild>
           <Link to="/dashboard/patients/new">
-            <UserPlus className="size-4" />
+            <IconUserPlus aria-hidden />
             New patient
           </Link>
         </Button>
       </SectionHeaderActions>
 
-      <ManagedList
-        entityLabel="patients"
-        total={total}
-        page={list.page}
-        limit={list.limit}
-        view={list.view}
-        views={PATIENT_VIEWS}
-        onViewChange={list.setView}
-        onPageChange={list.setPage}
-        onLimitChange={list.setLimit}
-        sort={list.sort}
-        sortOptions={PATIENT_SORTS}
-        onSortChange={list.setSort}
-        searchPlaceholder="Search name, contact, ID"
-        searchValue={list.q}
-        onSearchChange={list.setQuery}
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        onRetry={() => refetch()}
-        hideTableView={list.hideTableView}
-        empty={
-          <EmptyState
-            icon={Users}
-            heading={list.q ? "No patients found" : "No patients yet"}
-            action={
-              !list.q ? (
-                <Button asChild>
-                  <Link to="/dashboard/patients/new">New patient</Link>
-                </Button>
-              ) : undefined
-            }
-          />
-        }
-      >
-        {isLoading ? (
-          <ListTableShell>
-            <PatientListSkeleton />
-          </ListTableShell>
-        ) : list.view === "list" ? (
-          <ListStack>
-            {patients.map((p) => (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  className="flex w-full min-h-[44px] cursor-pointer items-center gap-3 px-5 py-3 text-left native-press hover:bg-muted/40"
-                  onClick={() => openPatient(p.id)}
-                >
-                  <PersonIdentity
-                    name={p.full_name}
-                    patientNumber={String(p.patient_number)}
-                    detail={patientDisambiguator(p)}
-                  />
-                </button>
-              </li>
-            ))}
-          </ListStack>
-        ) : (
-          <ListTableShell>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Name"
-                      column="name"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Patient #"
-                      column="number"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>Age / sex</TableHead>
-                  <TableHead>Contact</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {patients.map((p) => (
-                  <TableRow
-                    key={p.id}
-                    className="cursor-pointer native-press"
+      <ListPageCard>
+        <ManagedList
+          entityLabel="patients"
+          total={total}
+          page={list.page}
+          limit={list.limit}
+          view={list.view}
+          views={PATIENT_VIEWS}
+          onViewChange={list.setView}
+          onPageChange={list.setPage}
+          onLimitChange={list.setLimit}
+          sort={list.sort}
+          sortOptions={PATIENT_SORTS}
+          onSortChange={list.setSort}
+          searchPlaceholder="Search name, contact, ID"
+          searchValue={list.q}
+          onSearchChange={list.setQuery}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          onRetry={() => refetch()}
+          hideTableView={list.hideTableView}
+          empty={
+            <EmptyState
+              icon={IconUsers}
+              heading={list.q ? "No patients found" : "No patients yet"}
+              action={
+                !list.q ? (
+                  <Button asChild>
+                    <Link to="/dashboard/patients/new">New patient</Link>
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
+        >
+          {isLoading ? (
+            <ListTableShell>
+              <PatientListSkeleton />
+            </ListTableShell>
+          ) : list.view === "list" ? (
+            <ListStack>
+              {patients.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    className="flex w-full min-h-[44px] cursor-pointer items-center gap-3 px-5 py-3 text-left native-press hover:bg-muted/40"
                     onClick={() => openPatient(p.id)}
                   >
-                    <TableCell>
-                      <PersonIdentity name={p.full_name} />
-                    </TableCell>
-                    <TableCell className="dd-nums text-muted-foreground">
-                      #{p.patient_number}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {patientDisambiguator({
-                        birthdate: p.birthdate,
-                        sex: p.sex,
-                        contact_number: null,
-                      }) ?? "-"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {p.contact_number ?? "No contact"}
-                    </TableCell>
+                    <PersonIdentity
+                      name={p.full_name}
+                      patientNumber={String(p.patient_number)}
+                      detail={patientDisambiguator(p)}
+                    />
+                  </button>
+                </li>
+              ))}
+            </ListStack>
+          ) : (
+            <ListTableShell>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Patient"
+                        column="name"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Patient #"
+                        column="number"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>Age / sex</TableHead>
+                    <TableHead>Contact</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ListTableShell>
-        )}
-      </ManagedList>
-    </div>
+                </TableHeader>
+                <TableBody>
+                  {patients.map((p) => (
+                    <TableRow
+                      key={p.id}
+                      className="cursor-pointer native-press"
+                      onClick={() => openPatient(p.id)}
+                    >
+                      <TableCell>
+                        <PersonIdentity name={p.full_name} />
+                      </TableCell>
+                      <TableCell className="dd-nums font-medium">
+                        #{p.patient_number}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {patientDisambiguator({
+                          birthdate: p.birthdate,
+                          sex: p.sex,
+                          contact_number: null,
+                        }) ?? "-"}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {p.contact_number ?? "-"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </ListTableShell>
+          )}
+        </ManagedList>
+      </ListPageCard>
+    </ListTemplate>
   );
 }

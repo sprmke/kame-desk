@@ -6,7 +6,7 @@
 
 - Shows this clinic's `plan_key` and `status`.
 - Link to public `/pricing`. Clinic staff cannot self-upgrade in-app.
-- The page header describes this as the clinic's current plan and subscription status.
+- The **Billing plan** card carries **View plans** in its header. The page title lives in that card, not above it.
 
 ## RBAC
 

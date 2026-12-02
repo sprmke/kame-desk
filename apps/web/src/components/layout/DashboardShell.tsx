@@ -108,7 +108,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               className={cn(
                 // Reserve the scrollbar gutter so centered page containers do
                 // not shift horizontally between short and long pages.
-                "flex-1 overflow-y-auto p-4 [scrollbar-gutter:stable] sm:p-6",
+                "flex-1 overflow-y-auto px-4 pb-6 pt-6 [scrollbar-gutter:stable] sm:px-6",
                 bottomTabBarOffsetClassName(),
               )}
             >

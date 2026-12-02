@@ -48,7 +48,7 @@ async def fanout_push_for_notification(
         eligible_user_ids.add(membership.user_id)
 
     payload_title = row.title
-    payload_body = row.body or "Open DoctorDesk"
+    payload_body = row.body or "Open KameDesk"
 
     try:
         from pywebpush import WebPushException, webpush

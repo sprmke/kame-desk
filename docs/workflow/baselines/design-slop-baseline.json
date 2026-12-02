@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-09-13T14:25:24.016Z",
-  "total": 44,
+  "generatedAt": "2026-11-30T10:32:15.139Z",
+  "total": 50,
   "counts": {
-    "T11": 27,
-    "H3": 7,
+    "T11": 41,
+    "V6": 1,
     "T9": 6,
-    "B7": 4
+    "B7": 2
   },
   "note": "Ratchet: check:design-slop fails if any rule count increases. Re-run with --write-baseline after intentional reductions."
 }

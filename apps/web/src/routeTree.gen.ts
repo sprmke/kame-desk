@@ -21,6 +21,7 @@ import { Route as ResetPasswordRouteImport } from "./routes/reset-password";
 import { Route as VerifyEmailRouteImport } from "./routes/verify-email";
 import { Route as BookSlugRouteImport } from "./routes/book.$slug";
 import { Route as DashboardIndexRouteImport } from "./routes/dashboard.index";
+import { Route as DashboardActivityLogRouteImport } from "./routes/dashboard.activity-log";
 import { Route as DashboardAppointmentsRouteImport } from "./routes/dashboard.appointments";
 import { Route as DashboardAuditLogRouteImport } from "./routes/dashboard.audit-log";
 import { Route as DashboardBillingRouteImport } from "./routes/dashboard.billing";
@@ -53,8 +54,13 @@ import { Route as DashboardDocumentsIndexRouteImport } from "./routes/dashboard.
 import { Route as DashboardDocumentsGenerateRouteImport } from "./routes/dashboard.documents.generate";
 import { Route as DashboardDocumentsTemplatesRouteImport } from "./routes/dashboard.documents.templates";
 import { Route as DashboardInsightsIndexRouteImport } from "./routes/dashboard.insights.index";
+import { Route as DashboardInsightsAppointmentsRouteImport } from "./routes/dashboard.insights.appointments";
 import { Route as DashboardInsightsAuditLogRouteImport } from "./routes/dashboard.insights.audit-log";
+import { Route as DashboardInsightsNpsRouteImport } from "./routes/dashboard.insights.nps";
+import { Route as DashboardInsightsPatientGrowthRouteImport } from "./routes/dashboard.insights.patient-growth";
 import { Route as DashboardInsightsReportsRouteImport } from "./routes/dashboard.insights.reports";
+import { Route as DashboardInsightsRevenueRouteImport } from "./routes/dashboard.insights.revenue";
+import { Route as DashboardInsightsTopDiagnosesRouteImport } from "./routes/dashboard.insights.top-diagnoses";
 import { Route as DashboardOutreachIndexRouteImport } from "./routes/dashboard.outreach.index";
 import { Route as DashboardOutreachRecallsRouteImport } from "./routes/dashboard.outreach.recalls";
 import { Route as DashboardOutreachRemindersRouteImport } from "./routes/dashboard.outreach.reminders";
@@ -84,7 +90,7 @@ import { Route as PatientPortalSlugVerifyRouteImport } from "./routes/patient-po
 import { Route as PatientPortalSlugVisitsRouteImport } from "./routes/patient-portal.$slug.visits";
 import { Route as PlatformTenantsClinicIdRouteImport } from "./routes/platform.tenants.$clinicId";
 import { Route as DashboardAppointmentsAppointmentIdSoapRouteImport } from "./routes/dashboard.appointments.$appointmentId.soap";
-import { Route as DashboardBillingClaimsClaimIdRouteImport } from "./routes/dashboard.billing.claims.$claimId";
+import { Route as DashboardBillingClaimsClaimIdRouteImport } from "./routes/dashboard.billing.claims_.$claimId";
 import { Route as DashboardPatientsPatientIdIndexRouteImport } from "./routes/dashboard.patients.$patientId.index";
 import { Route as DashboardPatientsPatientIdActivityRouteImport } from "./routes/dashboard.patients.$patientId.activity";
 import { Route as DashboardPatientsPatientIdBillingRouteImport } from "./routes/dashboard.patients.$patientId.billing";
@@ -99,10 +105,10 @@ import { Route as DashboardSettingsClinicComplianceRouteImport } from "./routes/
 import { Route as DashboardSettingsClinicDetailsRouteImport } from "./routes/dashboard.settings.clinic.details";
 import { Route as DashboardSettingsClinicHoursRouteImport } from "./routes/dashboard.settings.clinic.hours";
 import { Route as DashboardSettingsClinicRoomsRouteImport } from "./routes/dashboard.settings.clinic.rooms";
-import { Route as DashboardPatientsPatientIdDocumentsNewRouteImport } from "./routes/dashboard.patients.$patientId.documents.new";
+import { Route as DashboardPatientsPatientIdDocumentsNewRouteImport } from "./routes/dashboard.patients.$patientId.documents_.new";
 import { Route as DashboardPatientsPatientIdInvoicesInvoiceIdRouteImport } from "./routes/dashboard.patients.$patientId.invoices.$invoiceId";
 import { Route as DashboardPatientsPatientIdInvoicesNewRouteImport } from "./routes/dashboard.patients.$patientId.invoices.new";
-import { Route as DashboardPatientsPatientIdPrescriptionsNewRouteImport } from "./routes/dashboard.patients.$patientId.prescriptions.new";
+import { Route as DashboardPatientsPatientIdPrescriptionsNewRouteImport } from "./routes/dashboard.patients.$patientId.prescriptions_.new";
 import { Route as DashboardSettingsOrganizationClinicsNewRouteImport } from "./routes/dashboard.settings.organization.clinics.new";
 
 const IndexRoute = IndexRouteImport.update({
@@ -163,6 +169,11 @@ const BookSlugRoute = BookSlugRouteImport.update({
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: "/",
   path: "/",
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardActivityLogRoute = DashboardActivityLogRouteImport.update({
+  id: "/activity-log",
+  path: "/activity-log",
   getParentRoute: () => DashboardRoute,
 } as any);
 const DashboardAppointmentsRoute = DashboardAppointmentsRouteImport.update({
@@ -332,16 +343,45 @@ const DashboardInsightsIndexRoute = DashboardInsightsIndexRouteImport.update({
   path: "/",
   getParentRoute: () => DashboardInsightsRoute,
 } as any);
+const DashboardInsightsAppointmentsRoute =
+  DashboardInsightsAppointmentsRouteImport.update({
+    id: "/appointments",
+    path: "/appointments",
+    getParentRoute: () => DashboardInsightsRoute,
+  } as any);
 const DashboardInsightsAuditLogRoute =
   DashboardInsightsAuditLogRouteImport.update({
     id: "/audit-log",
     path: "/audit-log",
     getParentRoute: () => DashboardInsightsRoute,
   } as any);
+const DashboardInsightsNpsRoute = DashboardInsightsNpsRouteImport.update({
+  id: "/nps",
+  path: "/nps",
+  getParentRoute: () => DashboardInsightsRoute,
+} as any);
+const DashboardInsightsPatientGrowthRoute =
+  DashboardInsightsPatientGrowthRouteImport.update({
+    id: "/patient-growth",
+    path: "/patient-growth",
+    getParentRoute: () => DashboardInsightsRoute,
+  } as any);
 const DashboardInsightsReportsRoute =
   DashboardInsightsReportsRouteImport.update({
     id: "/reports",
     path: "/reports",
+    getParentRoute: () => DashboardInsightsRoute,
+  } as any);
+const DashboardInsightsRevenueRoute =
+  DashboardInsightsRevenueRouteImport.update({
+    id: "/revenue",
+    path: "/revenue",
+    getParentRoute: () => DashboardInsightsRoute,
+  } as any);
+const DashboardInsightsTopDiagnosesRoute =
+  DashboardInsightsTopDiagnosesRouteImport.update({
+    id: "/top-diagnoses",
+    path: "/top-diagnoses",
     getParentRoute: () => DashboardInsightsRoute,
   } as any);
 const DashboardOutreachIndexRoute = DashboardOutreachIndexRouteImport.update({
@@ -505,9 +545,9 @@ const DashboardAppointmentsAppointmentIdSoapRoute =
   } as any);
 const DashboardBillingClaimsClaimIdRoute =
   DashboardBillingClaimsClaimIdRouteImport.update({
-    id: "/$claimId",
-    path: "/$claimId",
-    getParentRoute: () => DashboardBillingClaimsRoute,
+    id: "/claims_/$claimId",
+    path: "/claims/$claimId",
+    getParentRoute: () => DashboardBillingRoute,
   } as any);
 const DashboardPatientsPatientIdIndexRoute =
   DashboardPatientsPatientIdIndexRouteImport.update({
@@ -595,9 +635,9 @@ const DashboardSettingsClinicRoomsRoute =
   } as any);
 const DashboardPatientsPatientIdDocumentsNewRoute =
   DashboardPatientsPatientIdDocumentsNewRouteImport.update({
-    id: "/new",
-    path: "/new",
-    getParentRoute: () => DashboardPatientsPatientIdDocumentsRoute,
+    id: "/documents_/new",
+    path: "/documents/new",
+    getParentRoute: () => DashboardPatientsPatientIdRoute,
   } as any);
 const DashboardPatientsPatientIdInvoicesInvoiceIdRoute =
   DashboardPatientsPatientIdInvoicesInvoiceIdRouteImport.update({
@@ -613,9 +653,9 @@ const DashboardPatientsPatientIdInvoicesNewRoute =
   } as any);
 const DashboardPatientsPatientIdPrescriptionsNewRoute =
   DashboardPatientsPatientIdPrescriptionsNewRouteImport.update({
-    id: "/new",
-    path: "/new",
-    getParentRoute: () => DashboardPatientsPatientIdPrescriptionsRoute,
+    id: "/prescriptions_/new",
+    path: "/prescriptions/new",
+    getParentRoute: () => DashboardPatientsPatientIdRoute,
   } as any);
 const DashboardSettingsOrganizationClinicsNewRoute =
   DashboardSettingsOrganizationClinicsNewRouteImport.update({
@@ -636,6 +676,7 @@ export interface FileRoutesByFullPath {
   "/reset-password": typeof ResetPasswordRoute;
   "/verify-email": typeof VerifyEmailRoute;
   "/book/$slug": typeof BookSlugRoute;
+  "/dashboard/activity-log": typeof DashboardActivityLogRoute;
   "/dashboard/appointments": typeof DashboardAppointmentsRouteWithChildren;
   "/dashboard/audit-log": typeof DashboardAuditLogRoute;
   "/dashboard/billing": typeof DashboardBillingRouteWithChildren;
@@ -659,14 +700,19 @@ export interface FileRoutesByFullPath {
   "/platform/": typeof PlatformIndexRoute;
   "/dashboard/appointments/calendar": typeof DashboardAppointmentsCalendarRoute;
   "/dashboard/appointments/new": typeof DashboardAppointmentsNewRoute;
-  "/dashboard/billing/claims": typeof DashboardBillingClaimsRouteWithChildren;
+  "/dashboard/billing/claims": typeof DashboardBillingClaimsRoute;
   "/dashboard/billing/eligibility": typeof DashboardBillingEligibilityRoute;
   "/dashboard/billing/invoices": typeof DashboardBillingInvoicesRoute;
   "/dashboard/billing/loa": typeof DashboardBillingLoaRoute;
   "/dashboard/documents/generate": typeof DashboardDocumentsGenerateRoute;
   "/dashboard/documents/templates": typeof DashboardDocumentsTemplatesRoute;
+  "/dashboard/insights/appointments": typeof DashboardInsightsAppointmentsRoute;
   "/dashboard/insights/audit-log": typeof DashboardInsightsAuditLogRoute;
+  "/dashboard/insights/nps": typeof DashboardInsightsNpsRoute;
+  "/dashboard/insights/patient-growth": typeof DashboardInsightsPatientGrowthRoute;
   "/dashboard/insights/reports": typeof DashboardInsightsReportsRoute;
+  "/dashboard/insights/revenue": typeof DashboardInsightsRevenueRoute;
+  "/dashboard/insights/top-diagnoses": typeof DashboardInsightsTopDiagnosesRoute;
   "/dashboard/outreach/recalls": typeof DashboardOutreachRecallsRoute;
   "/dashboard/outreach/reminders": typeof DashboardOutreachRemindersRoute;
   "/dashboard/patients/$patientId": typeof DashboardPatientsPatientIdRouteWithChildren;
@@ -703,9 +749,9 @@ export interface FileRoutesByFullPath {
   "/dashboard/billing/claims/$claimId": typeof DashboardBillingClaimsClaimIdRoute;
   "/dashboard/patients/$patientId/activity": typeof DashboardPatientsPatientIdActivityRoute;
   "/dashboard/patients/$patientId/billing": typeof DashboardPatientsPatientIdBillingRoute;
-  "/dashboard/patients/$patientId/documents": typeof DashboardPatientsPatientIdDocumentsRouteWithChildren;
+  "/dashboard/patients/$patientId/documents": typeof DashboardPatientsPatientIdDocumentsRoute;
   "/dashboard/patients/$patientId/orders": typeof DashboardPatientsPatientIdOrdersRoute;
-  "/dashboard/patients/$patientId/prescriptions": typeof DashboardPatientsPatientIdPrescriptionsRouteWithChildren;
+  "/dashboard/patients/$patientId/prescriptions": typeof DashboardPatientsPatientIdPrescriptionsRoute;
   "/dashboard/patients/$patientId/records": typeof DashboardPatientsPatientIdRecordsRoute;
   "/dashboard/patients/$patientId/timeline": typeof DashboardPatientsPatientIdTimelineRoute;
   "/dashboard/settings/clinic/branding": typeof DashboardSettingsClinicBrandingRoute;
@@ -731,6 +777,7 @@ export interface FileRoutesByTo {
   "/reset-password": typeof ResetPasswordRoute;
   "/verify-email": typeof VerifyEmailRoute;
   "/book/$slug": typeof BookSlugRoute;
+  "/dashboard/activity-log": typeof DashboardActivityLogRoute;
   "/dashboard/audit-log": typeof DashboardAuditLogRoute;
   "/dashboard/chart-search": typeof DashboardChartSearchRoute;
   "/dashboard/notifications": typeof DashboardNotificationsRoute;
@@ -748,14 +795,19 @@ export interface FileRoutesByTo {
   "/platform": typeof PlatformIndexRoute;
   "/dashboard/appointments/calendar": typeof DashboardAppointmentsCalendarRoute;
   "/dashboard/appointments/new": typeof DashboardAppointmentsNewRoute;
-  "/dashboard/billing/claims": typeof DashboardBillingClaimsRouteWithChildren;
+  "/dashboard/billing/claims": typeof DashboardBillingClaimsRoute;
   "/dashboard/billing/eligibility": typeof DashboardBillingEligibilityRoute;
   "/dashboard/billing/invoices": typeof DashboardBillingInvoicesRoute;
   "/dashboard/billing/loa": typeof DashboardBillingLoaRoute;
   "/dashboard/documents/generate": typeof DashboardDocumentsGenerateRoute;
   "/dashboard/documents/templates": typeof DashboardDocumentsTemplatesRoute;
+  "/dashboard/insights/appointments": typeof DashboardInsightsAppointmentsRoute;
   "/dashboard/insights/audit-log": typeof DashboardInsightsAuditLogRoute;
+  "/dashboard/insights/nps": typeof DashboardInsightsNpsRoute;
+  "/dashboard/insights/patient-growth": typeof DashboardInsightsPatientGrowthRoute;
   "/dashboard/insights/reports": typeof DashboardInsightsReportsRoute;
+  "/dashboard/insights/revenue": typeof DashboardInsightsRevenueRoute;
+  "/dashboard/insights/top-diagnoses": typeof DashboardInsightsTopDiagnosesRoute;
   "/dashboard/outreach/recalls": typeof DashboardOutreachRecallsRoute;
   "/dashboard/outreach/reminders": typeof DashboardOutreachRemindersRoute;
   "/dashboard/patients/chart-search": typeof DashboardPatientsChartSearchRoute;
@@ -790,9 +842,9 @@ export interface FileRoutesByTo {
   "/dashboard/billing/claims/$claimId": typeof DashboardBillingClaimsClaimIdRoute;
   "/dashboard/patients/$patientId/activity": typeof DashboardPatientsPatientIdActivityRoute;
   "/dashboard/patients/$patientId/billing": typeof DashboardPatientsPatientIdBillingRoute;
-  "/dashboard/patients/$patientId/documents": typeof DashboardPatientsPatientIdDocumentsRouteWithChildren;
+  "/dashboard/patients/$patientId/documents": typeof DashboardPatientsPatientIdDocumentsRoute;
   "/dashboard/patients/$patientId/orders": typeof DashboardPatientsPatientIdOrdersRoute;
-  "/dashboard/patients/$patientId/prescriptions": typeof DashboardPatientsPatientIdPrescriptionsRouteWithChildren;
+  "/dashboard/patients/$patientId/prescriptions": typeof DashboardPatientsPatientIdPrescriptionsRoute;
   "/dashboard/patients/$patientId/records": typeof DashboardPatientsPatientIdRecordsRoute;
   "/dashboard/patients/$patientId/timeline": typeof DashboardPatientsPatientIdTimelineRoute;
   "/dashboard/settings/clinic/branding": typeof DashboardSettingsClinicBrandingRoute;
@@ -821,6 +873,7 @@ export interface FileRoutesById {
   "/reset-password": typeof ResetPasswordRoute;
   "/verify-email": typeof VerifyEmailRoute;
   "/book/$slug": typeof BookSlugRoute;
+  "/dashboard/activity-log": typeof DashboardActivityLogRoute;
   "/dashboard/appointments": typeof DashboardAppointmentsRouteWithChildren;
   "/dashboard/audit-log": typeof DashboardAuditLogRoute;
   "/dashboard/billing": typeof DashboardBillingRouteWithChildren;
@@ -844,14 +897,19 @@ export interface FileRoutesById {
   "/platform/": typeof PlatformIndexRoute;
   "/dashboard/appointments/calendar": typeof DashboardAppointmentsCalendarRoute;
   "/dashboard/appointments/new": typeof DashboardAppointmentsNewRoute;
-  "/dashboard/billing/claims": typeof DashboardBillingClaimsRouteWithChildren;
+  "/dashboard/billing/claims": typeof DashboardBillingClaimsRoute;
   "/dashboard/billing/eligibility": typeof DashboardBillingEligibilityRoute;
   "/dashboard/billing/invoices": typeof DashboardBillingInvoicesRoute;
   "/dashboard/billing/loa": typeof DashboardBillingLoaRoute;
   "/dashboard/documents/generate": typeof DashboardDocumentsGenerateRoute;
   "/dashboard/documents/templates": typeof DashboardDocumentsTemplatesRoute;
+  "/dashboard/insights/appointments": typeof DashboardInsightsAppointmentsRoute;
   "/dashboard/insights/audit-log": typeof DashboardInsightsAuditLogRoute;
+  "/dashboard/insights/nps": typeof DashboardInsightsNpsRoute;
+  "/dashboard/insights/patient-growth": typeof DashboardInsightsPatientGrowthRoute;
   "/dashboard/insights/reports": typeof DashboardInsightsReportsRoute;
+  "/dashboard/insights/revenue": typeof DashboardInsightsRevenueRoute;
+  "/dashboard/insights/top-diagnoses": typeof DashboardInsightsTopDiagnosesRoute;
   "/dashboard/outreach/recalls": typeof DashboardOutreachRecallsRoute;
   "/dashboard/outreach/reminders": typeof DashboardOutreachRemindersRoute;
   "/dashboard/patients/$patientId": typeof DashboardPatientsPatientIdRouteWithChildren;
@@ -885,12 +943,12 @@ export interface FileRoutesById {
   "/dashboard/settings/": typeof DashboardSettingsIndexRoute;
   "/patient-portal/$slug/": typeof PatientPortalSlugIndexRoute;
   "/dashboard/appointments/$appointmentId/soap": typeof DashboardAppointmentsAppointmentIdSoapRoute;
-  "/dashboard/billing/claims/$claimId": typeof DashboardBillingClaimsClaimIdRoute;
+  "/dashboard/billing/claims_/$claimId": typeof DashboardBillingClaimsClaimIdRoute;
   "/dashboard/patients/$patientId/activity": typeof DashboardPatientsPatientIdActivityRoute;
   "/dashboard/patients/$patientId/billing": typeof DashboardPatientsPatientIdBillingRoute;
-  "/dashboard/patients/$patientId/documents": typeof DashboardPatientsPatientIdDocumentsRouteWithChildren;
+  "/dashboard/patients/$patientId/documents": typeof DashboardPatientsPatientIdDocumentsRoute;
   "/dashboard/patients/$patientId/orders": typeof DashboardPatientsPatientIdOrdersRoute;
-  "/dashboard/patients/$patientId/prescriptions": typeof DashboardPatientsPatientIdPrescriptionsRouteWithChildren;
+  "/dashboard/patients/$patientId/prescriptions": typeof DashboardPatientsPatientIdPrescriptionsRoute;
   "/dashboard/patients/$patientId/records": typeof DashboardPatientsPatientIdRecordsRoute;
   "/dashboard/patients/$patientId/timeline": typeof DashboardPatientsPatientIdTimelineRoute;
   "/dashboard/settings/clinic/branding": typeof DashboardSettingsClinicBrandingRoute;
@@ -900,10 +958,10 @@ export interface FileRoutesById {
   "/dashboard/settings/clinic/rooms": typeof DashboardSettingsClinicRoomsRoute;
   "/dashboard/patients/$patientId/": typeof DashboardPatientsPatientIdIndexRoute;
   "/dashboard/settings/clinic/": typeof DashboardSettingsClinicIndexRoute;
-  "/dashboard/patients/$patientId/documents/new": typeof DashboardPatientsPatientIdDocumentsNewRoute;
+  "/dashboard/patients/$patientId/documents_/new": typeof DashboardPatientsPatientIdDocumentsNewRoute;
   "/dashboard/patients/$patientId/invoices/$invoiceId": typeof DashboardPatientsPatientIdInvoicesInvoiceIdRoute;
   "/dashboard/patients/$patientId/invoices/new": typeof DashboardPatientsPatientIdInvoicesNewRoute;
-  "/dashboard/patients/$patientId/prescriptions/new": typeof DashboardPatientsPatientIdPrescriptionsNewRoute;
+  "/dashboard/patients/$patientId/prescriptions_/new": typeof DashboardPatientsPatientIdPrescriptionsNewRoute;
   "/dashboard/settings/organization/clinics/new": typeof DashboardSettingsOrganizationClinicsNewRoute;
 }
 export interface FileRouteTypes {
@@ -920,6 +978,7 @@ export interface FileRouteTypes {
     | "/reset-password"
     | "/verify-email"
     | "/book/$slug"
+    | "/dashboard/activity-log"
     | "/dashboard/appointments"
     | "/dashboard/audit-log"
     | "/dashboard/billing"
@@ -949,8 +1008,13 @@ export interface FileRouteTypes {
     | "/dashboard/billing/loa"
     | "/dashboard/documents/generate"
     | "/dashboard/documents/templates"
+    | "/dashboard/insights/appointments"
     | "/dashboard/insights/audit-log"
+    | "/dashboard/insights/nps"
+    | "/dashboard/insights/patient-growth"
     | "/dashboard/insights/reports"
+    | "/dashboard/insights/revenue"
+    | "/dashboard/insights/top-diagnoses"
     | "/dashboard/outreach/recalls"
     | "/dashboard/outreach/reminders"
     | "/dashboard/patients/$patientId"
@@ -1015,6 +1079,7 @@ export interface FileRouteTypes {
     | "/reset-password"
     | "/verify-email"
     | "/book/$slug"
+    | "/dashboard/activity-log"
     | "/dashboard/audit-log"
     | "/dashboard/chart-search"
     | "/dashboard/notifications"
@@ -1038,8 +1103,13 @@ export interface FileRouteTypes {
     | "/dashboard/billing/loa"
     | "/dashboard/documents/generate"
     | "/dashboard/documents/templates"
+    | "/dashboard/insights/appointments"
     | "/dashboard/insights/audit-log"
+    | "/dashboard/insights/nps"
+    | "/dashboard/insights/patient-growth"
     | "/dashboard/insights/reports"
+    | "/dashboard/insights/revenue"
+    | "/dashboard/insights/top-diagnoses"
     | "/dashboard/outreach/recalls"
     | "/dashboard/outreach/reminders"
     | "/dashboard/patients/chart-search"
@@ -1104,6 +1174,7 @@ export interface FileRouteTypes {
     | "/reset-password"
     | "/verify-email"
     | "/book/$slug"
+    | "/dashboard/activity-log"
     | "/dashboard/appointments"
     | "/dashboard/audit-log"
     | "/dashboard/billing"
@@ -1133,8 +1204,13 @@ export interface FileRouteTypes {
     | "/dashboard/billing/loa"
     | "/dashboard/documents/generate"
     | "/dashboard/documents/templates"
+    | "/dashboard/insights/appointments"
     | "/dashboard/insights/audit-log"
+    | "/dashboard/insights/nps"
+    | "/dashboard/insights/patient-growth"
     | "/dashboard/insights/reports"
+    | "/dashboard/insights/revenue"
+    | "/dashboard/insights/top-diagnoses"
     | "/dashboard/outreach/recalls"
     | "/dashboard/outreach/reminders"
     | "/dashboard/patients/$patientId"
@@ -1168,7 +1244,7 @@ export interface FileRouteTypes {
     | "/dashboard/settings/"
     | "/patient-portal/$slug/"
     | "/dashboard/appointments/$appointmentId/soap"
-    | "/dashboard/billing/claims/$claimId"
+    | "/dashboard/billing/claims_/$claimId"
     | "/dashboard/patients/$patientId/activity"
     | "/dashboard/patients/$patientId/billing"
     | "/dashboard/patients/$patientId/documents"
@@ -1183,10 +1259,10 @@ export interface FileRouteTypes {
     | "/dashboard/settings/clinic/rooms"
     | "/dashboard/patients/$patientId/"
     | "/dashboard/settings/clinic/"
-    | "/dashboard/patients/$patientId/documents/new"
+    | "/dashboard/patients/$patientId/documents_/new"
     | "/dashboard/patients/$patientId/invoices/$invoiceId"
     | "/dashboard/patients/$patientId/invoices/new"
-    | "/dashboard/patients/$patientId/prescriptions/new"
+    | "/dashboard/patients/$patientId/prescriptions_/new"
     | "/dashboard/settings/organization/clinics/new";
   fileRoutesById: FileRoutesById;
 }
@@ -1299,6 +1375,13 @@ declare module "@tanstack/react-router" {
       path: "/";
       fullPath: "/dashboard/";
       preLoaderRoute: typeof DashboardIndexRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    "/dashboard/activity-log": {
+      id: "/dashboard/activity-log";
+      path: "/activity-log";
+      fullPath: "/dashboard/activity-log";
+      preLoaderRoute: typeof DashboardActivityLogRouteImport;
       parentRoute: typeof DashboardRoute;
     };
     "/dashboard/appointments": {
@@ -1525,6 +1608,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DashboardInsightsIndexRouteImport;
       parentRoute: typeof DashboardInsightsRoute;
     };
+    "/dashboard/insights/appointments": {
+      id: "/dashboard/insights/appointments";
+      path: "/appointments";
+      fullPath: "/dashboard/insights/appointments";
+      preLoaderRoute: typeof DashboardInsightsAppointmentsRouteImport;
+      parentRoute: typeof DashboardInsightsRoute;
+    };
     "/dashboard/insights/audit-log": {
       id: "/dashboard/insights/audit-log";
       path: "/audit-log";
@@ -1532,11 +1622,39 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DashboardInsightsAuditLogRouteImport;
       parentRoute: typeof DashboardInsightsRoute;
     };
+    "/dashboard/insights/nps": {
+      id: "/dashboard/insights/nps";
+      path: "/nps";
+      fullPath: "/dashboard/insights/nps";
+      preLoaderRoute: typeof DashboardInsightsNpsRouteImport;
+      parentRoute: typeof DashboardInsightsRoute;
+    };
+    "/dashboard/insights/patient-growth": {
+      id: "/dashboard/insights/patient-growth";
+      path: "/patient-growth";
+      fullPath: "/dashboard/insights/patient-growth";
+      preLoaderRoute: typeof DashboardInsightsPatientGrowthRouteImport;
+      parentRoute: typeof DashboardInsightsRoute;
+    };
     "/dashboard/insights/reports": {
       id: "/dashboard/insights/reports";
       path: "/reports";
       fullPath: "/dashboard/insights/reports";
       preLoaderRoute: typeof DashboardInsightsReportsRouteImport;
+      parentRoute: typeof DashboardInsightsRoute;
+    };
+    "/dashboard/insights/revenue": {
+      id: "/dashboard/insights/revenue";
+      path: "/revenue";
+      fullPath: "/dashboard/insights/revenue";
+      preLoaderRoute: typeof DashboardInsightsRevenueRouteImport;
+      parentRoute: typeof DashboardInsightsRoute;
+    };
+    "/dashboard/insights/top-diagnoses": {
+      id: "/dashboard/insights/top-diagnoses";
+      path: "/top-diagnoses";
+      fullPath: "/dashboard/insights/top-diagnoses";
+      preLoaderRoute: typeof DashboardInsightsTopDiagnosesRouteImport;
       parentRoute: typeof DashboardInsightsRoute;
     };
     "/dashboard/outreach/": {
@@ -1742,12 +1860,12 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DashboardAppointmentsAppointmentIdSoapRouteImport;
       parentRoute: typeof DashboardAppointmentsRoute;
     };
-    "/dashboard/billing/claims/$claimId": {
-      id: "/dashboard/billing/claims/$claimId";
-      path: "/$claimId";
+    "/dashboard/billing/claims_/$claimId": {
+      id: "/dashboard/billing/claims_/$claimId";
+      path: "/claims/$claimId";
       fullPath: "/dashboard/billing/claims/$claimId";
       preLoaderRoute: typeof DashboardBillingClaimsClaimIdRouteImport;
-      parentRoute: typeof DashboardBillingClaimsRoute;
+      parentRoute: typeof DashboardBillingRoute;
     };
     "/dashboard/patients/$patientId/": {
       id: "/dashboard/patients/$patientId/";
@@ -1847,12 +1965,12 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DashboardSettingsClinicRoomsRouteImport;
       parentRoute: typeof DashboardSettingsClinicRoute;
     };
-    "/dashboard/patients/$patientId/documents/new": {
-      id: "/dashboard/patients/$patientId/documents/new";
-      path: "/new";
+    "/dashboard/patients/$patientId/documents_/new": {
+      id: "/dashboard/patients/$patientId/documents_/new";
+      path: "/documents/new";
       fullPath: "/dashboard/patients/$patientId/documents/new";
       preLoaderRoute: typeof DashboardPatientsPatientIdDocumentsNewRouteImport;
-      parentRoute: typeof DashboardPatientsPatientIdDocumentsRoute;
+      parentRoute: typeof DashboardPatientsPatientIdRoute;
     };
     "/dashboard/patients/$patientId/invoices/$invoiceId": {
       id: "/dashboard/patients/$patientId/invoices/$invoiceId";
@@ -1868,12 +1986,12 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DashboardPatientsPatientIdInvoicesNewRouteImport;
       parentRoute: typeof DashboardPatientsPatientIdRoute;
     };
-    "/dashboard/patients/$patientId/prescriptions/new": {
-      id: "/dashboard/patients/$patientId/prescriptions/new";
-      path: "/new";
+    "/dashboard/patients/$patientId/prescriptions_/new": {
+      id: "/dashboard/patients/$patientId/prescriptions_/new";
+      path: "/prescriptions/new";
       fullPath: "/dashboard/patients/$patientId/prescriptions/new";
       preLoaderRoute: typeof DashboardPatientsPatientIdPrescriptionsNewRouteImport;
-      parentRoute: typeof DashboardPatientsPatientIdPrescriptionsRoute;
+      parentRoute: typeof DashboardPatientsPatientIdRoute;
     };
     "/dashboard/settings/organization/clinics/new": {
       id: "/dashboard/settings/organization/clinics/new";
@@ -1905,34 +2023,22 @@ const DashboardAppointmentsRouteWithChildren =
     DashboardAppointmentsRouteChildren,
   );
 
-interface DashboardBillingClaimsRouteChildren {
-  DashboardBillingClaimsClaimIdRoute: typeof DashboardBillingClaimsClaimIdRoute;
-}
-
-const DashboardBillingClaimsRouteChildren: DashboardBillingClaimsRouteChildren =
-  {
-    DashboardBillingClaimsClaimIdRoute: DashboardBillingClaimsClaimIdRoute,
-  };
-
-const DashboardBillingClaimsRouteWithChildren =
-  DashboardBillingClaimsRoute._addFileChildren(
-    DashboardBillingClaimsRouteChildren,
-  );
-
 interface DashboardBillingRouteChildren {
-  DashboardBillingClaimsRoute: typeof DashboardBillingClaimsRouteWithChildren;
+  DashboardBillingClaimsRoute: typeof DashboardBillingClaimsRoute;
   DashboardBillingEligibilityRoute: typeof DashboardBillingEligibilityRoute;
   DashboardBillingInvoicesRoute: typeof DashboardBillingInvoicesRoute;
   DashboardBillingLoaRoute: typeof DashboardBillingLoaRoute;
   DashboardBillingIndexRoute: typeof DashboardBillingIndexRoute;
+  DashboardBillingClaimsClaimIdRoute: typeof DashboardBillingClaimsClaimIdRoute;
 }
 
 const DashboardBillingRouteChildren: DashboardBillingRouteChildren = {
-  DashboardBillingClaimsRoute: DashboardBillingClaimsRouteWithChildren,
+  DashboardBillingClaimsRoute: DashboardBillingClaimsRoute,
   DashboardBillingEligibilityRoute: DashboardBillingEligibilityRoute,
   DashboardBillingInvoicesRoute: DashboardBillingInvoicesRoute,
   DashboardBillingLoaRoute: DashboardBillingLoaRoute,
   DashboardBillingIndexRoute: DashboardBillingIndexRoute,
+  DashboardBillingClaimsClaimIdRoute: DashboardBillingClaimsClaimIdRoute,
 };
 
 const DashboardBillingRouteWithChildren =
@@ -1954,14 +2060,24 @@ const DashboardDocumentsRouteWithChildren =
   DashboardDocumentsRoute._addFileChildren(DashboardDocumentsRouteChildren);
 
 interface DashboardInsightsRouteChildren {
+  DashboardInsightsAppointmentsRoute: typeof DashboardInsightsAppointmentsRoute;
   DashboardInsightsAuditLogRoute: typeof DashboardInsightsAuditLogRoute;
+  DashboardInsightsNpsRoute: typeof DashboardInsightsNpsRoute;
+  DashboardInsightsPatientGrowthRoute: typeof DashboardInsightsPatientGrowthRoute;
   DashboardInsightsReportsRoute: typeof DashboardInsightsReportsRoute;
+  DashboardInsightsRevenueRoute: typeof DashboardInsightsRevenueRoute;
+  DashboardInsightsTopDiagnosesRoute: typeof DashboardInsightsTopDiagnosesRoute;
   DashboardInsightsIndexRoute: typeof DashboardInsightsIndexRoute;
 }
 
 const DashboardInsightsRouteChildren: DashboardInsightsRouteChildren = {
+  DashboardInsightsAppointmentsRoute: DashboardInsightsAppointmentsRoute,
   DashboardInsightsAuditLogRoute: DashboardInsightsAuditLogRoute,
+  DashboardInsightsNpsRoute: DashboardInsightsNpsRoute,
+  DashboardInsightsPatientGrowthRoute: DashboardInsightsPatientGrowthRoute,
   DashboardInsightsReportsRoute: DashboardInsightsReportsRoute,
+  DashboardInsightsRevenueRoute: DashboardInsightsRevenueRoute,
+  DashboardInsightsTopDiagnosesRoute: DashboardInsightsTopDiagnosesRoute,
   DashboardInsightsIndexRoute: DashboardInsightsIndexRoute,
 };
 
@@ -2060,47 +2176,19 @@ const DashboardSettingsRouteChildren: DashboardSettingsRouteChildren = {
 const DashboardSettingsRouteWithChildren =
   DashboardSettingsRoute._addFileChildren(DashboardSettingsRouteChildren);
 
-interface DashboardPatientsPatientIdDocumentsRouteChildren {
-  DashboardPatientsPatientIdDocumentsNewRoute: typeof DashboardPatientsPatientIdDocumentsNewRoute;
-}
-
-const DashboardPatientsPatientIdDocumentsRouteChildren: DashboardPatientsPatientIdDocumentsRouteChildren =
-  {
-    DashboardPatientsPatientIdDocumentsNewRoute:
-      DashboardPatientsPatientIdDocumentsNewRoute,
-  };
-
-const DashboardPatientsPatientIdDocumentsRouteWithChildren =
-  DashboardPatientsPatientIdDocumentsRoute._addFileChildren(
-    DashboardPatientsPatientIdDocumentsRouteChildren,
-  );
-
-interface DashboardPatientsPatientIdPrescriptionsRouteChildren {
-  DashboardPatientsPatientIdPrescriptionsNewRoute: typeof DashboardPatientsPatientIdPrescriptionsNewRoute;
-}
-
-const DashboardPatientsPatientIdPrescriptionsRouteChildren: DashboardPatientsPatientIdPrescriptionsRouteChildren =
-  {
-    DashboardPatientsPatientIdPrescriptionsNewRoute:
-      DashboardPatientsPatientIdPrescriptionsNewRoute,
-  };
-
-const DashboardPatientsPatientIdPrescriptionsRouteWithChildren =
-  DashboardPatientsPatientIdPrescriptionsRoute._addFileChildren(
-    DashboardPatientsPatientIdPrescriptionsRouteChildren,
-  );
-
 interface DashboardPatientsPatientIdRouteChildren {
   DashboardPatientsPatientIdActivityRoute: typeof DashboardPatientsPatientIdActivityRoute;
   DashboardPatientsPatientIdBillingRoute: typeof DashboardPatientsPatientIdBillingRoute;
-  DashboardPatientsPatientIdDocumentsRoute: typeof DashboardPatientsPatientIdDocumentsRouteWithChildren;
+  DashboardPatientsPatientIdDocumentsRoute: typeof DashboardPatientsPatientIdDocumentsRoute;
   DashboardPatientsPatientIdOrdersRoute: typeof DashboardPatientsPatientIdOrdersRoute;
-  DashboardPatientsPatientIdPrescriptionsRoute: typeof DashboardPatientsPatientIdPrescriptionsRouteWithChildren;
+  DashboardPatientsPatientIdPrescriptionsRoute: typeof DashboardPatientsPatientIdPrescriptionsRoute;
   DashboardPatientsPatientIdRecordsRoute: typeof DashboardPatientsPatientIdRecordsRoute;
   DashboardPatientsPatientIdTimelineRoute: typeof DashboardPatientsPatientIdTimelineRoute;
   DashboardPatientsPatientIdIndexRoute: typeof DashboardPatientsPatientIdIndexRoute;
+  DashboardPatientsPatientIdDocumentsNewRoute: typeof DashboardPatientsPatientIdDocumentsNewRoute;
   DashboardPatientsPatientIdInvoicesInvoiceIdRoute: typeof DashboardPatientsPatientIdInvoicesInvoiceIdRoute;
   DashboardPatientsPatientIdInvoicesNewRoute: typeof DashboardPatientsPatientIdInvoicesNewRoute;
+  DashboardPatientsPatientIdPrescriptionsNewRoute: typeof DashboardPatientsPatientIdPrescriptionsNewRoute;
 }
 
 const DashboardPatientsPatientIdRouteChildren: DashboardPatientsPatientIdRouteChildren =
@@ -2110,20 +2198,24 @@ const DashboardPatientsPatientIdRouteChildren: DashboardPatientsPatientIdRouteCh
     DashboardPatientsPatientIdBillingRoute:
       DashboardPatientsPatientIdBillingRoute,
     DashboardPatientsPatientIdDocumentsRoute:
-      DashboardPatientsPatientIdDocumentsRouteWithChildren,
+      DashboardPatientsPatientIdDocumentsRoute,
     DashboardPatientsPatientIdOrdersRoute:
       DashboardPatientsPatientIdOrdersRoute,
     DashboardPatientsPatientIdPrescriptionsRoute:
-      DashboardPatientsPatientIdPrescriptionsRouteWithChildren,
+      DashboardPatientsPatientIdPrescriptionsRoute,
     DashboardPatientsPatientIdRecordsRoute:
       DashboardPatientsPatientIdRecordsRoute,
     DashboardPatientsPatientIdTimelineRoute:
       DashboardPatientsPatientIdTimelineRoute,
     DashboardPatientsPatientIdIndexRoute: DashboardPatientsPatientIdIndexRoute,
+    DashboardPatientsPatientIdDocumentsNewRoute:
+      DashboardPatientsPatientIdDocumentsNewRoute,
     DashboardPatientsPatientIdInvoicesInvoiceIdRoute:
       DashboardPatientsPatientIdInvoicesInvoiceIdRoute,
     DashboardPatientsPatientIdInvoicesNewRoute:
       DashboardPatientsPatientIdInvoicesNewRoute,
+    DashboardPatientsPatientIdPrescriptionsNewRoute:
+      DashboardPatientsPatientIdPrescriptionsNewRoute,
   };
 
 const DashboardPatientsPatientIdRouteWithChildren =
@@ -2132,6 +2224,7 @@ const DashboardPatientsPatientIdRouteWithChildren =
   );
 
 interface DashboardRouteChildren {
+  DashboardActivityLogRoute: typeof DashboardActivityLogRoute;
   DashboardAppointmentsRoute: typeof DashboardAppointmentsRouteWithChildren;
   DashboardAuditLogRoute: typeof DashboardAuditLogRoute;
   DashboardBillingRoute: typeof DashboardBillingRouteWithChildren;
@@ -2153,6 +2246,7 @@ interface DashboardRouteChildren {
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardActivityLogRoute: DashboardActivityLogRoute,
   DashboardAppointmentsRoute: DashboardAppointmentsRouteWithChildren,
   DashboardAuditLogRoute: DashboardAuditLogRoute,
   DashboardBillingRoute: DashboardBillingRouteWithChildren,

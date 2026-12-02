@@ -3,25 +3,21 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/** Count / notification badge (pill). Status labels use `Chip`. */
 const badgeVariants = cva(
-  "inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors duration-150 ease-theme [&_svg]:size-3",
+  "inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 whitespace-nowrap rounded-full border-0 px-2 text-[11px] font-medium leading-none transition-colors duration-150 ease-theme [&_svg]:size-3",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-secondary text-secondary-foreground",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        brand:
-          "border-transparent bg-brand-50 text-brand-700 dark:bg-accent dark:text-accent-foreground",
-        success:
-          "border-transparent bg-success-50 text-success-700 dark:bg-success/15 dark:text-success",
-        warning:
-          "border-transparent bg-warning-50 text-warning-700 dark:bg-warning/15 dark:text-warning",
-        error:
-          "border-transparent bg-error-50 text-error-700 dark:bg-destructive/15 dark:text-destructive",
-        destructive:
-          "border-transparent bg-error-50 text-error-700 dark:bg-destructive/15 dark:text-destructive",
-        info: "border-transparent bg-info-50 text-info-700 dark:bg-info-500/15 dark:text-info-500",
-        outline: "border-border text-foreground",
+        default: "bg-secondary text-secondary-foreground",
+        secondary: "bg-secondary text-secondary-foreground",
+        brand: "bg-tonal-primary",
+        success: "bg-tonal-success",
+        warning: "bg-tonal-warning",
+        error: "bg-tonal-error",
+        destructive: "bg-[var(--color-error-600)] text-white",
+        info: "bg-tonal-info",
+        outline: "border border-border bg-transparent text-foreground",
       },
     },
     defaultVariants: {

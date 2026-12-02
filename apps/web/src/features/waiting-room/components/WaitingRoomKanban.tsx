@@ -35,11 +35,19 @@ type Props = {
 
 export function WaitingRoomKanban({ items, onAdvance, pendingId, now }: Props) {
   const clock = now ?? new Date();
+  const tones = {
+    Scheduled: "secondary",
+    Arrived: "warning",
+    "In Consultation": "info",
+    Completed: "success",
+  } as const;
+
   const columns = COLUMN_ORDER.map((id) => {
     const columnItems = items.filter((item) => columnForItem(item) === id);
     return {
       id,
       title: COLUMN_LABELS[id],
+      tone: tones[id],
       items:
         id === "Arrived"
           ? sortArrivedByLongestWait(columnItems, clock)

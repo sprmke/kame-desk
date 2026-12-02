@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send as SendIcon, X } from "lucide-react";
+import { IconSend as SendIcon, IconX } from "@tabler/icons-react";
 import { AssistantMark } from "@/components/brand/AssistantMark";
 import { useAssistantChat } from "@/features/assistant/hooks/useAssistantChat";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ function ResultCard({ result }: { result: Record<string, unknown> }) {
   const balance = result.balance_due ?? result.total;
   if (!name && !start && !invoice && balance == null) return null;
   return (
-    <div className="mt-2 rounded-lg border border-border bg-card p-3 text-left text-foreground">
+    <div className="mt-2 rounded-sm border border-border bg-card p-3 text-left text-foreground">
       {name ? <p className="font-medium">{name}</p> : null}
       {start ? (
         <p className="text-xs text-muted-foreground">
@@ -61,7 +61,7 @@ export function AssistantPanel({ onClose }: { onClose: () => void }) {
     <div
       id="clinic-assistant-panel"
       className={cn(
-        "fixed right-4 z-50 flex h-[min(70vh,560px)] w-[min(92vw,400px)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-theme-lg",
+        "fixed right-4 z-50 flex h-[min(70vh,560px)] w-[min(92vw,400px)] flex-col overflow-hidden rounded-[6px] border border-border bg-card shadow-theme-lg",
         aboveBottomTabBarClassName(),
       )}
       role="dialog"
@@ -79,7 +79,7 @@ export function AssistantPanel({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           aria-label="Close"
         >
-          <X className="size-4" />
+          <IconX className="size-4" />
         </button>
       </div>
       <div
@@ -118,7 +118,7 @@ export function AssistantPanel({ onClose }: { onClose: () => void }) {
           >
             <div
               className={cn(
-                "max-w-[85%] rounded-xl px-3 py-2",
+                "max-w-[85%] rounded-sm px-3 py-2",
                 m.role === "user"
                   ? "bg-primary text-primary-foreground"
                   : "bg-secondary text-foreground",
@@ -134,7 +134,7 @@ export function AssistantPanel({ onClose }: { onClose: () => void }) {
                 return (
                   <div
                     key={action.action_id}
-                    className="mt-2 rounded-lg border-2 border-foreground bg-background p-3 text-left text-foreground"
+                    className="mt-2 rounded-sm border-2 border-foreground bg-background p-3 text-left text-foreground"
                   >
                     <p className="text-sm font-semibold">Confirm this action</p>
                     <p className="mb-3 mt-1 text-sm">

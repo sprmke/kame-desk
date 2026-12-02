@@ -23,8 +23,9 @@ const AUTH_ROUTES = [
   "/dashboard/appointments/calendar",
   "/dashboard/patients",
   "/dashboard/billing",
-  "/dashboard/insights/reports",
-  "/dashboard/insights/audit-log",
+  "/dashboard/insights/appointments",
+  "/dashboard/insights/revenue",
+  "/dashboard/activity-log",
   "/dashboard/settings/account",
   "/dashboard/settings/clinic/details",
   "/dashboard/notifications",
@@ -59,8 +60,10 @@ async function captureRoute(
 
 async function login(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("Email").fill(EMAIL);
-  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("textbox", { name: "Email" }).fill(EMAIL);
+  await page
+    .getByRole("textbox", { name: "Password", exact: true })
+    .fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
 }

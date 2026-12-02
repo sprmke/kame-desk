@@ -51,11 +51,11 @@ export function PatientDetailSkeleton() {
       <Skeleton className="mt-4 h-8 w-64" />
       <Skeleton className="mt-2 h-4 w-40" />
       <div className="mt-6 flex gap-2">
-        <Skeleton className="h-9 w-24 rounded-lg" />
-        <Skeleton className="h-9 w-24 rounded-lg" />
-        <Skeleton className="h-9 w-24 rounded-lg" />
+        <Skeleton className="h-9 w-24 rounded-sm" />
+        <Skeleton className="h-9 w-24 rounded-sm" />
+        <Skeleton className="h-9 w-24 rounded-sm" />
       </div>
-      <Skeleton className="mt-4 h-48 w-full rounded-2xl" />
+      <Skeleton className="mt-4 h-48 w-full rounded-sm" />
     </div>
   );
 }
@@ -67,14 +67,14 @@ export function WaitingRoomSkeleton() {
       {Array.from({ length: 4 }).map((_, i) => (
         <div
           key={i}
-          className="flex min-w-[240px] flex-1 flex-col gap-2.5 rounded-2xl border border-border bg-secondary/30 p-3"
+          className="flex min-w-[240px] flex-1 flex-col gap-2.5 rounded-sm border border-border bg-secondary/30 p-3"
         >
           <div className="flex items-center justify-between px-1">
             <Skeleton className="h-4 w-20" />
             <Skeleton className="h-5 w-8 rounded-full" />
           </div>
-          <Skeleton className="h-24 w-full rounded-xl" />
-          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-24 w-full rounded-sm" />
+          <Skeleton className="h-24 w-full rounded-sm" />
         </div>
       ))}
     </div>
@@ -85,10 +85,10 @@ export function WaitingRoomSkeleton() {
 export function WaitingRoomMobileSkeleton() {
   return (
     <div className="flex flex-col gap-3">
-      <Skeleton className="h-9 w-full rounded-lg" />
-      <Skeleton className="h-28 w-full rounded-xl" />
-      <Skeleton className="h-28 w-full rounded-xl" />
-      <Skeleton className="h-28 w-full rounded-xl" />
+      <Skeleton className="h-9 w-full rounded-sm" />
+      <Skeleton className="h-28 w-full rounded-sm" />
+      <Skeleton className="h-28 w-full rounded-sm" />
+      <Skeleton className="h-28 w-full rounded-sm" />
     </div>
   );
 }
@@ -105,7 +105,7 @@ export function DashboardOverviewSkeleton() {
                 <Skeleton className="h-4 w-16" />
                 <Skeleton className="h-8 w-12" />
               </div>
-              <Skeleton className="size-10 rounded-xl" />
+              <Skeleton className="size-10 rounded-sm" />
             </CardContent>
           </Card>
         ))}
@@ -160,7 +160,7 @@ export function InvoiceDetailSkeleton() {
     <div className="mx-auto max-w-2xl">
       <Skeleton className="h-4 w-20" />
       <Skeleton className="mt-4 h-8 w-48" />
-      <Skeleton className="mt-4 h-48 w-full rounded-2xl" />
+      <Skeleton className="mt-4 h-48 w-full rounded-sm" />
     </div>
   );
 }
@@ -182,9 +182,9 @@ export function PublicBookingSkeleton() {
 export function ChartSearchSkeleton() {
   return (
     <div className="flex flex-col gap-3">
-      <Skeleton className="h-20 w-full rounded-xl" />
-      <Skeleton className="h-20 w-full rounded-xl" />
-      <Skeleton className="h-20 w-full rounded-xl" />
+      <Skeleton className="h-20 w-full rounded-sm" />
+      <Skeleton className="h-20 w-full rounded-sm" />
+      <Skeleton className="h-20 w-full rounded-sm" />
     </div>
   );
 }
@@ -232,7 +232,7 @@ export function AuditLogSkeleton() {
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: 6 }).map((_, i) => (
-        <Skeleton key={i} className="h-16 w-full rounded-lg" />
+        <Skeleton key={i} className="h-16 w-full rounded-sm" />
       ))}
     </div>
   );
@@ -253,7 +253,7 @@ export function ActivityTrailSkeleton() {
 /** Mirrors OnboardingPage stepper card. */
 export function OnboardingSkeleton() {
   return (
-    <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-theme-xs">
+    <div className="w-full max-w-lg rounded-sm border border-border bg-card p-6 shadow-theme-xs">
       <Skeleton className="h-6 w-40" />
       <Skeleton className="mt-2 h-4 w-64" />
       <Skeleton className="mt-6 h-10 w-full" />
@@ -268,7 +268,7 @@ export function RecallsSkeleton() {
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: 4 }).map((_, i) => (
-        <Skeleton key={i} className="h-16 w-full rounded-lg" />
+        <Skeleton key={i} className="h-16 w-full rounded-sm" />
       ))}
     </div>
   );
@@ -319,7 +319,7 @@ export function DocumentTemplatesSkeleton() {
   return (
     <div className="flex flex-col gap-2 p-2">
       {Array.from({ length: 4 }).map((_, i) => (
-        <Skeleton key={i} className="h-14 w-full rounded-lg" />
+        <Skeleton key={i} className="h-14 w-full rounded-sm" />
       ))}
     </div>
   );
@@ -335,11 +335,11 @@ export function AppointmentCalendarSkeleton() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <Skeleton className="h-9 w-36 rounded-lg" />
-        <Skeleton className="h-9 w-28 rounded-lg" />
-        <Skeleton className="h-9 w-24 rounded-lg" />
+        <Skeleton className="h-9 w-36 rounded-sm" />
+        <Skeleton className="h-9 w-28 rounded-sm" />
+        <Skeleton className="h-9 w-24 rounded-sm" />
       </div>
-      <Skeleton className="h-[420px] w-full rounded-2xl" />
+      <Skeleton className="h-[420px] w-full rounded-sm" />
     </div>
   );
 }
@@ -348,9 +348,9 @@ export function AppointmentCalendarSkeleton() {
 export function ClinicSettingsSkeleton() {
   return (
     <div className="flex flex-col gap-4">
-      <Skeleton className="h-56 w-full rounded-2xl" />
-      <Skeleton className="h-40 w-full rounded-2xl" />
-      <Skeleton className="h-32 w-full rounded-2xl" />
+      <Skeleton className="h-56 w-full rounded-sm" />
+      <Skeleton className="h-40 w-full rounded-sm" />
+      <Skeleton className="h-32 w-full rounded-sm" />
     </div>
   );
 }
@@ -373,8 +373,8 @@ export function SoapNoteSkeleton() {
     <div className="flex w-full flex-col gap-4">
       <Skeleton className="h-4 w-24" />
       <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-28 w-full rounded-2xl" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
+      <Skeleton className="h-28 w-full rounded-sm" />
+      <Skeleton className="h-64 w-full rounded-sm" />
     </div>
   );
 }

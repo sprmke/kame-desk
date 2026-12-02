@@ -3,8 +3,8 @@ export const THEME_STORAGE_KEY = "dd-theme";
 export type ThemePreference = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
-const LIGHT_THEME_COLOR = "#f9fafb";
-const DARK_THEME_COLOR = "#101828";
+const LIGHT_THEME_COLOR = "#f3f7fb";
+const DARK_THEME_COLOR = "#0f1319";
 
 function getSystemTheme(): ResolvedTheme {
   if (typeof window === "undefined") return "light";
@@ -57,7 +57,7 @@ export const themeInitScript = `
       : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     document.documentElement.classList.toggle('dark', resolved === 'dark');
     document.documentElement.style.colorScheme = resolved;
-    var color = resolved === 'dark' ? '#101828' : '#f9fafb';
+    var color = resolved === 'dark' ? '#0f1319' : '#f3f7fb';
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (node) {
       if (!node.getAttribute('media')) node.setAttribute('content', color);
     });

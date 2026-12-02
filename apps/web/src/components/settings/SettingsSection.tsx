@@ -1,32 +1,66 @@
 import type { ReactNode } from "react";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export function SettingsSection({
   title,
   action,
   children,
+  footer,
   className,
+  contentClassName,
   divided = true,
 }: {
   title?: string;
   action?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
   className?: string;
+  contentClassName?: string;
   divided?: boolean;
 }) {
+  const hasBody = children != null && children !== false;
   return (
-    <section className={cn("mb-8", className)}>
-      {title || action ? (
-        <div className="mb-2 flex items-center justify-between gap-3">
-          {title ? (
-            <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-          ) : (
-            <span />
-          )}
-          {action}
-        </div>
-      ) : null}
-      <div className={cn(divided && "divide-y divide-border")}>{children}</div>
+    <section className={cn("mb-4", className)}>
+      <Card className="overflow-hidden">
+        {(title || action) && (
+          <CardHeader
+            divided
+            className="flex-row items-center justify-between gap-3 space-y-0 !px-6 !py-3.5"
+          >
+            {title ? <CardTitle>{title}</CardTitle> : null}
+            {action ? (
+              <div className="flex shrink-0 items-center gap-2">{action}</div>
+            ) : null}
+          </CardHeader>
+        )}
+        {hasBody ? (
+          <CardContent
+            className={cn(
+              divided &&
+                "divide-y divide-border py-1 [&>*]:py-3.5 first:[&>*]:pt-2 last:[&>*]:pb-2",
+              !divided && "flex flex-col gap-4 py-5",
+              contentClassName,
+            )}
+          >
+            {children}
+          </CardContent>
+        ) : null}
+        {footer ? (
+          <CardFooter
+            divided={hasBody || Boolean(title || action)}
+            className="!px-6 !py-3.5"
+          >
+            {footer}
+          </CardFooter>
+        ) : null}
+      </Card>
     </section>
   );
 }
@@ -50,7 +84,7 @@ export function SettingsRow({
       )}
     >
       <div className="min-w-0">
-        <p className="text-sm font-medium text-foreground">{label}</p>
+        <p className="text-body-1 font-medium text-heading">{label}</p>
         {description ? (
           <p className="text-xs text-muted-foreground">{description}</p>
         ) : null}

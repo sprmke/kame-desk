@@ -1,13 +1,13 @@
 ---
 name: design-review
 description: >-
-  Run a pass/fail anti-slop design review of a DoctorDesk web route or diff.
+  Run a pass/fail Vuexy design-system review of a KameDesk web route or diff.
   Use before shipping UI, when asked to review a screen, or via /dd-design-review.
 ---
 
 # Design review
 
-Load this skill **and** `.cursor/rules/anti-slop-design.mdc` before writing a word of critique. The rubric must not silently go stale relative to the rule file.
+Load this skill **and** `.cursor/rules/design-system.mdc` before writing a word of critique. The rubric must not silently go stale relative to the rule file. Vuexy fidelity rules are V1–V8; accessibility/clinical/data rules from the prior anti-slop set remain.
 
 Default to flagging. Approval is earned. A reviewer that finds nothing has not reviewed.
 

@@ -17,24 +17,25 @@ Home screen for clinic staff after sign-in. It answers what is happening today a
 
 ## Host-facing knowledge
 
-The dashboard is the morning board. Four number cards show **Today**, **Waiting**, **Completed**, and **Revenue**. Follow-up cards cover outstanding balances, failed reminders, and open claims. Walk-in, New patient, and New appointment are at the top. The assistant launcher stays in the corner.
+The dashboard is the morning board. Four number cards show **Today**, **Waiting**, **Completed**, and **Revenue**. Follow-up cards cover outstanding balances, failed reminders, and open claims. Walk-in, New patient, and New appointment are at the top; on a phone the secondary actions sit under **New**. The assistant opens from the header icon on phones and from the corner launcher on larger screens.
 
 **Q: I do not see Recalls.**
 A: Recall campaigns are not in this MVP. Follow-up dates still save on the SOAP note.
 
 **Q: I do not see the 14-day chart.**
-A: That chart is for owner and admin. Open Insights → Reports for the full appointments report. Doctors and reception see Calendar and Upcoming instead.
+A: That chart is for owner and admin. Open Insights → Appointments for the full appointments report. Doctors and reception see Calendar and Upcoming instead.
 
 **Q: Retry on a failed reminder did nothing.**
 A: Retry only works on failed rows. Open Reminders if it still fails after a second try.
 
 ## Behavior
 
-- Quick actions: **New appointment**, **Walk-in** (`WalkInDialog` / `ResponsiveModal`), **New patient**.
+- Quick actions: **New appointment**, **Walk-in** (`WalkInDialog` / `ResponsiveModal`), **New patient**. Below `lg` the header keeps **Book** and moves the other two into a **New** menu.
+- The hero date is written for people (`Tue, Dec 1`), not the raw ISO date.
 - KPI cards (Today, Waiting, Completed, Revenue) open Appointments, Waiting room, and Invoices.
 - **Today** lists this Manila calendar day's appointments that are not Arrived or In consultation (those belong on Queue). Rows open the SOAP note.
 - **Queue** lists who has Arrived or is In consultation, with the live/polling indicator. Booked-but-not-arrived visits stay on Today. Updates share the clinic WebSocket used on `/dashboard/waiting-room`.
-- **Appointments, last 14 days** is booked vs completed (`GET /reports/appointments`). All opens Insights → Reports.
+- **Appointments, last 14 days** is booked vs completed (`GET /reports/appointments`). All opens Insights → Appointments.
 - **Upcoming** lists the next 7 days in one column beside the chart (time, then name). Extra days scroll inside the card. Next to Calendar it uses a two-column week strip.
 - **Outstanding**, **Failed reminders**, and **Claims** are separate cards. Failed reminder rows can Retry. Claim rows open that claim. Recalls are out of this MVP.
 - Today, Queue, the 14-day chart, Upcoming, and follow-up modules sit in bordered cards with a stable body height. Extra rows scroll inside the card.

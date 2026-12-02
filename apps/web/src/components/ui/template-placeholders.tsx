@@ -1,5 +1,10 @@
 import { useMemo, useState } from "react";
-import { Braces, Check, Copy, Search } from "lucide-react";
+import {
+  IconBraces,
+  IconCheck,
+  IconCopy,
+  IconSearch,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
 import {
   DOCUMENT_PLACEHOLDER_GROUPS,
@@ -73,7 +78,7 @@ function PlaceholdersReference({
       </p>
 
       <div className="relative">
-        <Search
+        <IconSearch
           className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
           aria-hidden
         />
@@ -84,7 +89,7 @@ function PlaceholdersReference({
           placeholder="Search tokens"
           aria-label="Search placeholders"
           className={cn(
-            "h-9 w-full rounded-lg border border-border/70 bg-card py-1.5 pl-8 pr-2.5 text-xs text-foreground shadow-[inset_0_1px_2px_hsl(240_6%_10%_/0.04)]",
+            "h-9 w-full rounded-sm border border-border/70 bg-card py-1.5 pl-8 pr-2.5 text-xs text-foreground shadow-[inset_0_1px_2px_hsl(240_6%_10%_/0.04)]",
             "placeholder:text-muted-foreground/70 field-focus transition-colors",
             "dark:border-border/50 dark:bg-muted/30 dark:shadow-none",
           )}
@@ -92,7 +97,7 @@ function PlaceholdersReference({
       </div>
 
       {grouped.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border/70 bg-muted/20 px-2.5 py-3 text-center text-[10px] text-muted-foreground sm:text-[11px]">
+        <p className="rounded-sm border border-dashed border-border/70 bg-muted/20 px-2.5 py-3 text-center text-[10px] text-muted-foreground sm:text-[11px]">
           {query.trim() ? "No matches" : "No placeholders"}
         </p>
       ) : (
@@ -101,7 +106,7 @@ function PlaceholdersReference({
             <section
               key={group}
               aria-label={group}
-              className="rounded-lg border border-border bg-card p-3 sm:p-4"
+              className="rounded-sm border border-border bg-card p-3 sm:p-4"
             >
               <h3 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 {group}
@@ -113,7 +118,7 @@ function PlaceholdersReference({
                     <li key={item.token}>
                       <div
                         className={cn(
-                          "flex w-full items-start gap-1 rounded-lg transition-colors",
+                          "flex w-full items-start gap-1 rounded-sm transition-colors",
                           "hover:bg-muted/40",
                         )}
                       >
@@ -139,24 +144,24 @@ function PlaceholdersReference({
                         </button>
                         <button
                           type="button"
-                          aria-label={`Copy ${item.token}`}
+                          aria-label={`IconCopy ${item.token}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             void copyOnly(item.token);
                           }}
                           className={cn(
-                            "flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg px-2 text-muted-foreground",
+                            "flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-sm px-2 text-muted-foreground",
                             "hover:bg-muted/60 hover:text-foreground",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
                           )}
                         >
                           {copied ? (
-                            <Check
+                            <IconCheck
                               className="size-3.5 text-primary"
                               aria-hidden
                             />
                           ) : (
-                            <Copy className="size-3.5" aria-hidden />
+                            <IconCopy className="size-3.5" aria-hidden />
                           )}
                         </button>
                       </div>
@@ -218,7 +223,7 @@ export function PlaceholdersButton({ onClick }: { onClick: () => void }) {
       aria-label="Placeholders"
       title="Placeholders"
     >
-      <Braces className="size-3.5 shrink-0" aria-hidden />
+      <IconBraces className="size-3.5 shrink-0" aria-hidden />
       <span className="hidden text-xs font-semibold sm:inline">
         Placeholders
       </span>

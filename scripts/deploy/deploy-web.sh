@@ -18,7 +18,7 @@ require_deploy_var CLOUDFLARE_PAGES_PROJECT
 echo "deploy-web ($TARGET): build"
 (
   cd "$ROOT/apps/web"
-  VITE_API_URL="$VITE_API_URL" pnpm run build
+  VITE_API_URL="$VITE_API_URL" VITE_PUBLIC_ORIGIN="${VITE_PUBLIC_ORIGIN:-}" pnpm run build
 )
 
 DIST_DIR="${DEPLOY_WEB_DIST:-$ROOT/apps/web/dist}"

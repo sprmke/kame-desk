@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Wallet } from "lucide-react";
+import { IconPlus, IconWallet } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { useSession } from "@/hooks/useSession";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { SettingsSection } from "@/components/settings/SettingsSection";
 import { Button } from "@/components/ui/button";
-import { EmptyState, SectionCard } from "@/components/EmptyState";
+import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { PayersListSkeleton } from "@/components/skeletons/PageSkeletons";
 import { EntityList, EntityRow } from "@/components/ui/entity-row";
@@ -38,26 +37,31 @@ export function PayersSettingsPage() {
 
   return (
     <div>
-      <PageHeader
+      <SettingsSection
         title="Payers"
-        actions={
+        divided={false}
+        contentClassName="!p-0"
+        action={
           canWrite ? (
             <Button type="button" onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" />
+              <IconPlus aria-hidden />
               New payer
             </Button>
           ) : undefined
         }
-      />
-      <SettingsSection divided={false}>
-        <SectionCard>
-          {isLoading ? (
+      >
+        {isLoading ? (
+          <div className="px-6 py-4">
             <PayersListSkeleton />
-          ) : isError ? (
+          </div>
+        ) : isError ? (
+          <div className="px-6 py-4">
             <ErrorState onRetry={() => refetch()} />
-          ) : payers.length === 0 ? (
+          </div>
+        ) : payers.length === 0 ? (
+          <div className="px-6 py-6">
             <EmptyState
-              icon={Wallet}
+              icon={IconWallet}
               heading="No payers yet"
               size="sm"
               action={
@@ -68,46 +72,46 @@ export function PayersSettingsPage() {
                 ) : undefined
               }
             />
-          ) : (
-            <EntityList>
-              {payers.map((payer) => (
-                <li key={payer.id} className="px-2">
-                  <EntityRow
-                    title={
-                      <span
-                        className={
-                          payer.is_active
-                            ? undefined
-                            : "text-muted-foreground line-through"
+          </div>
+        ) : (
+          <EntityList>
+            {payers.map((payer) => (
+              <li key={payer.id} className="px-6">
+                <EntityRow
+                  title={
+                    <span
+                      className={
+                        payer.is_active
+                          ? undefined
+                          : "text-muted-foreground line-through"
+                      }
+                    >
+                      {payer.name}
+                    </span>
+                  }
+                  subtitle={payerTypeLabel(payer.payer_type)}
+                  trailing={
+                    canWrite ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          toggleActive.mutate({
+                            id: payer.id,
+                            is_active: !payer.is_active,
+                          })
                         }
                       >
-                        {payer.name}
-                      </span>
-                    }
-                    subtitle={payerTypeLabel(payer.payer_type)}
-                    trailing={
-                      canWrite ? (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            toggleActive.mutate({
-                              id: payer.id,
-                              is_active: !payer.is_active,
-                            })
-                          }
-                        >
-                          {payer.is_active ? "Deactivate" : "Reactivate"}
-                        </Button>
-                      ) : undefined
-                    }
-                  />
-                </li>
-              ))}
-            </EntityList>
-          )}
-        </SectionCard>
+                        {payer.is_active ? "Deactivate" : "Reactivate"}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              </li>
+            ))}
+          </EntityList>
+        )}
       </SettingsSection>
 
       <PayerCreateModal open={createOpen} onOpenChange={setCreateOpen} />

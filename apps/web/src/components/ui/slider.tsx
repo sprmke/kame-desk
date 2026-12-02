@@ -58,11 +58,11 @@ function NumberSlider({
   return (
     <div className={cn("min-w-0 space-y-2", className)}>
       {label ? (
-        <div className="flex items-center justify-between gap-2">
-          <label htmlFor={id} className="text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-3">
+          <label htmlFor={id} className="text-body-2 font-medium text-heading">
             {label}
           </label>
-          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+          <span className="shrink-0 text-body-2 tabular-nums text-muted-foreground">
             {value}
             {unit}
           </span>

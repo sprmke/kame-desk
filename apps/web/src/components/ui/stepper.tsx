@@ -1,4 +1,7 @@
-import { Check, type LucideIcon } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
+import { IconCheck } from "@tabler/icons-react";
+
+type LucideIcon = ComponentType<SVGProps<SVGSVGElement>>;
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +66,7 @@ function StepNode({
         aria-current={current ? "step" : undefined}
       >
         {done ? (
-          <Check className="size-4" strokeWidth={2.5} aria-hidden />
+          <IconCheck className="size-4" strokeWidth={2.5} aria-hidden />
         ) : Icon ? (
           <Icon
             className="size-4"

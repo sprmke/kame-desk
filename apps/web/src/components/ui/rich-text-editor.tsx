@@ -6,25 +6,25 @@ import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  Bold,
-  Heading1,
-  Heading2,
-  Heading3,
-  Italic,
-  Link as LinkIcon,
-  List,
-  ListOrdered,
-  Pilcrow,
-  Quote,
-  Redo,
-  Strikethrough,
-  Underline as UnderlineIcon,
-  Undo,
-  Unlink,
-} from "lucide-react";
+  IconAlignCenter,
+  IconAlignLeft,
+  IconAlignRight,
+  IconBold,
+  IconH1,
+  IconH2,
+  IconH3,
+  IconItalic,
+  IconLink as LinkIcon,
+  IconList,
+  IconListNumbers,
+  IconTypography as Pilcrow,
+  IconQuote,
+  IconArrowForwardUp as Redo,
+  IconStrikethrough,
+  IconUnderline as UnderlineIcon,
+  IconArrowBackUp as Undo,
+  IconUnlink,
+} from "@tabler/icons-react";
 import {
   TemplatePlaceholderHighlight,
   highlightPlaceholdersInHtml,
@@ -172,7 +172,7 @@ function LinkPopover({ editor }: { editor: Editor }) {
                 size="sm"
                 onClick={() => editor.chain().focus().unsetLink().run()}
               >
-                <Unlink className="size-3.5" aria-hidden />
+                <IconUnlink className="size-3.5" aria-hidden />
                 Remove
               </Button>
             ) : null}
@@ -191,14 +191,14 @@ function Toolbar({ editor }: { editor: Editor }) {
         onClick={() => editor.chain().focus().toggleBold().run()}
         isActive={editor.isActive("bold")}
       >
-        <Bold className="size-3.5" />
+        <IconBold className="size-3.5" />
       </ToolbarButton>
       <ToolbarButton
         label="Italic"
         onClick={() => editor.chain().focus().toggleItalic().run()}
         isActive={editor.isActive("italic")}
       >
-        <Italic className="size-3.5" />
+        <IconItalic className="size-3.5" />
       </ToolbarButton>
       <ToolbarButton
         label="Underline"
@@ -212,7 +212,7 @@ function Toolbar({ editor }: { editor: Editor }) {
         onClick={() => editor.chain().focus().toggleStrike().run()}
         isActive={editor.isActive("strike")}
       >
-        <Strikethrough className="size-3.5" />
+        <IconStrikethrough className="size-3.5" />
       </ToolbarButton>
 
       <ToolbarSeparator />
@@ -229,21 +229,21 @@ function Toolbar({ editor }: { editor: Editor }) {
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
         isActive={editor.isActive("heading", { level: 1 })}
       >
-        <Heading1 className="size-3.5" />
+        <IconH1 className="size-3.5" />
       </ToolbarButton>
       <ToolbarButton
         label="Heading 2"
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
         isActive={editor.isActive("heading", { level: 2 })}
       >
-        <Heading2 className="size-3.5" />
+        <IconH2 className="size-3.5" />
       </ToolbarButton>
       <ToolbarButton
         label="Heading 3"
         onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
         isActive={editor.isActive("heading", { level: 3 })}
       >
-        <Heading3 className="size-3.5" />
+        <IconH3 className="size-3.5" />
       </ToolbarButton>
 
       <ToolbarSeparator />
@@ -253,21 +253,21 @@ function Toolbar({ editor }: { editor: Editor }) {
         onClick={() => editor.chain().focus().toggleBulletList().run()}
         isActive={editor.isActive("bulletList")}
       >
-        <List className="size-3.5" />
+        <IconList className="size-3.5" />
       </ToolbarButton>
       <ToolbarButton
         label="Numbered list"
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
         isActive={editor.isActive("orderedList")}
       >
-        <ListOrdered className="size-3.5" />
+        <IconListNumbers className="size-3.5" />
       </ToolbarButton>
       <ToolbarButton
         label="Quote"
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
         isActive={editor.isActive("blockquote")}
       >
-        <Quote className="size-3.5" />
+        <IconQuote className="size-3.5" />
       </ToolbarButton>
 
       <ToolbarSeparator />
@@ -277,21 +277,21 @@ function Toolbar({ editor }: { editor: Editor }) {
         onClick={() => editor.chain().focus().setTextAlign("left").run()}
         isActive={editor.isActive({ textAlign: "left" })}
       >
-        <AlignLeft className="size-3.5" />
+        <IconAlignLeft className="size-3.5" />
       </ToolbarButton>
       <ToolbarButton
         label="Align center"
         onClick={() => editor.chain().focus().setTextAlign("center").run()}
         isActive={editor.isActive({ textAlign: "center" })}
       >
-        <AlignCenter className="size-3.5" />
+        <IconAlignCenter className="size-3.5" />
       </ToolbarButton>
       <ToolbarButton
         label="Align right"
         onClick={() => editor.chain().focus().setTextAlign("right").run()}
         isActive={editor.isActive({ textAlign: "right" })}
       >
-        <AlignRight className="size-3.5" />
+        <IconAlignRight className="size-3.5" />
       </ToolbarButton>
 
       <ToolbarSeparator />
@@ -395,7 +395,7 @@ export const RichTextEditor = forwardRef<
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border border-border bg-card",
+        "overflow-hidden rounded-sm border border-border bg-card",
         !editable && "opacity-60",
         className,
       )}

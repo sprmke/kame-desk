@@ -24,13 +24,21 @@ export function SectionHubShell({ hub, children }: Props) {
     <PageContainer>
       <PageHeader
         title={hub.title}
+        className="mb-3"
         actions={
           <div
             ref={setActionsSlot}
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-3"
           />
         }
-        subNav={<SectionSubNav tabs={hub.tabs} can={can} label={hub.title} />}
+        subNav={
+          <SectionSubNav
+            tabs={hub.tabs}
+            can={can}
+            label={hub.title}
+            mobileSelect={hub.mobileSelect}
+          />
+        }
       />
       <SectionActionsProvider value={actionsSlot}>
         {children}

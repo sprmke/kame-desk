@@ -1,4 +1,4 @@
-import { HelpCircle } from "lucide-react";
+import { IconHelp } from "@tabler/icons-react";
 import { Label } from "@/components/ui/label";
 import {
   Tooltip,
@@ -51,7 +51,7 @@ export function FieldLabel({
             className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 ease-theme hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={`About ${label}`}
           >
-            <HelpCircle className="size-3.5" aria-hidden />
+            <IconHelp className="size-3.5" aria-hidden />
           </button>
         </TooltipTrigger>
         <TooltipContent className="max-w-xs text-xs leading-relaxed">

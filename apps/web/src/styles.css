@@ -7,102 +7,107 @@
 
 @theme {
   --font-sans:
-    "IBM Plex Sans", "IBM Plex Sans Fallback", ui-sans-serif, system-ui,
-    -apple-system, sans-serif;
+    "Public Sans", "Public Sans Fallback", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Brand — matches TailAdmin's indigo-blue ramp exactly (react-demo.tailadmin.com) */
-  --color-brand-25: #f2f7ff;
-  --color-brand-50: #ecf3ff;
-  --color-brand-100: #dde9ff;
-  --color-brand-200: #c2d6ff;
-  --color-brand-300: #9cb9ff;
-  --color-brand-400: #7592ff;
-  --color-brand-500: #465fff;
-  --color-brand-600: #3641f5;
-  --color-brand-700: #2a31d8;
-  --color-brand-800: #252dae;
-  --color-brand-900: #262e89;
-  --color-brand-950: #161950;
+  /* KameDesk azure ramp, hue 209. 500 is the bright accent, 600 the AA solid (white text 5.2:1). brand-* aliases kept for gradual migration. */
+  --color-primary-50: #f1f8ff;
+  --color-primary-100: #e1efff;
+  --color-primary-200: #c6e1fe;
+  --color-primary-300: #a1d0ff;
+  --color-primary-400: #73b2ef;
+  --color-primary-500: #4b97de;
+  --color-primary-600: #2f74b3;
+  --color-primary-700: #1f629d;
+  --color-primary-800: #154f7f;
+  --color-primary-900: #113c61;
+  --color-primary-950: #0b2842;
 
-  /* Semantic ramps — TailAdmin exact values */
-  --color-success-25: #f6fef9;
-  --color-success-50: #ecfdf3;
-  --color-success-100: #d1fadf;
-  --color-success-200: #a6f4c5;
-  --color-success-300: #6ce9a6;
-  --color-success-400: #32d583;
-  --color-success-500: #12b76a;
-  --color-success-600: #039855;
-  --color-success-700: #027a48;
-  --color-success-800: #05603a;
-  --color-success-900: #054f31;
-  --color-success-950: #053321;
+  --color-brand-25: #f4f9ff;
+  --color-brand-50: var(--color-primary-50);
+  --color-brand-100: var(--color-primary-100);
+  --color-brand-200: var(--color-primary-200);
+  --color-brand-300: var(--color-primary-300);
+  --color-brand-400: var(--color-primary-400);
+  --color-brand-500: var(--color-primary-500);
+  --color-brand-600: var(--color-primary-600);
+  --color-brand-700: var(--color-primary-700);
+  --color-brand-800: var(--color-primary-800);
+  --color-brand-900: var(--color-primary-900);
+  --color-brand-950: var(--color-primary-950);
 
-  --color-warning-25: #fffcf5;
-  --color-warning-50: #fffaeb;
-  --color-warning-100: #fef0c7;
-  --color-warning-200: #fedf89;
-  --color-warning-300: #fec84b;
-  --color-warning-400: #fdb022;
-  --color-warning-500: #f79009;
-  --color-warning-600: #dc6803;
-  --color-warning-700: #b54708;
-  --color-warning-800: #93370d;
-  --color-warning-900: #7a2e0e;
-  --color-warning-950: #4e1d09;
+  --color-secondary-500: #7c8ca3;
+  --color-secondary-600: #627389;
 
-  --color-error-25: #fffbfa;
-  --color-error-50: #fef3f2;
-  --color-error-100: #fee4e2;
-  --color-error-200: #fecdca;
-  --color-error-300: #fda29b;
-  --color-error-400: #f97066;
-  --color-error-500: #f04438;
-  --color-error-600: #d92d20;
-  --color-error-700: #b42318;
-  --color-error-800: #912018;
-  --color-error-900: #7a271a;
-  --color-error-950: #55160c;
+  --color-success-50: #e9f9f0;
+  --color-success-100: #c8f1db;
+  --color-success-200: #91e3b7;
+  --color-success-300: #5ad593;
+  --color-success-400: #3ece81;
+  --color-success-500: #28c76f;
+  --color-success-600: #24b364;
+  --color-success-700: #1f8f4e;
+  --color-success-800: #196b3b;
+  --color-success-900: #144728;
 
-  /* Info — TailAdmin's "blue-light" ramp (distinct cyan-blue, used for info/rescheduled) */
-  --color-info-25: #f5fbff;
-  --color-info-50: #f0f9ff;
-  --color-info-100: #e0f2fe;
-  --color-info-200: #b9e6fe;
-  --color-info-300: #7cd4fd;
-  --color-info-400: #36bffa;
-  --color-info-500: #0ba5ec;
-  --color-info-600: #0086c9;
-  --color-info-700: #026aa2;
-  --color-info-800: #065986;
-  --color-info-900: #0b4a6f;
-  --color-info-950: #062c41;
+  --color-warning-50: #fff5eb;
+  --color-warning-100: #ffe6cc;
+  --color-warning-200: #ffcd99;
+  --color-warning-300: #ffb466;
+  --color-warning-400: #ffa94f;
+  --color-warning-500: #ff9f43;
+  --color-warning-600: #e68f3c;
+  --color-warning-700: #b36b1e;
+  --color-warning-800: #805016;
+  --color-warning-900: #4d300d;
 
-  /* Radius scale */
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.5rem;
+  --color-error-50: #ffecec;
+  --color-error-100: #ffd0d1;
+  --color-error-200: #ffa1a3;
+  --color-error-300: #ff7275;
+  --color-error-400: #ff5f63;
+  --color-error-500: #ff4c51;
+  --color-error-600: #e64449;
+  --color-error-700: #d12c31;
+  --color-error-800: #9e2125;
+  --color-error-900: #6b1619;
 
-  --density-compact: 2rem;
-  --density-default: 2.5rem;
-  --density-comfortable: 3rem;
+  --color-info-50: #e6f8fb;
+  --color-info-100: #c2eff5;
+  --color-info-200: #85dfeb;
+  --color-info-300: #47cfe1;
+  --color-info-400: #24c4d9;
+  --color-info-500: #00bad1;
+  --color-info-600: #00a7bc;
+  --color-info-700: #008a9a;
+  --color-info-800: #006d7a;
+  --color-info-900: #00505a;
+
+  /* Radius — Vuexy (default control/card = 6px) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
+  --radius-badge: 12px;
+
+  --density-compact: 2.125rem; /* 34px compact row */
+  --density-default: 3.125rem; /* 50px Vuexy table row */
+  --density-comfortable: 3.5rem; /* 56px header */
   --spacing-group: 0.5rem;
   --spacing-section: 1.5rem;
 
-  /* Theme shadow scale — low-opacity, gray-900 tinted, no colored shadows */
-  --shadow-theme-xs: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
-  --shadow-theme-sm:
-    0 1px 3px 0 rgba(16, 24, 40, 0.1), 0 1px 2px 0 rgba(16, 24, 40, 0.06);
+  /* Elevation — Vuexy base + slight soft layer so cards read on #F3F7FB */
+  --shadow-theme-xs: 0 1px 6px rgb(var(--umbra) / 0.1);
+  --shadow-theme-sm: 0 2px 8px rgb(var(--umbra) / 0.12);
   --shadow-theme-md:
-    0 4px 8px -2px rgba(16, 24, 40, 0.1), 0 2px 4px -2px rgba(16, 24, 40, 0.06);
+    0 3px 14px rgb(var(--umbra) / 0.14), 0 1px 3px rgb(var(--umbra) / 0.06);
   --shadow-theme-lg:
-    0 12px 16px -4px rgba(16, 24, 40, 0.08),
-    0 4px 6px -2px rgba(16, 24, 40, 0.03);
+    0 4px 20px rgb(var(--umbra) / 0.16), 0 2px 4px rgb(var(--umbra) / 0.06);
+  --shadow-theme-xl: 0 5px 30px rgb(var(--umbra) / 0.18);
 
   --animate-in: fade-in 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   --animate-fade-up: fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -200,8 +205,6 @@
   }
 }
 
-/* shadcn/ui semantic tokens — resolved per color-scheme below, then exposed as
-   Tailwind color utilities (bg-background, text-foreground, etc). */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -211,10 +214,13 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-disabled-foreground: var(--disabled-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -223,6 +229,8 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -231,87 +239,165 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --radius: var(--radius-lg);
+  --radius: var(--radius-sm);
 }
 
 :root {
   color-scheme: light;
-  --background: #f9fafb;
-  --foreground: #101828;
+  --umbra: 26 43 63;
+  --background: #f3f7fb;
+  /* Ink #1A2B3F: blue-slate, 14:1 on white */
+  --foreground: #1a2b3f;
+  /* Emphasis ladder, opaque equivalents */
+  --heading: #22344a;
   --card: #ffffff;
-  --card-foreground: #101828;
+  --card-foreground: #1a2b3f;
   --popover: #ffffff;
-  --popover-foreground: #101828;
-  --primary: var(--color-brand-500);
+  --popover-foreground: #1a2b3f;
+  --primary: #2f74b3;
+  --primary-strong: #2f74b3;
   --primary-foreground: #ffffff;
-  --secondary: #f2f4f7;
-  --secondary-foreground: #344054;
-  --muted: #f2f4f7;
-  --muted-foreground: #667085;
-  --accent: var(--color-brand-50);
-  --accent-foreground: var(--color-brand-600);
-  --destructive: var(--color-error-500);
+  --secondary: #eaf0f6;
+  --secondary-foreground: #1a2b3f;
+  --muted: #eaf0f6;
+  --muted-foreground: #52677f;
+  --subtle-foreground: #566b83;
+  --disabled-foreground: #9dadc0;
+  --accent: color-mix(in srgb, #4b97de 16%, white);
+  --accent-foreground: #1c588c;
+  --destructive: #ff4c51;
   --destructive-foreground: #ffffff;
-  --success: var(--color-success-600);
+  --success: #28c76f;
   --success-foreground: #ffffff;
-  --warning: var(--color-warning-500);
+  --warning: #ff9f43;
   --warning-foreground: #ffffff;
-  --border: #e4e7ec;
-  --input: #d0d5dd;
-  --ring: var(--color-brand-500);
+  --info: #00bad1;
+  --info-foreground: #ffffff;
+  --border: #dce5ef;
+  /* Field outline at rest ~ ink 0.22; hover darkens toward 0.55 */
+  --input: #c3cfdd;
+  --ring: #4b97de;
   --sidebar: #ffffff;
-  --sidebar-foreground: #344054;
-  --sidebar-border: #e4e7ec;
-  --sidebar-accent: var(--color-brand-50);
-  --sidebar-accent-foreground: var(--color-brand-600);
-  --status-scheduled: var(--color-brand-700);
-  --status-confirmed: var(--color-brand-600);
+  /* Idle nav uses heading ink, not washed body grey */
+  --sidebar-foreground: #22344a;
+  --sidebar-border: #dce5ef;
+  --sidebar-accent: color-mix(in srgb, #4b97de 8%, #eaf0f6);
+  --sidebar-accent-foreground: #1a2b3f;
+  --sidebar-active-from: rgb(75 151 222 / 0.7);
+  --tonal-surface: #ffffff;
+  --primary-on-tonal: #1c588c;
+  --secondary-on-tonal: #4b5d75;
+  --success-on-tonal: #1f8f4e;
+  --warning-on-tonal: #b36b1e;
+  --error-on-tonal: #d12c31;
+  --info-on-tonal: #008a9a;
+  --status-scheduled: var(--color-secondary-600);
+  --status-confirmed: var(--primary-strong);
   --status-arrived: var(--color-warning-700);
-  --status-consult: var(--color-brand-800);
+  --status-consult: var(--color-info-700);
   --status-completed: var(--color-success-700);
   --status-cancelled: var(--muted-foreground);
   --status-noshow: var(--color-error-700);
   --status-rescheduled: var(--color-info-700);
-  --cat-1: var(--color-brand-600);
+  /* FullCalendar event fills (tonal, Vuexy-style) */
+  --calendar-event-scheduled: color-mix(
+    in srgb,
+    var(--color-secondary) 16%,
+    var(--color-card)
+  );
+  --calendar-event-confirmed: color-mix(
+    in srgb,
+    var(--color-primary) 16%,
+    var(--color-card)
+  );
+  --calendar-event-arrived: color-mix(
+    in srgb,
+    var(--color-warning) 16%,
+    var(--color-card)
+  );
+  --calendar-event-consult: color-mix(
+    in srgb,
+    var(--color-info) 16%,
+    var(--color-card)
+  );
+  --calendar-event-completed: color-mix(
+    in srgb,
+    var(--color-success) 16%,
+    var(--color-card)
+  );
+  --calendar-event-cancelled: color-mix(
+    in srgb,
+    var(--muted-foreground) 12%,
+    var(--color-card)
+  );
+  --calendar-event-noshow: color-mix(
+    in srgb,
+    var(--color-error) 16%,
+    var(--color-card)
+  );
+  --calendar-event-rescheduled: color-mix(
+    in srgb,
+    var(--color-info) 16%,
+    var(--color-card)
+  );
+  --cat-1: var(--primary-strong);
   --cat-2: var(--color-info-700);
   --cat-3: var(--color-success-700);
   --cat-4: var(--color-warning-700);
-  --identity-0: var(--color-brand-100);
-  --identity-1: var(--color-info-100);
-  --identity-2: var(--color-success-100);
-  --identity-3: var(--color-warning-100);
+  --identity-0: color-mix(in srgb, #4b97de 16%, white);
+  --identity-1: color-mix(in srgb, #00bad1 16%, white);
+  --identity-2: color-mix(in srgb, #28c76f 16%, white);
+  --identity-3: color-mix(in srgb, #ff9f43 16%, white);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #101828;
-  --foreground: #f0f2f5;
-  --card: #1a2231;
-  --card-foreground: #f0f2f5;
-  --popover: #252d3a;
-  --popover-foreground: #f0f2f5;
-  --primary: var(--color-brand-500);
+  --umbra: 0 0 0;
+  --background: #0f1319;
+  --foreground: #dfe3ea;
+  --heading: #f0f4f9;
+  --card: #181e25;
+  --card-foreground: #dfe3ea;
+  --popover: #181e25;
+  --popover-foreground: #dfe3ea;
+  --primary: #5fa4e6;
+  --primary-strong: #2f74b3;
   --primary-foreground: #ffffff;
-  --secondary: #1d2939;
-  --secondary-foreground: #d0d5dd;
-  --muted: #1d2939;
-  --muted-foreground: #98a2b3;
-  --accent: color-mix(in srgb, var(--color-brand-500) 12%, transparent);
-  --accent-foreground: var(--color-brand-400);
-  --destructive: var(--color-error-500);
+  --secondary: #242a32;
+  --secondary-foreground: #dfe3ea;
+  --muted: #242a32;
+  --muted-foreground: #a4adb9;
+  --subtle-foreground: #939ca8;
+  --disabled-foreground: #646d78;
+  --accent: color-mix(in srgb, #73b2ef 16%, transparent);
+  --accent-foreground: #90c3f6;
+  --destructive: #ff4c51;
   --destructive-foreground: #ffffff;
-  --success: var(--color-success-500);
+  --success: #28c76f;
   --success-foreground: #ffffff;
-  --warning: var(--color-warning-500);
+  --warning: #ff9f43;
   --warning-foreground: #1a1207;
-  --border: #1d2939;
-  --input: #344054;
-  --ring: var(--color-brand-400);
-  --sidebar: #101828;
-  --sidebar-foreground: #d0d5dd;
-  --sidebar-border: #1d2939;
-  --sidebar-accent: color-mix(in srgb, var(--color-brand-500) 12%, transparent);
-  --sidebar-accent-foreground: var(--color-brand-400);
+  --info: #00bad1;
+  --info-foreground: #ffffff;
+  --border: #313740;
+  --input: #474f5b;
+  --ring: #73b2ef;
+  --sidebar: #181e25;
+  --sidebar-foreground: #a4adb9;
+  --sidebar-border: #313740;
+  --sidebar-accent: color-mix(in srgb, #73b2ef 16%, #181e25);
+  --sidebar-accent-foreground: #f0f4f9;
+  --tonal-surface: #181e25;
+  --primary-on-tonal: #90c3f6;
+  --secondary-on-tonal: #a4adb9;
+  --success-on-tonal: #28c76f;
+  --warning-on-tonal: #ff9f43;
+  --error-on-tonal: #ff4c51;
+  --info-on-tonal: #00bad1;
+  --identity-0: color-mix(in srgb, #73b2ef 16%, #181e25);
+  --identity-1: color-mix(in srgb, #00bad1 16%, #181e25);
+  --identity-2: color-mix(in srgb, #28c76f 16%, #181e25);
+  --identity-3: color-mix(in srgb, #ff9f43 16%, #181e25);
 }
 
 @layer base {
@@ -345,15 +431,22 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-size: 15px;
+    line-height: 22.5px;
     overflow-x: clip;
   }
 
   ::selection {
-    background-color: var(--color-brand-200);
+    background-color: color-mix(in srgb, var(--primary) 24%, transparent);
   }
 
   .dark ::selection {
-    background-color: var(--color-brand-800);
+    background-color: color-mix(in srgb, var(--primary) 36%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ring) 30%, transparent);
+    outline-offset: 2px;
   }
 }
 
@@ -370,13 +463,177 @@
   .shadow-theme-lg {
     box-shadow: var(--shadow-theme-lg);
   }
+  .shadow-theme-xl {
+    box-shadow: var(--shadow-theme-xl);
+  }
+  .shadow-primary {
+    box-shadow: 0 1px 3px rgb(47 116 179 / 0.28);
+  }
+  .shadow-primary-sm {
+    box-shadow: 0 1px 2px rgb(47 116 179 / 0.22);
+  }
+  .text-heading {
+    color: var(--heading);
+  }
+  .shadow-success {
+    box-shadow: 0 2px 6px rgb(40 199 111 / 0.3);
+  }
+  .shadow-warning {
+    box-shadow: 0 2px 6px rgb(255 159 67 / 0.3);
+  }
+  .shadow-error {
+    box-shadow: 0 2px 6px rgb(255 76 81 / 0.3);
+  }
+  .shadow-info {
+    box-shadow: 0 2px 6px rgb(0 186 209 / 0.3);
+  }
+  .shadow-secondary {
+    box-shadow: 0 2px 6px rgb(124 140 163 / 0.3);
+  }
 
+  .bg-tonal-primary {
+    background-color: color-mix(
+      in srgb,
+      var(--primary) 16%,
+      var(--tonal-surface)
+    );
+    color: var(--primary-on-tonal);
+  }
+  .bg-tonal-secondary {
+    background-color: color-mix(
+      in srgb,
+      var(--color-secondary-500) 16%,
+      var(--tonal-surface)
+    );
+    color: var(--secondary-on-tonal);
+  }
+  .bg-tonal-success {
+    background-color: color-mix(
+      in srgb,
+      var(--success) 16%,
+      var(--tonal-surface)
+    );
+    color: var(--success-on-tonal);
+  }
+  .bg-tonal-warning {
+    background-color: color-mix(
+      in srgb,
+      var(--warning) 16%,
+      var(--tonal-surface)
+    );
+    color: var(--warning-on-tonal);
+  }
+  .bg-tonal-error {
+    background-color: color-mix(
+      in srgb,
+      var(--destructive) 16%,
+      var(--tonal-surface)
+    );
+    color: var(--error-on-tonal);
+  }
+  .bg-tonal-info {
+    background-color: color-mix(in srgb, var(--info) 16%, var(--tonal-surface));
+    color: var(--info-on-tonal);
+  }
+
+  .text-h1 {
+    font-size: 46px;
+    line-height: 68px;
+    font-weight: 500;
+  }
+  .text-h2 {
+    font-size: 38px;
+    line-height: 56px;
+    font-weight: 500;
+  }
+  .text-h3 {
+    font-size: 28px;
+    line-height: 42px;
+    font-weight: 500;
+  }
+  .text-h4 {
+    font-size: 24px;
+    line-height: 38px;
+    font-weight: 500;
+  }
+  .text-h5 {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 500;
+  }
+  .text-h6 {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 500;
+  }
+  .text-body-1 {
+    font-size: 15px;
+    line-height: 22.5px;
+    font-weight: 400;
+  }
+  .text-body-2 {
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+  .text-caption {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: 0.4px;
+    color: var(--disabled-foreground);
+  }
+  .text-overline {
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .bg-nav-active {
+    background-image: linear-gradient(
+      270deg,
+      var(--sidebar-active-from) 0%,
+      var(--color-primary-500) 100%
+    );
+    box-shadow: 0 2px 6px rgb(47 116 179 / 0.32);
+    color: #fff;
+  }
+
+  .bg-hero-landing {
+    background-image: linear-gradient(138deg, #e1f0fe 0%, #e4f7fa 94%);
+  }
+  .dark .bg-hero-landing {
+    background-image: linear-gradient(138deg, #181e25 0%, #182430 94%);
+  }
+
+  /* Press feedback without layout zoom (scale on table rows felt broken). */
   .native-press {
-    @apply touch-manipulation transition-transform duration-150 ease-out motion-safe:active:scale-[0.97];
+    @apply touch-manipulation transition-colors duration-150 ease-out;
+  }
+  .native-press:active {
+    background-color: color-mix(in srgb, var(--secondary) 70%, transparent);
   }
 
   .interactive-lift {
     @apply transition-[box-shadow,transform] duration-150 ease-theme;
+  }
+
+  .dd-nums {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .dd-nums-finance {
+    font-variant-numeric: lining-nums tabular-nums slashed-zero;
+  }
+  .dd-row-compact {
+    min-height: var(--density-compact);
+  }
+  .dd-row-default {
+    min-height: var(--density-default);
+  }
+  .dd-row-comfortable {
+    min-height: var(--density-comfortable);
   }
 }
 
@@ -398,7 +655,7 @@
   }
 }
 
-/* FullCalendar theme bridge — align with design tokens */
+/* FullCalendar theme bridge */
 .dd-calendar {
   --fc-border-color: var(--color-border);
   --fc-page-bg-color: transparent;
@@ -410,35 +667,43 @@
   --fc-button-text-color: var(--color-foreground);
   --fc-button-hover-bg-color: var(--color-secondary);
   --fc-button-hover-border-color: var(--color-border);
-  --fc-button-active-bg-color: var(--color-primary);
-  --fc-button-active-border-color: var(--color-primary);
+  --fc-button-active-bg-color: var(--primary-strong);
+  --fc-button-active-border-color: var(--primary-strong);
   font-family: var(--font-sans);
   color: var(--color-foreground);
 }
 .dd-calendar .fc-button {
-  text-transform: capitalize;
+  text-transform: none;
   box-shadow: none !important;
   font-weight: 500;
+  font-size: 15px;
+  border-radius: 6px;
   cursor: pointer;
 }
 .dd-calendar .fc-button-active {
   color: var(--color-primary-foreground) !important;
 }
 .dd-calendar .fc-toolbar-title {
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 1.125rem;
+  font-weight: 500;
 }
 .dd-calendar .fc-event {
-  border-radius: 0.375rem;
-  border: none;
-  font-size: 0.75rem;
-  padding: 1px 4px;
+  border-radius: 6px;
+  border: none !important;
+  border-left: 3px solid var(--fc-event-border-color, var(--status-scheduled)) !important;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 2px 6px;
   cursor: pointer;
+  box-shadow: none;
+}
+.dd-calendar .fc-event .fc-event-main {
+  color: var(--foreground);
 }
 .dd-calendar .fc-timegrid-slot-label,
 .dd-calendar .fc-timegrid-axis {
   color: var(--color-muted-foreground);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .dd-calendar .fc-toolbar {
   gap: 0.5rem;
@@ -448,17 +713,17 @@
   border-radius: 0;
 }
 .dd-calendar .fc-button-group .fc-button:first-child {
-  border-radius: 0.5rem 0 0 0.5rem;
+  border-radius: 6px 0 0 6px;
 }
 .dd-calendar .fc-button-group .fc-button:last-child {
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: 0 6px 6px 0;
 }
 .dd-calendar .fc-col-header-cell-cushion {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-muted-foreground);
+  letter-spacing: 0.2px;
+  color: var(--color-foreground);
 }
 .dd-calendar .fc-daygrid-day-number {
   font-size: 0.8125rem;
@@ -466,12 +731,12 @@
   padding: 0.375rem;
 }
 
-/* Date picker (react-day-picker) — TailAdmin tokens, no hospitality gradient */
+/* Date picker */
 .dd-datepicker.rdp-root {
-  --rdp-accent-color: var(--primary);
+  --rdp-accent-color: var(--primary-strong);
   --rdp-accent-background-color: color-mix(
     in srgb,
-    var(--primary) 14%,
+    var(--primary) 16%,
     transparent
   );
   padding: 0.875rem;
@@ -486,7 +751,7 @@
 .dd-datepicker .rdp-button_next {
   width: 2rem;
   height: 2rem;
-  border-radius: 0.5rem;
+  border-radius: 6px;
   color: var(--foreground);
   transition:
     background-color 0.15s var(--ease-theme),
@@ -497,19 +762,19 @@
   background-color: var(--secondary);
 }
 .dd-datepicker .rdp-month_caption {
-  font-weight: 600;
+  font-weight: 500;
   font-size: 0.9375rem;
   color: var(--foreground);
 }
 .dd-datepicker .rdp-weekday {
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.2px;
   color: var(--muted-foreground);
 }
 .dd-datepicker .rdp-day_button {
-  border-radius: 0.5rem;
+  border-radius: 6px;
   font-weight: 500;
   font-size: 0.875rem;
   transition:
@@ -525,11 +790,10 @@
 .dd-datepicker .rdp-selected .rdp-day_button,
 .dd-datepicker .rdp-range_start .rdp-day_button,
 .dd-datepicker .rdp-range_end .rdp-day_button {
-  background: var(--primary) !important;
+  background: var(--primary-strong) !important;
   color: var(--primary-foreground) !important;
-  font-weight: 600;
+  font-weight: 500;
 }
-/* Continuous band behind the range, drawn on the cell so days connect. */
 .dd-datepicker .rdp-range_middle {
   background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
@@ -567,13 +831,13 @@
   box-shadow: inset 0 -2px 0 var(--primary);
 }
 
-/* Sonner toasts — status as border, not a full-bleed fill */
+/* Sonner */
 [data-sonner-toast],
 .dd-toast {
-  border-radius: 0.75rem !important;
+  border-radius: 6px !important;
   background: var(--card) !important;
   color: var(--foreground) !important;
-  border: 1px solid var(--border) !important;
+  border: none !important;
   box-shadow: var(--shadow-theme-lg) !important;
   font-family: var(--font-sans) !important;
 }
@@ -581,7 +845,7 @@
 .dd-toast-title {
   color: var(--foreground) !important;
   font-weight: 500 !important;
-  font-size: 0.875rem !important;
+  font-size: 0.9375rem !important;
 }
 [data-sonner-toast] [data-description],
 .dd-toast-description {
@@ -597,7 +861,7 @@
   transform: translateY(-50%) !important;
   width: 32px !important;
   height: 32px !important;
-  border-radius: 9999px !important;
+  border-radius: 6px !important;
   background: transparent !important;
   color: var(--muted-foreground) !important;
   border: none !important;
@@ -610,13 +874,13 @@
 }
 [data-sonner-toast] [data-button],
 .dd-toast-action {
-  height: 32px !important;
+  height: 30px !important;
   border: none !important;
-  border-radius: 0.5rem !important;
+  border-radius: 6px !important;
   padding: 0 0.75rem !important;
   font-size: 13px !important;
-  font-weight: 600 !important;
-  background: var(--primary) !important;
+  font-weight: 500 !important;
+  background: var(--primary-strong) !important;
   color: var(--primary-foreground) !important;
 }
 [data-sonner-toast] [data-button][data-cancel],
@@ -625,38 +889,22 @@
   color: var(--foreground) !important;
 }
 [data-sonner-toast][data-type="success"] {
-  border-color: color-mix(
-    in srgb,
-    var(--success) 45%,
-    var(--border)
-  ) !important;
+  border-left: 3px solid var(--success) !important;
 }
 [data-sonner-toast][data-type="error"] {
-  border-color: color-mix(
-    in srgb,
-    var(--destructive) 45%,
-    var(--border)
-  ) !important;
+  border-left: 3px solid var(--destructive) !important;
 }
 [data-sonner-toast][data-type="warning"] {
-  border-color: color-mix(
-    in srgb,
-    var(--warning) 45%,
-    var(--border)
-  ) !important;
+  border-left: 3px solid var(--warning) !important;
 }
 [data-sonner-toast][data-type="info"],
 [data-sonner-toast][data-type="default"] {
-  border-color: color-mix(
-    in srgb,
-    var(--primary) 35%,
-    var(--border)
-  ) !important;
+  border-left: 3px solid var(--primary) !important;
 }
 
 .dd-rich-text {
   min-height: var(--editor-min-height, auto);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--foreground);
   background-color: var(--card);
@@ -674,7 +922,7 @@
   margin-top: 1rem;
   margin-bottom: 0.4rem;
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.25;
 }
 
@@ -682,7 +930,7 @@
   margin-top: 0.9rem;
   margin-bottom: 0.35rem;
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
 }
 
@@ -690,7 +938,7 @@
   margin-top: 0.75rem;
   margin-bottom: 0.35rem;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
 }
 
@@ -744,9 +992,9 @@
 }
 
 .dd-rich-text .template-token-highlight {
-  border-radius: 0.125rem;
-  background-color: color-mix(in srgb, var(--primary) 15%, transparent);
-  color: var(--primary);
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--primary-on-tonal);
   font-weight: 500;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -756,7 +1004,7 @@
   content: attr(data-placeholder);
   float: left;
   height: 0;
-  color: var(--muted-foreground);
+  color: var(--disabled-foreground);
   pointer-events: none;
 }
 
@@ -804,24 +1052,6 @@
   }
 }
 
-@layer utilities {
-  .dd-nums {
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-  .dd-nums-finance {
-    font-variant-numeric: lining-nums tabular-nums slashed-zero;
-  }
-  .dd-row-compact {
-    min-height: var(--density-compact);
-  }
-  .dd-row-default {
-    min-height: var(--density-default);
-  }
-  .dd-row-comfortable {
-    min-height: var(--density-comfortable);
-  }
-}
-
 @media (forced-colors: active) {
   :root,
   .dark {
@@ -835,6 +1065,7 @@
     --input: CanvasText;
     --muted-foreground: GrayText;
     --primary: Highlight;
+    --primary-strong: Highlight;
     --primary-foreground: HighlightText;
     --ring: Highlight;
   }
@@ -842,5 +1073,220 @@
   .native-press,
   .interactive-lift {
     transition: none;
+  }
+}
+
+/*
+ * Marketing and auth surfaces (`/`, `/pricing`, `/login`, `/register`, password flows).
+ * Gradients live here only: landing hero and auth panel (DESIGN.md D8 / V6).
+ */
+:root {
+  --mk-glow: color-mix(in srgb, #4b97de 16%, transparent);
+  --mk-glow-alt: color-mix(in srgb, #00bad1 9%, transparent);
+  --mk-ink: #11161d;
+  --mk-ink-raised: #1b2129;
+  --mk-ink-border: #2e353d;
+  --mk-ink-text: #e4e8ef;
+  --mk-ink-muted: #a4adb9;
+}
+
+.dark {
+  --mk-glow: color-mix(in srgb, #4b97de 22%, transparent);
+  --mk-glow-alt: color-mix(in srgb, #00bad1 8%, transparent);
+  --mk-ink: #0a0f14;
+  --mk-ink-raised: #151a21;
+  --mk-ink-border: #282e37;
+}
+
+@layer utilities {
+  .text-display {
+    font-size: clamp(2.5rem, 1.35rem + 4.4vw, 4.5rem);
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .text-display-2 {
+    font-size: clamp(2rem, 1.35rem + 2.4vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .text-lead {
+    font-size: 17px;
+    line-height: 27px;
+    text-wrap: pretty;
+  }
+  @media (min-width: 640px) {
+    .text-lead {
+      font-size: 19px;
+      line-height: 30px;
+    }
+  }
+
+  .mk-hero-canvas {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(55% 45% at 50% -5%, var(--mk-glow), transparent 70%),
+      radial-gradient(35% 35% at 92% 18%, var(--mk-glow-alt), transparent 70%);
+  }
+  .mk-window {
+    box-shadow:
+      0 0 0 1px rgb(var(--umbra) / 0.07),
+      0 30px 70px -24px rgb(var(--umbra) / 0.38),
+      0 10px 24px -10px rgb(var(--umbra) / 0.2);
+  }
+  .bg-auth-panel {
+    background-color: #235a8c;
+    background-image:
+      radial-gradient(70% 55% at 0% 0%, #468bcb 0%, transparent 65%),
+      radial-gradient(50% 45% at 100% 100%, #19466f 0%, transparent 70%),
+      linear-gradient(165deg, #2c6eaa 0%, #235a8c 60%, #19466f 100%);
+  }
+  .bg-mk-ink {
+    background-color: var(--mk-ink);
+    color: var(--mk-ink-text);
+  }
+  .bg-mk-ink-raised {
+    background-color: var(--mk-ink-raised);
+  }
+  .border-mk-ink {
+    border-color: var(--mk-ink-border);
+  }
+  .text-mk-ink-muted {
+    color: var(--mk-ink-muted);
+  }
+  .bg-mk-brand {
+    background-color: var(--primary-strong);
+  }
+  /* Logo tile: the light sky accent, same family as the selected menu. */
+  .bg-brand-tile {
+    background-color: var(--color-primary-500);
+  }
+
+  /* Autoplay progress fill for the auth tour; paused via inline animation-play-state. */
+  .mk-progress {
+    transform-origin: left center;
+    animation-name: mk-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+  .mk-caret {
+    animation: mk-caret 1s steps(1) infinite;
+  }
+}
+
+@keyframes mk-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mk-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-progress {
+    animation: none;
+    transform: scaleX(1);
+  }
+  .mk-caret {
+    animation: none;
+  }
+}
+
+/* Hero visit line: the rail, its flow sheen, and the physical objects at each stop. */
+@layer utilities {
+  .mk-rail {
+    background-color: color-mix(
+      in srgb,
+      var(--color-primary-500) 22%,
+      var(--card)
+    );
+  }
+  .mk-rail-flow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 22%;
+    border-radius: inherit;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-primary-500) 70%, transparent),
+      transparent
+    );
+    animation: mk-rail-flow 2.8s linear infinite;
+  }
+  /* Queue ticket: notches cut on both sides at the tear line. */
+  .mk-ticket {
+    -webkit-mask:
+      radial-gradient(circle 9px at 0 77%, #0000 98%, #000) left / 51% 100%
+        no-repeat,
+      radial-gradient(circle 9px at 100% 77%, #0000 98%, #000) right / 51% 100%
+        no-repeat;
+    mask:
+      radial-gradient(circle 9px at 0 77%, #0000 98%, #000) left / 51% 100%
+        no-repeat,
+      radial-gradient(circle 9px at 100% 77%, #0000 98%, #000) right / 51% 100%
+        no-repeat;
+  }
+  /* Official receipt: torn zigzag bottom edge. */
+  .mk-receipt {
+    -webkit-mask: conic-gradient(
+        from -45deg at bottom,
+        #0000,
+        #000 1deg 89deg,
+        #0000 90deg
+      )
+      50% / 14px 100%;
+    mask: conic-gradient(
+        from -45deg at bottom,
+        #0000,
+        #000 1deg 89deg,
+        #0000 90deg
+      )
+      50% / 14px 100%;
+    padding-bottom: 18px;
+  }
+  /* Masks clip box-shadow, so masked objects take their depth from a wrapper. */
+  .mk-object-shadow {
+    filter: drop-shadow(0 10px 18px rgb(var(--umbra) / 0.14))
+      drop-shadow(0 2px 4px rgb(var(--umbra) / 0.08));
+  }
+}
+
+@keyframes mk-rail-flow {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(460%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-rail-flow::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Mobile calendar controls need a 44px touch target and a compact title. */
+@media (max-width: 639px) {
+  .dd-calendar .fc-button {
+    min-height: 2.5rem;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.8125rem;
+  }
+  .dd-calendar .fc-toolbar-title {
+    font-size: 1rem;
   }
 }

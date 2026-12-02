@@ -6,6 +6,7 @@
 
 - Public plan cards from `GET /api/v1/plans`.
 - Start trial links to `/register?plan=`.
+- Uses the shared public header and footer from the landing page.
 
 ## RBAC
 

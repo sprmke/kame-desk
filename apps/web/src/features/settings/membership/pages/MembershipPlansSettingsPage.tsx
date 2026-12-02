@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Wallet } from "lucide-react";
+import { IconPlus, IconWallet } from "@tabler/icons-react";
 import { api, type MembershipPlan } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { SettingsSection } from "@/components/settings/SettingsSection";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState, SectionCard } from "@/components/EmptyState";
+import { EmptyState } from "@/components/EmptyState";
+import { StatusChip } from "@/components/StatusIndicator";
 import { ErrorState } from "@/components/ErrorState";
 import { ServicesListSkeleton } from "@/components/skeletons/PageSkeletons";
 import { EntityList, EntityRow } from "@/components/ui/entity-row";
@@ -48,24 +48,29 @@ export function MembershipPlansSettingsPage() {
 
   return (
     <div>
-      <PageHeader
+      <SettingsSection
         title="Membership plans"
-        actions={
+        divided={false}
+        contentClassName="!p-0"
+        action={
           <Button type="button" onClick={openCreate}>
-            <Plus className="size-4" />
+            <IconPlus aria-hidden />
             New plan
           </Button>
         }
-      />
-      <SettingsSection divided={false}>
-        <SectionCard>
-          {isLoading ? (
+      >
+        {isLoading ? (
+          <div className="px-6 py-4">
             <ServicesListSkeleton />
-          ) : isError ? (
+          </div>
+        ) : isError ? (
+          <div className="px-6 py-4">
             <ErrorState onRetry={() => refetch()} />
-          ) : items.length === 0 ? (
+          </div>
+        ) : items.length === 0 ? (
+          <div className="px-6 py-6">
             <EmptyState
-              icon={Wallet}
+              icon={IconWallet}
               heading="No membership plans yet"
               size="sm"
               action={
@@ -74,41 +79,44 @@ export function MembershipPlansSettingsPage() {
                 </Button>
               }
             />
-          ) : (
-            <EntityList>
-              {items.map((plan) => (
-                <li key={plan.id} className="px-2">
-                  <EntityRow
-                    title={plan.name}
-                    subtitle={`PHP ${plan.price} · ${INTERVAL_LABEL[plan.billing_interval] ?? plan.billing_interval}`}
-                    meta={
-                      plan.included_services.length > 0
-                        ? plan.included_services
-                            .map((s) => `${s.category} x${s.count_per_period}`)
-                            .join(", ")
-                        : undefined
-                    }
-                    trailing={
-                      <div className="flex items-center gap-2">
-                        {!plan.is_active && (
-                          <Badge variant="default">Inactive</Badge>
-                        )}
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openEdit(plan)}
-                        >
-                          Edit
-                        </Button>
-                      </div>
-                    }
-                  />
-                </li>
-              ))}
-            </EntityList>
-          )}
-        </SectionCard>
+          </div>
+        ) : (
+          <EntityList>
+            {items.map((plan) => (
+              <li key={plan.id} className="px-6">
+                <EntityRow
+                  title={plan.name}
+                  subtitle={`PHP ${plan.price} · ${INTERVAL_LABEL[plan.billing_interval] ?? plan.billing_interval}`}
+                  meta={
+                    plan.included_services.length > 0
+                      ? plan.included_services
+                          .map(
+                            (s) =>
+                              `${formatStatusLabel(s.category)} x${s.count_per_period}`,
+                          )
+                          .join(", ")
+                      : undefined
+                  }
+                  trailing={
+                    <div className="flex items-center gap-2">
+                      {!plan.is_active ? (
+                        <StatusChip status="inactive" tone="warning" />
+                      ) : null}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEdit(plan)}
+                      >
+                        Edit
+                      </Button>
+                    </div>
+                  }
+                />
+              </li>
+            ))}
+          </EntityList>
+        )}
       </SettingsSection>
 
       <MembershipPlanFormModal

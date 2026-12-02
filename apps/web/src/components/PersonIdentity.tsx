@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
 const IDENTITY_BG = [
-  "bg-[color:var(--identity-0)] text-foreground",
-  "bg-[color:var(--identity-1)] text-foreground",
-  "bg-[color:var(--identity-2)] text-foreground",
-  "bg-[color:var(--identity-3)] text-foreground",
+  "bg-tonal-primary",
+  "bg-tonal-info",
+  "bg-tonal-success",
+  "bg-tonal-warning",
 ] as const;
 
 function initialsFrom(name: string) {
@@ -33,7 +33,7 @@ export function InitialsAvatar({
   return (
     <span
       className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium",
+        "inline-flex size-[38px] shrink-0 items-center justify-center rounded-full text-[13px] font-medium",
         IDENTITY_BG[paletteIndex(seed ?? name)],
         className,
       )}
@@ -59,14 +59,17 @@ export function PersonIdentity({
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className={cn("flex min-w-0 items-center gap-2", className)}>
+    <div className={cn("flex min-w-0 items-center gap-3", className)}>
       <InitialsAvatar name={name} seed={patientNumber ?? name} />
       <div className="min-w-0">
-        <p className="font-medium text-foreground" translate="no">
+        <p
+          className="truncate text-body-1 font-medium text-heading"
+          translate="no"
+        >
           {name}
         </p>
         {secondary ? (
-          <p className="text-xs text-muted-foreground">
+          <p className="truncate text-body-2 text-muted-foreground">
             {patientNumber ? (
               <span translate="no">#{patientNumber}</span>
             ) : null}

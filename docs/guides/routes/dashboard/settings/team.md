@@ -5,7 +5,7 @@
 
 ## Behavior
 
-Lists active members and pending invitations. Owners/admins can invite by email and role, resend or revoke pending invites, change roles, and deactivate non-owner members. Loading uses a member-row skeleton; no members uses `EmptyState` in a card. Invite fields use shared placeholders.
+Lists active members and pending invitations in one **Members** card. The card title and **Invite** action share the header; pending invites sit in a labelled subsection above the member list. Owners/admins can invite by email and role, resend or revoke pending invites, change roles, and deactivate non-owner members. Role selects share the same `sm` height. Loading uses a member-row skeleton; no members uses `EmptyState` in the card. Invite fields use shared placeholders.
 
 **Invite** in the page header opens a sheet with secretary email only (role is always reception). Extra doctor or admin invites are Phase 2; the API still accepts those roles.
 

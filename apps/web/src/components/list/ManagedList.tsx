@@ -138,7 +138,7 @@ export function ManagedList({
   const hideSummary = showEmpty || Boolean(isError);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 px-4 py-4 sm:px-6">
       <ListDesktopToolbar
         search={search}
         leading={leading}
@@ -153,7 +153,7 @@ export function ManagedList({
         view={viewControl}
       />
       {!hideSummary ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <ListSummary
             total={total}
             startIdx={startIdx}

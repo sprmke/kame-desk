@@ -22,4 +22,4 @@ After clone: `pnpm run setup:ai-tooling`.
 
 `appointment-workflow.mdc`, `ai-assistant-safety.mdc`, `fastapi-conventions.mdc`, `tanstack-start-conventions.mdc`, `migrations.mdc`, `naming-conventions.mdc`, `mobile-responsive.mdc`, `components.mdc`, `motion.mdc`, `anti-slop-design.mdc`, `security.mdc`, `plan-mode.mdc`, `workflow-docs.mdc`, `self-review.mdc`.
 
-Skills: `.agent/skills/` (symlinked). Commands: `/dd-help`. Subagents: `debugger`, `security-auditor`, `test-runner`, `verifier`, `design-reviewer`. OpenCode: `.opencode/README.md`.
+Skills: `.agent/skills/` (project) + `.agents/skills/` (ecosystem UI: impeccable, ui-ux-pro-max, frontend-design; install with `pnpm run setup:design-skills`). Polish under Vuexy: `.agent/skills/design-polish`. Commands: `/dd-help`. Subagents: `debugger`, `security-auditor`, `test-runner`, `verifier`, `design-reviewer`. OpenCode: `.opencode/README.md`.

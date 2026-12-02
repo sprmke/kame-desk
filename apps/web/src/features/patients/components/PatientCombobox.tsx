@@ -1,6 +1,11 @@
 import * as React from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Check, ChevronsUpDown, Loader2, Search } from "lucide-react";
+import {
+  IconCheck,
+  IconSelector,
+  IconLoader2,
+  IconSearch,
+} from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -84,7 +89,7 @@ export function PatientCombobox({
           )}
         >
           <span className="truncate">{selectedLabel || placeholder}</span>
-          <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
+          <IconSelector className="size-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -92,7 +97,7 @@ export function PatientCombobox({
         align="start"
       >
         <div className="relative border-b border-border p-2">
-          <Search
+          <IconSearch
             className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden
           />
@@ -123,7 +128,7 @@ export function PatientCombobox({
         >
           {patientsQuery.isLoading ? (
             <li className="flex items-center justify-center gap-2 px-3 py-6 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+              <IconLoader2 className="size-4 animate-spin motion-reduce:animate-none" />
               Loading
             </li>
           ) : patients.length === 0 ? (
@@ -150,7 +155,7 @@ export function PatientCombobox({
                       setQuery("");
                     }}
                   >
-                    <Check
+                    <IconCheck
                       className={cn(
                         "size-4 shrink-0",
                         active ? "opacity-100" : "opacity-0",
@@ -171,7 +176,7 @@ export function PatientCombobox({
           )}
           {patientsQuery.isFetchingNextPage ? (
             <li className="flex items-center justify-center py-3 text-muted-foreground">
-              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+              <IconLoader2 className="size-4 animate-spin motion-reduce:animate-none" />
               <span className="sr-only">Loading more patients</span>
             </li>
           ) : null}

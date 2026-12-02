@@ -5,10 +5,11 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Plus, ShieldCheck } from "lucide-react";
+import { IconPlus, IconShieldCheck } from "@tabler/icons-react";
 import { api, type EligibilityCheck } from "@/lib/apiClient";
 import { useSession } from "@/hooks/useSession";
 import { useListSearch } from "@/hooks/useListSearch";
+import { ListTemplate } from "@/components/layout/templates";
 import { SectionHeaderActions } from "@/components/layout/SectionHeaderActions";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/Field";
@@ -35,6 +36,7 @@ import {
   ListSortHeader,
   ListStack,
   ListTableShell,
+  ListPageCard,
   ManagedList,
 } from "@/components/list";
 import type { ListViewMode } from "@/lib/list/viewMode";
@@ -43,6 +45,7 @@ import {
   PayerTypeSelect,
   RowStatusSelect,
 } from "@/features/billing/components/PayerFormFields";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 
 const STATUSES = ["pending", "verified", "denied", "expired"] as const;
 const VIEWS: ListViewMode[] = ["table", "list"];
@@ -56,7 +59,7 @@ const SORTS = [
 ] as const;
 
 function checkSubtitle(check: EligibilityCheck) {
-  return `${check.payer_name} (${check.payer_type})${
+  return `${check.payer_name}${
     check.member_id ? ` · ${check.member_id}` : ""
   }${check.verified_amount ? ` · PHP ${check.verified_amount}` : ""}`;
 }
@@ -120,161 +123,169 @@ export function EligibilityChecksPage() {
   const filtered = Boolean(list.q || status || payerType);
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListTemplate>
       {canWrite ? (
         <SectionHeaderActions>
           <Button type="button" onClick={() => setCreateOpen(true)}>
-            <Plus className="size-4" />
+            <IconPlus aria-hidden />
             New check
           </Button>
         </SectionHeaderActions>
       ) : null}
 
-      <ManagedList
-        entityLabel="checks"
-        total={data?.total ?? 0}
-        page={list.page}
-        limit={list.limit}
-        view={list.view}
-        views={VIEWS}
-        onViewChange={list.setView}
-        onPageChange={list.setPage}
-        onLimitChange={list.setLimit}
-        sort={list.sort}
-        sortOptions={SORTS}
-        onSortChange={list.setSort}
-        searchPlaceholder="Search patient or payer"
-        searchValue={list.q}
-        onSearchChange={list.setQuery}
-        leading={
-          <Select
-            value={status || "all"}
-            onValueChange={(value) =>
-              list.setParams({ status: value, page: 1 })
-            }
-          >
-            <SelectTrigger
-              className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
-              aria-label="Status"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {s}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
-        refine={
-          <Field>
-            <FieldLabel htmlFor="eligibility-payer-filter" label="Payer type" />
-            <PayerTypeSelect
-              id="eligibility-payer-filter"
-              value={payerType}
-              onChange={(value) =>
-                list.setParams({ payerType: value, page: 1 })
+      <ListPageCard>
+        <ManagedList
+          entityLabel="checks"
+          total={data?.total ?? 0}
+          page={list.page}
+          limit={list.limit}
+          view={list.view}
+          views={VIEWS}
+          onViewChange={list.setView}
+          onPageChange={list.setPage}
+          onLimitChange={list.setLimit}
+          sort={list.sort}
+          sortOptions={SORTS}
+          onSortChange={list.setSort}
+          searchPlaceholder="Search patient or payer"
+          searchValue={list.q}
+          onSearchChange={list.setQuery}
+          leading={
+            <Select
+              value={status || "all"}
+              onValueChange={(value) =>
+                list.setParams({ status: value, page: 1 })
               }
-              allowEmpty
-            />
-          </Field>
-        }
-        refineCount={(status ? 1 : 0) + (payerType ? 1 : 0)}
-        onClearFilters={() =>
-          list.setParams({ status: undefined, payerType: undefined, page: 1 })
-        }
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        onRetry={() => refetch()}
-        hideTableView={list.hideTableView}
-        empty={
-          <EmptyState
-            icon={ShieldCheck}
-            heading={filtered ? "No checks found" : "No eligibility checks yet"}
-            action={
-              !filtered && canWrite ? (
-                <Button type="button" onClick={() => setCreateOpen(true)}>
-                  New check
-                </Button>
-              ) : undefined
-            }
-          />
-        }
-      >
-        {isLoading ? (
-          <ListTableShell>
-            <EligibilityListSkeleton />
-          </ListTableShell>
-        ) : list.view === "table" ? (
-          <ListTableShell>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Patient"
-                      column="patient"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Payer"
-                      column="payer"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>Member ID</TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Status"
-                      column="status"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((check) => (
-                  <TableRow key={check.id}>
-                    <TableCell className="font-medium">
-                      {check.patient_name ?? "Patient"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {check.payer_name} ({check.payer_type})
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {check.member_id ?? "—"}
-                    </TableCell>
-                    <TableCell>{statusControl(check)}</TableCell>
-                  </TableRow>
+            >
+              <SelectTrigger
+                className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
+                aria-label="Status"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                {STATUSES.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {formatStatusLabel(s)}
+                  </SelectItem>
                 ))}
-              </TableBody>
-            </Table>
-          </ListTableShell>
-        ) : (
-          <ListStack>
-            {items.map((check) => (
-              <li key={check.id} className="px-5">
-                <EntityRow
-                  title={check.patient_name ?? "Patient"}
-                  subtitle={checkSubtitle(check)}
-                  trailing={statusControl(check)}
-                />
-              </li>
-            ))}
-          </ListStack>
-        )}
-      </ManagedList>
+              </SelectContent>
+            </Select>
+          }
+          refine={
+            <Field>
+              <FieldLabel
+                htmlFor="eligibility-payer-filter"
+                label="Payer type"
+              />
+              <PayerTypeSelect
+                id="eligibility-payer-filter"
+                value={payerType}
+                onChange={(value) =>
+                  list.setParams({ payerType: value, page: 1 })
+                }
+                allowEmpty
+              />
+            </Field>
+          }
+          refineCount={(status ? 1 : 0) + (payerType ? 1 : 0)}
+          onClearFilters={() =>
+            list.setParams({ status: undefined, payerType: undefined, page: 1 })
+          }
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          onRetry={() => refetch()}
+          hideTableView={list.hideTableView}
+          empty={
+            <EmptyState
+              icon={IconShieldCheck}
+              heading={
+                filtered ? "No checks found" : "No eligibility checks yet"
+              }
+              action={
+                !filtered && canWrite ? (
+                  <Button type="button" onClick={() => setCreateOpen(true)}>
+                    New check
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
+        >
+          {isLoading ? (
+            <ListTableShell>
+              <EligibilityListSkeleton />
+            </ListTableShell>
+          ) : list.view === "table" ? (
+            <ListTableShell>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Patient"
+                        column="patient"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Payer"
+                        column="payer"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>Member ID</TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Status"
+                        column="status"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {items.map((check) => (
+                    <TableRow key={check.id}>
+                      <TableCell className="font-medium">
+                        {check.patient_name ?? "Patient"}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {check.payer_name}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {check.member_id ?? "-"}
+                      </TableCell>
+                      <TableCell>{statusControl(check)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </ListTableShell>
+          ) : (
+            <ListStack>
+              {items.map((check) => (
+                <li key={check.id} className="px-5">
+                  <EntityRow
+                    stackOnMobile
+                    title={check.patient_name ?? "Patient"}
+                    subtitle={checkSubtitle(check)}
+                    trailing={statusControl(check)}
+                  />
+                </li>
+              ))}
+            </ListStack>
+          )}
+        </ManagedList>
+      </ListPageCard>
 
       <EligibilityCreateModal open={createOpen} onOpenChange={setCreateOpen} />
-    </div>
+    </ListTemplate>
   );
 }

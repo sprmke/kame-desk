@@ -3,7 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class EmergencyContact(BaseModel):
@@ -112,6 +112,24 @@ class MedicalInfoRead(BaseModel):
     clinical_notes: str | None
 
     model_config = {"from_attributes": True}
+
+    @field_validator("vaccination_history", mode="before")
+    @classmethod
+    def _normalize_vaccination_history(cls, value: Any) -> list[str]:
+        """Accept legacy structured rows and return the string tags the chart edits."""
+        if not value:
+            return []
+        normalized: list[str] = []
+        for item in value:
+            if isinstance(item, str):
+                normalized.append(item)
+            elif isinstance(item, dict):
+                name = str(item.get("name") or "").strip()
+                when = str(item.get("date") or "").strip()
+                label = " · ".join(part for part in (name, when) if part)
+                if label:
+                    normalized.append(label)
+        return normalized
 
 
 class VitalsCreate(BaseModel):

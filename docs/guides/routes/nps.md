@@ -25,4 +25,4 @@ None (token is the scope).
 
 ## Host-facing knowledge
 
-Patients get this link by email or SMS shortly after their visit is marked done. It never requires login. A score of 9-10 counts as a promoter, 0-6 a detractor, in the clinic's NPS report under Insights → Reports.
+Patients get this link by email or SMS shortly after their visit is marked done. It never requires login. A score of 9-10 counts as a promoter, 0-6 a detractor, in the clinic's **NPS** tab under Insights.

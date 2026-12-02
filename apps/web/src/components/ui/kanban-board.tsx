@@ -12,12 +12,14 @@ import {
 } from "@dnd-kit/core";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
+import { Chip } from "@/components/ui/chip";
 import { cn } from "@/lib/utils";
 
 export type KanbanColumn<T> = {
   id: string;
   title: React.ReactNode;
   items: T[];
+  tone?: "primary" | "secondary" | "success" | "warning" | "info" | "error";
 };
 
 type KanbanBoardProps<T> = {
@@ -68,10 +70,23 @@ function KanbanCardShell({
   );
 }
 
+const COLUMN_ACCENT: Record<
+  NonNullable<KanbanColumn<unknown>["tone"]>,
+  string
+> = {
+  primary: "bg-[var(--primary)]",
+  secondary: "bg-[var(--color-secondary-500)]",
+  success: "bg-[var(--success)]",
+  warning: "bg-[var(--warning)]",
+  info: "bg-[var(--info)]",
+  error: "bg-[var(--destructive)]",
+};
+
 function KanbanColumnShell({
   id,
   title,
   count,
+  tone = "secondary",
   children,
   isOver,
   canAccept,
@@ -79,6 +94,7 @@ function KanbanColumnShell({
   id: string;
   title: React.ReactNode;
   count: number;
+  tone?: KanbanColumn<unknown>["tone"];
   children: React.ReactNode;
   isOver: boolean;
   canAccept: boolean;
@@ -89,18 +105,19 @@ function KanbanColumnShell({
     <section
       ref={setNodeRef}
       className={cn(
-        "flex min-w-0 flex-1 flex-col gap-2.5 rounded-2xl border border-border bg-secondary/30 p-3 lg:min-w-[240px]",
+        "flex min-h-[22rem] min-w-0 flex-1 flex-col overflow-hidden rounded-sm bg-card shadow-theme-md lg:min-w-[240px]",
         isOver && canAccept && "ring-2 ring-primary/40",
         isOver && !canAccept && "ring-2 ring-destructive/30",
       )}
     >
-      <header className="flex items-center justify-between px-1 text-sm font-medium text-foreground">
-        <span>{title}</span>
-        <span className="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
+      <div className={cn("h-1 w-full shrink-0", COLUMN_ACCENT[tone])} />
+      <header className="flex items-center justify-between gap-2 px-4 pb-2 pt-3">
+        <span className="text-body-1 font-medium text-heading">{title}</span>
+        <Chip tone={tone} size="sm" className="tabular-nums" dot>
           {count}
-        </span>
+        </Chip>
       </header>
-      <div className="flex flex-col gap-2">{children}</div>
+      <div className="flex flex-1 flex-col gap-3 px-3 pb-3">{children}</div>
     </section>
   );
 }
@@ -184,13 +201,14 @@ export function KanbanBoard<T>({
         setOverColumnId(null);
       }}
     >
-      <div className={cn("flex gap-3 overflow-x-auto pb-2", className)}>
+      <div className={cn("flex gap-4 overflow-x-auto pb-2", className)}>
         {columns.map((column) => (
           <KanbanColumnShell
             key={column.id}
             id={column.id}
             title={column.title}
             count={column.items.length}
+            tone={column.tone}
             isOver={overColumnId === column.id}
             canAccept={
               activeId
@@ -203,9 +221,9 @@ export function KanbanBoard<T>({
             }
           >
             {column.items.length === 0 ? (
-              <p className="py-6 text-center text-xs text-muted-foreground">
-                Empty
-              </p>
+              <div className="flex flex-1 items-center justify-center rounded-sm border border-dashed border-border bg-secondary/40 px-3 py-10">
+                <p className="text-body-2 text-muted-foreground">Drop here</p>
+              </div>
             ) : (
               column.items.map((item) => {
                 const id = getItemId(item);
@@ -221,7 +239,7 @@ export function KanbanBoard<T>({
       </div>
       <DragOverlay>
         {activeItem ? (
-          <div className="cursor-grabbing opacity-95 shadow-theme-md">
+          <div className="cursor-grabbing opacity-95 shadow-theme-lg">
             {renderItem(activeItem, { isDragging: true })}
           </div>
         ) : null}

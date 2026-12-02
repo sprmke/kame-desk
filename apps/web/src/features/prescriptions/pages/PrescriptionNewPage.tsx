@@ -1,7 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ChevronLeft, Plus, TriangleAlert, X } from "lucide-react";
+import {
+  IconChevronLeft,
+  IconPlus,
+  IconAlertTriangle,
+  IconX,
+} from "@tabler/icons-react";
 import {
   api,
   type ConflictFlag,
@@ -110,7 +115,7 @@ export function PrescriptionNewPage({ patientId, templateItems }: Props) {
         params={{ patientId }}
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft className="size-4" />
+        <IconChevronLeft className="size-4" />
         {patient?.full_name ?? "Patient"}
       </Link>
       <PageHeader title="New prescription" />
@@ -131,7 +136,7 @@ export function PrescriptionNewPage({ patientId, templateItems }: Props) {
         <Card className="mb-4 border-warning-500/40 bg-warning-50 dark:bg-warning/10">
           <CardContent className="pt-5">
             <div className="mb-2 flex items-center gap-2 text-sm font-medium text-warning-700 dark:text-warning-500">
-              <TriangleAlert className="size-4" />
+              <IconAlertTriangle className="size-4" />
               Possible conflicts
             </div>
             {flags
@@ -243,7 +248,7 @@ export function PrescriptionNewPage({ patientId, templateItems }: Props) {
                     setRows((prev) => prev.filter((_, i) => i !== index))
                   }
                 >
-                  <X className="size-4" />
+                  <IconX className="size-4" />
                   Remove
                 </Button>
               )}
@@ -256,7 +261,7 @@ export function PrescriptionNewPage({ patientId, templateItems }: Props) {
           className="w-fit"
           onClick={() => setRows((prev) => [...prev, emptyRow()])}
         >
-          <Plus className="size-4" />
+          <IconPlus className="size-4" />
           Add drug
         </Button>
         <Button

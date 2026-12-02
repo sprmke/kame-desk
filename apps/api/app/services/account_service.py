@@ -72,7 +72,7 @@ async def request_password_reset(db: AsyncSession, email: str) -> None:
     url = f"{settings.web_base_url}/reset-password?token={raw}"
     send_account_email(
         user.email,
-        "Reset your DoctorDesk password",
+        "Reset your KameDesk password",
         f"Reset your password:\n\n{url}\n\nThis link expires in 1 hour.\n",
     )
     await db.commit()
@@ -107,7 +107,7 @@ async def send_verification_email(db: AsyncSession, user: User) -> None:
     url = f"{settings.web_base_url}/verify-email?token={raw}"
     send_account_email(
         user.email,
-        "Verify your DoctorDesk email",
+        "Verify your KameDesk email",
         f"Verify your email:\n\n{url}\n",
     )
 

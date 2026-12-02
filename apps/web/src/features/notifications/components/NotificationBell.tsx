@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Bell } from "lucide-react";
+import { IconBell } from "@tabler/icons-react";
 import { useState } from "react";
 
 import {
@@ -121,13 +121,13 @@ export function NotificationBell() {
   );
 
   const triggerClass =
-    "relative flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
+    "relative flex size-10 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-heading";
 
   const bellIcon = (
     <>
-      <Bell className="size-5" />
+      <IconBell className="size-5" strokeWidth={1.75} />
       {label ? (
-        <span className="absolute right-1 top-1 flex min-w-[1.125rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+        <span className="absolute end-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--color-error-600)] px-1 text-[11px] font-medium leading-none text-white">
           {label}
         </span>
       ) : null}

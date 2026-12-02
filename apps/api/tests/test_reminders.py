@@ -1,5 +1,6 @@
 import uuid
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient
@@ -27,6 +28,15 @@ async def _patient_with_email(client: AsyncClient, headers: dict) -> str:
     return res.json()["id"]
 
 
+def _future_working_start(days: int = 3) -> datetime:
+    start = (datetime.now(UTC) + timedelta(days=days)).replace(
+        hour=2, minute=0, second=0, microsecond=0
+    )
+    while start.astimezone(ZoneInfo("Asia/Manila")).weekday() == 6:
+        start += timedelta(days=1)
+    return start
+
+
 async def _book_appointment(
     client: AsyncClient,
     headers: dict,
@@ -36,7 +46,7 @@ async def _book_appointment(
     start: datetime | None = None,
 ) -> str:
     if start is None:
-        start = datetime(2026, 10, 14, 2, 0, tzinfo=UTC)
+        start = _future_working_start(3)
     end = start + timedelta(minutes=30)
     res = await client.post(
         "/api/v1/appointments",
@@ -99,7 +109,7 @@ async def test_reschedule_cancels_stale_reminders(client: AsyncClient):
     patient_id = await _patient_with_email(client, ctx["headers"])
     appt_id = await _book_appointment(client, ctx["headers"], patient_id, ctx["doctor_id"])
     before = await _list_reminders(appt_id)
-    new_start = datetime(2026, 10, 15, 2, 0, tzinfo=UTC)
+    new_start = _future_working_start(5)
     new_end = new_start + timedelta(minutes=30)
     res = await client.patch(
         f"/api/v1/appointments/{appt_id}",

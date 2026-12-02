@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ChevronLeft, Plus } from "lucide-react";
+import { IconChevronLeft, IconPlus } from "@tabler/icons-react";
 import { api, type InvoiceLineItemInput } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
 import { useOnlineStatus } from "@/lib/onlineStatus";
@@ -14,7 +14,13 @@ import { lineAmount, sumLines } from "@/features/billing/lib/lineMath";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
 import { pageContainerClass } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DocumentFileDropzone } from "@/components/ui/file-dropzone";
 import { Input } from "@/components/ui/input";
@@ -141,14 +147,16 @@ export function InvoiceNewPage({ patientId, appointmentId }: Props) {
         params={{ patientId }}
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft className="size-4" />
+        <IconChevronLeft className="size-4" />
         {patient?.full_name ?? "Patient"}
       </Link>
       <PageHeader title="New invoice" />
 
       <Card className="mb-4">
-        <CardContent className="flex flex-col gap-1.5 pt-5">
-          <Label htmlFor="extract-file">Receipt</Label>
+        <CardHeader divided className="!px-6 !py-3.5">
+          <CardTitle>Scan receipt</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-1.5">
           <DocumentFileDropzone
             id="extract-file"
             accept=".pdf,.png,.jpg,.jpeg,.webp,.txt"
@@ -177,7 +185,7 @@ export function InvoiceNewPage({ patientId, appointmentId }: Props) {
                 return (
                   <div
                     key={key}
-                    className={`rounded-lg border p-2.5 ${confidenceClass(field.confidence)}`}
+                    className={`rounded-sm border p-2.5 ${confidenceClass(field.confidence)}`}
                   >
                     <Label
                       htmlFor={`extract-${key}`}
@@ -227,27 +235,35 @@ export function InvoiceNewPage({ patientId, appointmentId }: Props) {
       </Card>
 
       {(fees ?? []).length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-2">
-          {fees?.map((f) => (
-            <Button
-              key={f.id}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => addFee(f.name, f.amount, f.category)}
-            >
-              {f.name}
-            </Button>
-          ))}
-        </div>
+        <Card className="mb-4">
+          <CardHeader divided className="!px-6 !py-3.5">
+            <CardTitle>Services</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2 !py-4">
+            {fees?.map((f) => (
+              <Button
+                key={f.id}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => addFee(f.name, f.amount, f.category)}
+              >
+                {f.name}
+              </Button>
+            ))}
+          </CardContent>
+        </Card>
       )}
 
       <Card>
-        <CardContent className="flex flex-col gap-3 pt-5">
+        <CardHeader divided className="!px-6 !py-3.5">
+          <CardTitle>Line items</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
           {rows.map((row, index) => (
             <div
               key={index}
-              className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-4"
+              className="grid gap-2 rounded-sm border border-border p-3 sm:grid-cols-4"
             >
               <Input
                 className="sm:col-span-2"
@@ -286,24 +302,23 @@ export function InvoiceNewPage({ patientId, appointmentId }: Props) {
             className="w-fit"
             onClick={() => setRows((prev) => [...prev, emptyRow()])}
           >
-            <Plus className="size-4" />
+            <IconPlus className="size-4" />
             Add line
           </Button>
         </CardContent>
+        <CardFooter divided className="justify-between !px-6 !py-3.5">
+          <p className="text-sm font-medium text-foreground">
+            Total: PHP {sumLines(rows)}
+          </p>
+          <Button
+            type="button"
+            disabled={save.isPending || !online}
+            onClick={() => save.mutate()}
+          >
+            {save.isPending ? "Issuing…" : "Issue"}
+          </Button>
+        </CardFooter>
       </Card>
-
-      <div className="mt-4 flex items-center justify-between">
-        <p className="text-sm font-medium text-foreground">
-          Total: PHP {sumLines(rows)}
-        </p>
-        <Button
-          type="button"
-          disabled={save.isPending || !online}
-          onClick={() => save.mutate()}
-        >
-          {save.isPending ? "Issuing…" : "Issue"}
-        </Button>
-      </div>
       {!online && (
         <p className="mt-2 text-sm text-warning">
           Billing requires a connection. Reconnect to continue.

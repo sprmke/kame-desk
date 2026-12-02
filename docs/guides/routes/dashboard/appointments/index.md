@@ -8,9 +8,10 @@
 - The fixed **Schedule** title and description sit above the List / Calendar tabs; the appointment content renders below the tabs. **New appointment** is contributed to the section header by this tab. Switching tabs changes only the content, never the title or description.
 - Shared list chrome: live search, status and date-range filters, sort, per-page (25/50/100), and Table / List / Calendar views. The range picker uses one calendar: select the start, then the end, and the interval stays highlighted. Phone defaults to List. Calendar view uses the same filters and hides page numbers. Query params remain `q`, `status`, `from`, `to`, `page`, `limit`, `sort`, `view`. Empty and error states use the same bordered card as the table.
 - A dedicated `/dashboard/appointments/calendar` route still exists for FullCalendar drag-reschedule. The list Calendar view is a month board on this page.
-- Public bookings that still need review appear in **Public requests** when auto-confirm is off. Confirmed or staff bookings from the public link show a Public badge.
+- Public bookings that still need review appear in **Public requests** when auto-confirm is off. Confirmed or staff bookings from the public link show a Public badge. The auto-confirm toggle lives in **Public booking** on the Calendar tab header (owner and admin only).
 - **Waitlist is out of this MVP** (Phase 2). The API remains.
-- **Cancel** and **No show** actions on each active row.
+- Table rows carry one actions menu (SOAP, Cancel, Mark no show) instead of repeated buttons. Sortable headers use the same uppercase type as static headers.
+- Below `lg` the toolbar stacks search above filters and view; phone defaults to the list view.
 - **Phone/tablet:** swipe a row left to reveal Cancel / No show, then tap to run the action. With Reduce Motion, the buttons stay on the row. Recurring cancel still opens the scope picker as a bottom sheet. Bottom tab **Calendar**.
 - Recurring appointments: cancel opens scope picker (this / this and following / all).
 - **New appointment** opens booking form (single or recurring).

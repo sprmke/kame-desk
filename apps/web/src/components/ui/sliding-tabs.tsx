@@ -1,5 +1,6 @@
 import * as React from "react";
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
+type LucideIcon = ComponentType<SVGProps<SVGSVGElement>>;
 import { SlidingActivePill } from "@/components/ui/sliding-active-pill";
 import { useSlidingActivePill } from "@/hooks/useSlidingActivePill";
 import { cn } from "@/lib/utils";
@@ -25,11 +26,11 @@ const SlidingTabsListContext =
 
 const slidingTabsListClass: Record<SlidingTabsSize, string> = {
   primary:
-    "inline-flex h-9 max-w-full items-stretch justify-start overflow-x-auto overflow-y-hidden rounded-lg p-0.5",
+    "inline-flex h-9 max-w-full items-stretch justify-start overflow-x-auto overflow-y-hidden rounded-sm p-0.5 max-sm:h-11",
   compact:
-    "inline-flex h-9 w-fit max-w-full items-stretch justify-start overflow-x-auto overflow-y-hidden rounded-lg p-0.5",
+    "inline-flex h-9 w-fit max-w-full items-stretch justify-start overflow-x-auto overflow-y-hidden rounded-sm p-0.5 max-sm:h-11",
   dense:
-    "inline-flex h-8 w-fit max-w-full items-stretch justify-start rounded-lg p-0.5",
+    "inline-flex h-8 w-fit max-w-full items-stretch justify-start rounded-sm p-0.5",
 };
 
 const slidingTabsTriggerClass: Record<SlidingTabsSize, string> = {

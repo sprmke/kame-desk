@@ -1,16 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { BarChart3, Download } from "lucide-react";
+import { IconChartBar, IconDownload } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { API_BASE } from "@/lib/apiBase";
 import { getAccessToken, getClinicId } from "@/lib/auth";
 import { SectionHeaderActions } from "@/components/layout/SectionHeaderActions";
-import { Card, CardContent } from "@/components/ui/card";
+import { formatPhp } from "@/components/Money";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DateRangePicker } from "@/components/ui/date-picker";
+import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { SegmentedControl } from "@/components/ui/sliding-tabs";
 import { parseIsoDate, toIsoDate, todayIsoManila } from "@/lib/isoDate";
 import { ReportsSkeleton } from "@/components/skeletons/PageSkeletons";
 import { EmptyState } from "@/components/EmptyState";
@@ -23,15 +24,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const REPORTS = [
-  { key: "appointments", label: "Appointments" },
-  { key: "revenue", label: "Revenue" },
-  { key: "patient-growth", label: "Patient growth" },
-  { key: "top-diagnoses", label: "Top diagnoses" },
-  { key: "nps", label: "NPS" },
-] as const;
+export type ReportKey =
+  "appointments" | "revenue" | "patient-growth" | "top-diagnoses" | "nps";
 
-type ReportKey = (typeof REPORTS)[number]["key"];
+const REPORT_LABEL: Record<ReportKey, string> = {
+  appointments: "Appointments",
+  revenue: "Revenue",
+  "patient-growth": "Patient growth",
+  "top-diagnoses": "Top diagnoses",
+  nps: "NPS",
+};
 
 function defaultRange() {
   const to = todayIsoManila();
@@ -53,7 +55,7 @@ function BarRow({
 }) {
   const width = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
-    <div className="grid grid-cols-[8rem_1fr_3rem] items-center gap-3 text-sm">
+    <div className="grid grid-cols-[7.5rem_1fr_3rem] items-center gap-3 text-sm sm:grid-cols-[8rem_1fr_3rem]">
       <span className="truncate text-muted-foreground">{label}</span>
       <Progress value={width} className="h-2" />
       <span className="text-right font-medium text-foreground">{value}</span>
@@ -61,9 +63,8 @@ function BarRow({
   );
 }
 
-export function ReportsPage() {
+export function ReportsPage({ report }: { report: ReportKey }) {
   const defaults = useMemo(() => defaultRange(), []);
-  const [report, setReport] = useState<ReportKey>("appointments");
   const [fromDate, setFromDate] = useState(defaults.from);
   const [toDate, setToDate] = useState(defaults.to);
   const [groupBy, setGroupBy] = useState("day");
@@ -143,90 +144,102 @@ export function ReportsPage() {
     URL.revokeObjectURL(url);
   }
 
+  const showGrouping = report !== "top-diagnoses" && report !== "nps";
+  const revenueTotals =
+    report === "revenue" && data?.totals ? data.totals : null;
+
   return (
-    <div>
-      {report !== "nps" && (
+    <div className="flex flex-col gap-4">
+      {report !== "nps" ? (
         <SectionHeaderActions>
-          <Button variant="outline" size="sm" onClick={exportCsv}>
-            <Download className="size-4" />
+          <Button variant="outline" onClick={exportCsv}>
+            <IconDownload aria-hidden />
             Export CSV
           </Button>
         </SectionHeaderActions>
-      )}
+      ) : null}
 
-      <div className="mb-4">
-        <SegmentedControl
-          value={report}
-          onChange={setReport}
-          size="compact"
-          aria-label="Report type"
-          options={REPORTS.map((r) => ({ value: r.key, label: r.label }))}
-        />
-      </div>
+      <Card>
+        <CardHeader divided className="!px-6 !py-3.5">
+          <CardTitle>Report range</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+          <div className="flex w-full flex-col gap-1.5 sm:w-[18rem]">
+            <Label htmlFor="report-range">Date range</Label>
+            <DateRangePicker
+              id="report-range"
+              className="w-full"
+              aria-label="Date range"
+              from={fromDate}
+              to={toDate}
+              onValueChange={(range) => {
+                setFromDate(range.from);
+                setToDate(range.to);
+              }}
+            />
+          </div>
+          {showGrouping ? (
+            <div className="flex w-full flex-col gap-1.5 sm:w-[10rem]">
+              <Label htmlFor="report-group">Group by</Label>
+              <Select value={groupBy} onValueChange={setGroupBy}>
+                <SelectTrigger id="report-group" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="day">Day</SelectItem>
+                  <SelectItem value="week">Week</SelectItem>
+                  <SelectItem value="month">Month</SelectItem>
+                  {report !== "patient-growth" && (
+                    <SelectItem value="doctor">Doctor</SelectItem>
+                  )}
+                  {report === "revenue" && (
+                    <SelectItem value="service_type">Service type</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <DateRangePicker
-          className="w-[16rem]"
-          aria-label="Date range"
-          from={fromDate}
-          to={toDate}
-          onValueChange={(range) => {
-            setFromDate(range.from);
-            setToDate(range.to);
-          }}
-        />
-        {report !== "top-diagnoses" && report !== "nps" && (
-          <Select value={groupBy} onValueChange={setGroupBy}>
-            <SelectTrigger className="w-[160px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="day">Day</SelectItem>
-              <SelectItem value="week">Week</SelectItem>
-              <SelectItem value="month">Month</SelectItem>
-              {report !== "patient-growth" && (
-                <SelectItem value="doctor">Doctor</SelectItem>
-              )}
-              {report === "revenue" && (
-                <SelectItem value="service_type">Service type</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
-        )}
-      </div>
+      <Card>
+        <CardHeader divided className="!px-6 !py-3.5">
+          <CardTitle>{REPORT_LABEL[report]}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {revenueTotals ? (
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              {(
+                [
+                  ["Today", revenueTotals.today],
+                  ["This week", revenueTotals.week],
+                  ["This month", revenueTotals.month],
+                ] as const
+              ).map(([label, value]) => (
+                <div
+                  key={label}
+                  className="rounded-sm border border-border bg-secondary/40 px-3 py-2.5 sm:px-4 sm:py-3"
+                >
+                  <p className="text-overline text-disabled-foreground">
+                    {label}
+                  </p>
+                  <p className="mt-1 text-h5 text-heading dd-nums-finance">
+                    {formatPhp(value)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : null}
 
-      {report === "revenue" && data?.totals && (
-        <div className="mb-4 grid grid-cols-3 gap-3">
-          {(
-            [
-              ["Today", data.totals.today],
-              ["Week", data.totals.week],
-              ["Month", data.totals.month],
-            ] as const
-          ).map(([label, amount]) => (
-            <Card key={label}>
-              <CardContent className="pt-5">
-                <p className="text-xs text-muted-foreground">{label}</p>
-                <p className="mt-1 text-lg font-semibold text-foreground">
-                  PHP {amount}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {report === "nps" ? (
-        <Card>
-          <CardContent className="flex flex-col gap-3 pt-5">
-            {npsLoading ? (
+          {report === "nps" ? (
+            npsLoading ? (
               <ReportsSkeleton />
             ) : npsError ? (
               <ErrorState onRetry={() => refetchNps()} className="py-8" />
             ) : (npsData?.series ?? []).length === 0 ? (
               <EmptyState
                 heading="No NPS responses for this range"
-                icon={BarChart3}
+                icon={IconChartBar}
                 description="Adjust the date range to see results."
                 className="py-8"
               />
@@ -249,92 +262,86 @@ export function ReportsPage() {
                     </span>
                     <span className="font-semibold text-foreground">
                       NPS{" "}
-                      {row.nps_score !== null ? row.nps_score.toFixed(0) : "—"}
+                      {row.nps_score !== null ? row.nps_score.toFixed(0) : "-"}
                     </span>
                   </div>
                 ))}
               </div>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardContent className="flex flex-col gap-3 pt-5">
-            {isLoading ? (
-              <ReportsSkeleton />
-            ) : isError ? (
-              <ErrorState onRetry={() => refetch()} className="py-8" />
-            ) : series.length === 0 ? (
-              <EmptyState
-                heading="No data for this range"
-                icon={BarChart3}
-                description="Adjust the date range or grouping to see results."
-                className="py-8"
-              />
-            ) : (
-              series.map((row, idx) => {
-                const label = String(
-                  row.period ??
-                    row.doctor_name ??
-                    row.doctor_id ??
-                    row.service_type ??
-                    row.diagnosis ??
-                    idx,
-                );
-                let value = 0;
-                if (report === "appointments") value = Number(row.booked ?? 0);
-                else if (report === "revenue") value = Number(row.amount ?? 0);
-                else if (report === "patient-growth")
-                  value =
-                    Number(row.new_patients ?? 0) +
-                    Number(row.returning_patients ?? 0);
-                else value = Number(row.visit_count ?? 0);
-                const bar = (
-                  <BarRow
+            )
+          ) : isLoading ? (
+            <ReportsSkeleton />
+          ) : isError ? (
+            <ErrorState onRetry={() => refetch()} className="py-8" />
+          ) : series.length === 0 ? (
+            <EmptyState
+              heading="No data for this range"
+              icon={IconChartBar}
+              description="Adjust the date range or grouping to see results."
+              className="py-8"
+            />
+          ) : (
+            series.map((row, idx) => {
+              const label = String(
+                row.period ??
+                  row.doctor_name ??
+                  row.doctor_id ??
+                  row.service_type ??
+                  row.diagnosis ??
+                  idx,
+              );
+              let value = 0;
+              if (report === "appointments") value = Number(row.booked ?? 0);
+              else if (report === "revenue") value = Number(row.amount ?? 0);
+              else if (report === "patient-growth")
+                value =
+                  Number(row.new_patients ?? 0) +
+                  Number(row.returning_patients ?? 0);
+              else value = Number(row.visit_count ?? 0);
+              const bar = (
+                <BarRow
+                  key={`${label}-${idx}`}
+                  label={label}
+                  value={value}
+                  max={maxValue}
+                />
+              );
+              if (report === "appointments") {
+                const period =
+                  typeof row.period === "string" ? row.period : undefined;
+                return (
+                  <Link
                     key={`${label}-${idx}`}
-                    label={label}
-                    value={value}
-                    max={maxValue}
-                  />
+                    to="/dashboard/appointments"
+                    search={{
+                      from: period ?? fromDate,
+                      to: period ?? toDate,
+                      doctorId: row.doctor_id
+                        ? String(row.doctor_id)
+                        : undefined,
+                    }}
+                    className="block cursor-pointer rounded-md hover:bg-muted/50 native-press"
+                  >
+                    {bar}
+                  </Link>
                 );
-                if (report === "appointments") {
-                  const period =
-                    typeof row.period === "string" ? row.period : undefined;
-                  return (
-                    <Link
-                      key={`${label}-${idx}`}
-                      to="/dashboard/appointments"
-                      search={{
-                        from: period ?? fromDate,
-                        to: period ?? toDate,
-                        doctorId: row.doctor_id
-                          ? String(row.doctor_id)
-                          : undefined,
-                      }}
-                      className="block cursor-pointer rounded-md hover:bg-muted/50 native-press"
-                    >
-                      {bar}
-                    </Link>
-                  );
-                }
-                if (report === "revenue") {
-                  return (
-                    <Link
-                      key={`${label}-${idx}`}
-                      to="/dashboard/billing/invoices"
-                      search={{ from: fromDate, to: toDate }}
-                      className="block cursor-pointer rounded-md hover:bg-muted/50 native-press"
-                    >
-                      {bar}
-                    </Link>
-                  );
-                }
-                return bar;
-              })
-            )}
-          </CardContent>
-        </Card>
-      )}
+              }
+              if (report === "revenue") {
+                return (
+                  <Link
+                    key={`${label}-${idx}`}
+                    to="/dashboard/billing/invoices"
+                    search={{ from: fromDate, to: toDate }}
+                    className="block cursor-pointer rounded-md hover:bg-muted/50 native-press"
+                  >
+                    {bar}
+                  </Link>
+                );
+              }
+              return bar;
+            })
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

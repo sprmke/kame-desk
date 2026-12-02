@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DocumentNewPage } from "@/features/documents/pages/DocumentNewPage";
 
 export const Route = createFileRoute(
-  "/dashboard/patients/$patientId/documents/new",
+  "/dashboard/patients/$patientId/documents_/new",
 )({
   component: DocumentNewRoute,
 });

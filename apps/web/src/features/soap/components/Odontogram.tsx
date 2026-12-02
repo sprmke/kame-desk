@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { History, Plus } from "lucide-react";
+import { IconHistory, IconPlus } from "@tabler/icons-react";
 import {
   api,
   type ToothChartEntry,
@@ -239,7 +239,7 @@ export function Odontogram({
     setAddedInvoiceId(null);
     setInvoiceEntry(entry);
     setInvoiceDescription(
-      `Tooth ${entry.tooth_number} — ${CONDITION_LABEL[entry.condition]}`,
+      `Tooth ${entry.tooth_number}: ${CONDITION_LABEL[entry.condition]}`,
     );
     setInvoiceAmount("");
   }
@@ -254,12 +254,12 @@ export function Odontogram({
           size="sm"
           onClick={() => setShowHistory((v) => !v)}
         >
-          <History className="size-3.5" />
+          <IconHistory className="size-3.5" />
           {showHistory ? "Hide history" : "History"}
         </Button>
       </div>
 
-      <div className="flex flex-col gap-2 overflow-x-auto rounded-lg border border-border p-3">
+      <div className="flex flex-col gap-2 overflow-x-auto rounded-sm border border-border p-3">
         <div className="flex justify-between gap-1">
           {UPPER_ARCH.map((tooth, idx) => (
             <div key={tooth} className={idx === 8 ? "ml-2" : undefined}>
@@ -287,7 +287,7 @@ export function Odontogram({
       </div>
 
       {selectedTooth !== null && (
-        <div className="flex flex-col gap-3 rounded-lg border border-border p-3">
+        <div className="flex flex-col gap-3 rounded-sm border border-border p-3">
           <p className="text-sm font-medium text-foreground">
             Tooth {selectedTooth}
           </p>
@@ -326,7 +326,7 @@ export function Odontogram({
 
           {selectedIsMissing && (
             <p className="text-xs text-muted-foreground">
-              This tooth is marked missing — surface-level charting is disabled.
+              This tooth is marked missing. Surface-level charting is disabled.
             </p>
           )}
 
@@ -382,7 +382,7 @@ export function Odontogram({
                 disabled={create.isPending}
                 onClick={() => create.mutate()}
               >
-                <Plus className="size-4" />
+                <IconPlus className="size-4" />
                 Add finding
               </Button>
             </div>
@@ -391,7 +391,7 @@ export function Odontogram({
       )}
 
       {showHistory && (
-        <div className="flex flex-col gap-1 rounded-lg border border-border p-3 text-sm">
+        <div className="flex flex-col gap-1 rounded-sm border border-border p-3 text-sm">
           {items.length === 0 ? (
             <p className="text-muted-foreground">No tooth chart entries yet.</p>
           ) : (
@@ -419,7 +419,7 @@ export function Odontogram({
       )}
 
       {plannedEntries.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
+        <div className="flex flex-col gap-2 rounded-sm border border-border p-3">
           <Label>Treatment plan</Label>
           <ul className="flex flex-col gap-2">
             {plannedEntries.map((entry) => (
@@ -428,8 +428,7 @@ export function Odontogram({
                 className="flex flex-wrap items-center justify-between gap-2 text-sm"
               >
                 <span>
-                  Tooth {entry.tooth_number} —{" "}
-                  {CONDITION_LABEL[entry.condition]}
+                  Tooth {entry.tooth_number}: {CONDITION_LABEL[entry.condition]}
                 </span>
                 {!disabled && (
                   <Button
@@ -450,7 +449,7 @@ export function Odontogram({
       {items.length === 0 && plannedEntries.length === 0 && !showHistory && (
         <SectionCard>
           <EmptyState
-            icon={History}
+            icon={IconHistory}
             size="sm"
             heading="No teeth charted yet for this patient"
           />

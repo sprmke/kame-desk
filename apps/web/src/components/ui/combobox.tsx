@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { IconCheck, IconSelector } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -33,7 +33,7 @@ export function Combobox({
   onValueChange,
   options,
   placeholder = "Select",
-  searchPlaceholder = "Search…",
+  searchPlaceholder = "IconSearch…",
   emptyLabel = "No matches",
   disabled = false,
   className,
@@ -74,7 +74,7 @@ export function Combobox({
           )}
         >
           <span className="truncate">{selected?.label ?? placeholder}</span>
-          <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
+          <IconSelector className="size-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -118,7 +118,7 @@ export function Combobox({
                       setQuery("");
                     }}
                   >
-                    <Check
+                    <IconCheck
                       className={cn(
                         "size-4 shrink-0",
                         active ? "opacity-100" : "opacity-0",

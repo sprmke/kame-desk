@@ -1,12 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { FileText } from "lucide-react";
+import {
+  IconCash,
+  IconDownload,
+  IconFileText,
+  IconReceipt2,
+} from "@tabler/icons-react";
 import { api, type Invoice } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
 import { useListSearch } from "@/hooks/useListSearch";
 import { SectionHeaderActions } from "@/components/layout/SectionHeaderActions";
+import { ListTemplate } from "@/components/layout/templates";
 import { Money } from "@/components/Money";
+import { StatCard } from "@/components/StatCard";
 import { PaymentStatus } from "@/components/StatusIndicator";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
@@ -33,6 +40,7 @@ import {
   ListSortHeader,
   ListStack,
   ListTableShell,
+  ListPageCard,
   ManagedList,
 } from "@/components/list";
 import type { ListViewMode } from "@/lib/list/viewMode";
@@ -120,178 +128,202 @@ export function InvoiceListPage() {
   const filtered = Boolean(list.q || status !== "all" || fromDate || toDate);
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListTemplate>
       <SectionHeaderActions>
         <Button
           type="button"
           variant="outline"
           onClick={() => void exportCsv()}
         >
-          Export
+          <IconDownload aria-hidden />
+          Export CSV
         </Button>
       </SectionHeaderActions>
 
-      {outstanding && Number(outstanding.total_outstanding) > 0 && (
-        <p className="mb-4 text-sm">
-          Outstanding: <Money amount={outstanding.total_outstanding} />
-        </p>
-      )}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard
+          label="Outstanding"
+          value={
+            <span className="dd-nums-finance">
+              <Money amount={outstanding?.total_outstanding ?? "0"} />
+            </span>
+          }
+          icon={IconCash}
+          tone="warning"
+        />
+        <StatCard
+          label="Invoices"
+          value={total}
+          icon={IconFileText}
+          tone="primary"
+        />
+        <StatCard
+          label="With balance"
+          value={outstanding?.items?.length ?? 0}
+          icon={IconReceipt2}
+          tone="info"
+        />
+      </div>
 
-      <ManagedList
-        entityLabel="invoices"
-        total={total}
-        page={list.page}
-        limit={list.limit}
-        view={list.view}
-        views={INVOICE_VIEWS}
-        onViewChange={list.setView}
-        onPageChange={list.setPage}
-        onLimitChange={list.setLimit}
-        sort={list.sort}
-        sortOptions={INVOICE_SORTS}
-        onSortChange={list.setSort}
-        searchPlaceholder={FORM_PLACEHOLDERS.searchInvoices}
-        searchValue={list.q}
-        onSearchChange={list.setQuery}
-        leading={
-          <Select
-            value={status}
-            onValueChange={(value) =>
-              list.setParams({ status: value, page: 1 })
-            }
-          >
-            <SelectTrigger
-              className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
-              aria-label="Status"
+      <ListPageCard>
+        <ManagedList
+          entityLabel="invoices"
+          total={total}
+          page={list.page}
+          limit={list.limit}
+          view={list.view}
+          views={INVOICE_VIEWS}
+          onViewChange={list.setView}
+          onPageChange={list.setPage}
+          onLimitChange={list.setLimit}
+          sort={list.sort}
+          sortOptions={INVOICE_SORTS}
+          onSortChange={list.setSort}
+          searchPlaceholder={FORM_PLACEHOLDERS.searchInvoices}
+          searchValue={list.q}
+          onSearchChange={list.setQuery}
+          leading={
+            <Select
+              value={status}
+              onValueChange={(value) =>
+                list.setParams({ status: value, page: 1 })
+              }
             >
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="draft">Draft</SelectItem>
-              <SelectItem value="issued">Issued</SelectItem>
-              <SelectItem value="partially_paid">Partial</SelectItem>
-              <SelectItem value="paid">Paid</SelectItem>
-              <SelectItem value="void">Void</SelectItem>
-            </SelectContent>
-          </Select>
-        }
-        refine={
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="invoice-date-range">Date range</Label>
-            <DateRangePicker
-              id="invoice-date-range"
-              from={fromDate}
-              to={toDate}
-              onValueChange={(range) => list.setParams({ ...range, page: 1 })}
+              <SelectTrigger
+                className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
+                aria-label="Status"
+              >
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="issued">Issued</SelectItem>
+                <SelectItem value="partially_paid">Partial</SelectItem>
+                <SelectItem value="paid">Paid</SelectItem>
+                <SelectItem value="void">Void</SelectItem>
+              </SelectContent>
+            </Select>
+          }
+          refine={
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="invoice-date-range">Date range</Label>
+              <DateRangePicker
+                id="invoice-date-range"
+                from={fromDate}
+                to={toDate}
+                onValueChange={(range) => list.setParams({ ...range, page: 1 })}
+              />
+            </div>
+          }
+          refineCount={
+            (status !== "all" ? 1 : 0) + (fromDate || toDate ? 1 : 0)
+          }
+          onClearFilters={() =>
+            list.setParams({
+              status: undefined,
+              from: undefined,
+              to: undefined,
+              page: 1,
+            })
+          }
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          onRetry={() => refetch()}
+          hideTableView={list.hideTableView}
+          empty={
+            <EmptyState
+              icon={IconFileText}
+              heading={filtered ? "No invoices found" : "No invoices yet"}
             />
-          </div>
-        }
-        refineCount={(status !== "all" ? 1 : 0) + (fromDate || toDate ? 1 : 0)}
-        onClearFilters={() =>
-          list.setParams({
-            status: undefined,
-            from: undefined,
-            to: undefined,
-            page: 1,
-          })
-        }
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        onRetry={() => refetch()}
-        hideTableView={list.hideTableView}
-        empty={
-          <EmptyState
-            icon={FileText}
-            heading={filtered ? "No invoices found" : "No invoices yet"}
-          />
-        }
-      >
-        {isLoading ? (
-          <ListTableShell>
-            <InvoiceListSkeleton />
-          </ListTableShell>
-        ) : list.view === "table" ? (
-          <ListTableShell>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Invoice</TableHead>
-                  <TableHead>Patient</TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Amount"
-                      column="total"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Status"
-                      column="status"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((inv) => (
-                  <TableRow
-                    key={inv.id}
-                    className="cursor-pointer native-press"
-                  >
-                    <TableCell>
-                      <Link
-                        to="/dashboard/patients/$patientId/invoices/$invoiceId"
-                        params={{
-                          patientId: inv.patient_id,
-                          invoiceId: inv.id,
-                        }}
-                        className="font-medium text-foreground"
-                      >
-                        {inv.invoice_number ?? "Draft"}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {inv.patient_name ?? "Patient"}
-                    </TableCell>
-                    <TableCell>
-                      <Money amount={inv.total} />
-                    </TableCell>
-                    <TableCell>
-                      <PaymentStatus status={inv.status} />
-                    </TableCell>
+          }
+        >
+          {isLoading ? (
+            <ListTableShell>
+              <InvoiceListSkeleton />
+            </ListTableShell>
+          ) : list.view === "table" ? (
+            <ListTableShell>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Invoice</TableHead>
+                    <TableHead>Patient</TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Amount"
+                        column="total"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Status"
+                        column="status"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ListTableShell>
-        ) : (
-          <ListStack>
-            {items.map((inv) => (
-              <li key={inv.id}>
-                <Link
-                  to="/dashboard/patients/$patientId/invoices/$invoiceId"
-                  params={{
-                    patientId: inv.patient_id,
-                    invoiceId: inv.id,
-                  }}
-                  className="block cursor-pointer px-5 native-press hover:bg-muted/40"
-                >
-                  <EntityRow
-                    title={inv.invoice_number ?? "Draft"}
-                    subtitle={invoiceSubtitle(inv)}
-                    trailing={<PaymentStatus status={inv.status} />}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ListStack>
-        )}
-      </ManagedList>
-    </div>
+                </TableHeader>
+                <TableBody>
+                  {items.map((inv) => (
+                    <TableRow
+                      key={inv.id}
+                      className="cursor-pointer native-press"
+                    >
+                      <TableCell>
+                        <Link
+                          to="/dashboard/patients/$patientId/invoices/$invoiceId"
+                          params={{
+                            patientId: inv.patient_id,
+                            invoiceId: inv.id,
+                          }}
+                          className="font-medium text-foreground"
+                        >
+                          {inv.invoice_number ?? "Draft"}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="!text-muted-foreground">
+                        {inv.patient_name ?? "Patient"}
+                      </TableCell>
+                      <TableCell>
+                        <Money amount={inv.total} />
+                      </TableCell>
+                      <TableCell>
+                        <PaymentStatus status={inv.status} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </ListTableShell>
+          ) : (
+            <ListStack>
+              {items.map((inv) => (
+                <li key={inv.id}>
+                  <Link
+                    to="/dashboard/patients/$patientId/invoices/$invoiceId"
+                    params={{
+                      patientId: inv.patient_id,
+                      invoiceId: inv.id,
+                    }}
+                    className="block cursor-pointer px-5 native-press hover:bg-muted/40"
+                  >
+                    <EntityRow
+                      title={inv.invoice_number ?? "Draft"}
+                      subtitle={invoiceSubtitle(inv)}
+                      trailing={<PaymentStatus status={inv.status} />}
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ListStack>
+          )}
+        </ManagedList>
+      </ListPageCard>
+    </ListTemplate>
   );
 }

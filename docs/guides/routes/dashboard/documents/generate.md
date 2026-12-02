@@ -5,8 +5,8 @@
 
 ## Behavior
 
-- Pick a patient to start the existing generate-document flow for that chart. The picker sits in a full-width card, matching other hub pages.
-- The **Generate** tab label and the patient input placeholder make it clear this creates certificates, referrals, and other documents.
+- Pick a patient to start the existing generate-document flow for that chart. The picker is a narrow card with a search field and a list of recent patients, so the page is useful before typing.
+- The **Choose a patient** heading, search field, and row avatars make the first step clear.
 - The fixed **Documents** title and description sit above the Generate / Templates tabs; the patient picker renders below the tabs. Switching tabs changes only the content, never the title or description.
 
 ## Save paths

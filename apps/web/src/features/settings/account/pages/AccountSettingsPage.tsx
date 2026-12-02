@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { api } from "@/lib/apiClient";
 import { clearAuth, getClinicId } from "@/lib/auth";
 import { useSession } from "@/hooks/useSession";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { IconDownload } from "@tabler/icons-react";
 import {
   SettingsRow,
   SettingsSection,
@@ -61,9 +61,8 @@ export function AccountSettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Account" />
-
-      <SettingsSection title="Sessions">
+      <SettingsSection title="Account">
+        <p className="text-overline text-disabled-foreground">Sessions</p>
         {(sessions ?? []).map((s) => (
           <SettingsRow
             key={s.id}
@@ -91,7 +90,8 @@ export function AccountSettingsPage() {
               variant="outline"
               onClick={() => api.downloadPatientsCsv(clinicId)}
             >
-              CSV
+              <IconDownload aria-hidden />
+              Export CSV
             </Button>
           </SettingsRow>
           <SettingsRow label="Appointments">
@@ -100,7 +100,8 @@ export function AccountSettingsPage() {
               variant="outline"
               onClick={() => api.downloadAppointmentsCsv(clinicId)}
             >
-              CSV
+              <IconDownload aria-hidden />
+              Export CSV
             </Button>
           </SettingsRow>
         </SettingsSection>

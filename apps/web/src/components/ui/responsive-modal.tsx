@@ -78,7 +78,12 @@ export function ResponsiveModalContent({
         className={cn("gap-0 px-4 pt-1 pb-4", className)}
         {...props}
       >
-        <div className={cn("flex min-h-0 flex-col gap-4", sheetBodyClassName)}>
+        <div
+          className={cn(
+            "flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain",
+            sheetBodyClassName,
+          )}
+        >
           {children}
         </div>
       </SheetContent>

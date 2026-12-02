@@ -1,6 +1,6 @@
 import * as React from "react";
 import { format, startOfDay } from "date-fns";
-import { Calendar as CalendarIcon } from "lucide-react";
+import { IconCalendar as CalendarIcon } from "@tabler/icons-react";
 import type { DateRange, Matcher } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -107,10 +107,10 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
             aria-invalid={ariaInvalid}
             onBlur={onBlur}
             className={cn(
-              "flex h-10 w-full items-center rounded-lg border border-input bg-card px-3 text-left text-sm shadow-theme-xs transition-[color,background-color,border-color,box-shadow] duration-150 ease-theme",
-              "hover:border-muted-foreground/40",
-              "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:outline-none",
-              "disabled:cursor-not-allowed disabled:opacity-50",
+              "flex h-[38px] max-lg:h-11 w-full items-center rounded-sm border border-input bg-transparent px-3.5 text-left text-[15px] transition-[color,background-color,border-color,box-shadow] duration-150 ease-theme",
+              "hover:border-[color-mix(in_srgb,var(--foreground)_60%,transparent)]",
+              "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none",
+              "disabled:cursor-not-allowed disabled:opacity-40",
               ariaInvalid && "border-destructive ring-destructive/20",
               selectedDate ? "text-foreground" : "text-muted-foreground",
               className,
@@ -225,7 +225,7 @@ export function DateRangePicker({
           aria-haspopup="dialog"
           aria-expanded={open}
           className={cn(
-            "flex h-10 w-full items-center rounded-lg border border-input bg-card px-3 text-left text-sm shadow-theme-xs transition-[color,background-color,border-color,box-shadow] duration-150 ease-theme",
+            "flex h-10 max-lg:h-11 w-full items-center rounded-sm border border-input bg-card px-3 text-left text-sm shadow-theme-xs transition-[color,background-color,border-color,box-shadow] duration-150 ease-theme",
             "hover:border-muted-foreground/40",
             "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 focus-visible:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-50",

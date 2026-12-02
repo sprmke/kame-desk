@@ -2,6 +2,7 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
+import luxon3Plugin from "@fullcalendar/luxon3";
 import type { EventDropArg } from "@fullcalendar/core";
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -82,10 +83,15 @@ export function AppointmentCalendarBoard({
   }
 
   return (
-    <div className="dd-calendar rounded-2xl border border-border bg-card p-2 shadow-theme-xs sm:p-4">
+    <div className="dd-calendar rounded-sm bg-card p-2 shadow-theme-md sm:p-4">
       {error ? <p className="mb-2 text-sm text-destructive">{error}</p> : null}
       <FullCalendar
-        plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+        plugins={[
+          dayGridPlugin,
+          timeGridPlugin,
+          interactionPlugin,
+          luxon3Plugin,
+        ]}
         initialView="timeGridWeek"
         headerToolbar={{
           left: "prev,next today",
@@ -93,10 +99,38 @@ export function AppointmentCalendarBoard({
           right: "dayGridMonth,timeGridWeek,timeGridDay",
         }}
         height="auto"
+        buttonText={{
+          today: "Today",
+          month: "Month",
+          week: "Week",
+          day: "Day",
+        }}
+        allDayText="All day"
+        moreLinkText="More"
+        slotLabelFormat={{
+          hour: "numeric",
+          minute: "2-digit",
+          meridiem: "short",
+        }}
+        slotLabelContent={(arg) =>
+          arg.text.replace(
+            /\s?(am|pm)\b/gi,
+            (m) => ` ${m.trim().toUpperCase()}`,
+          )
+        }
+        eventTimeFormat={{
+          hour: "numeric",
+          minute: "2-digit",
+          meridiem: "short",
+        }}
         editable
         eventDrop={onEventDrop}
         events={events}
         timeZone="Asia/Manila"
+        eventDisplay="block"
+        slotMinTime="06:00:00"
+        slotMaxTime="21:00:00"
+        nowIndicator
       />
     </div>
   );

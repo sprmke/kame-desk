@@ -8,6 +8,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useListToolbarMenuOpen } from "@/components/list/ListToolbarScope";
+import { listControlClass } from "@/components/list/listControlClass";
+import { cn } from "@/lib/utils";
 
 export function ListPerPageSelect({
   limit,
@@ -32,17 +34,13 @@ export function ListPerPageSelect({
     >
       <SelectTrigger
         aria-label="Items per page"
-        className="h-10 min-h-[44px] w-auto min-w-[3.5rem] gap-1 px-2.5 text-[13px] font-semibold shadow-theme-xs lg:min-h-10"
+        className={cn(listControlClass, "w-auto min-w-[3.75rem] tabular-nums")}
       >
-        <SelectValue className="tabular-nums" />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent align="end" className="min-w-[4.5rem]">
         {LIST_PAGE_SIZES.map((n) => (
-          <SelectItem
-            key={n}
-            value={String(n)}
-            className="text-[13px] font-semibold"
-          >
+          <SelectItem key={n} value={String(n)} className="tabular-nums">
             {n}
           </SelectItem>
         ))}

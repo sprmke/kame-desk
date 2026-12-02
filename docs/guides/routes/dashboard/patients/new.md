@@ -4,6 +4,7 @@
 
 ## Behavior
 
+- Layout: one centered narrow card titled **Patient details**, with **Cancel** and **Save** in the card header.
 - Required: full name and data-processing consent. Fields use shared placeholders and inline validation.
 - Optional: birthdate, contact, email, address, HMO provider, member ID.
 - Possible matches (same name or contact) appear before save so staff can open the existing chart instead of creating a duplicate.

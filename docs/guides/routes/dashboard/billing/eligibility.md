@@ -15,6 +15,8 @@ The page is a **list only**; **New check** in the section header opens a `Respon
 - The same data appears compact on the patient detail Billing tab and on the new-appointment booking form (`PatientEligibilityCard`) once a patient is selected.
 - Without `billing:write` the list is read-only: no New check button and the status select is disabled.
 
+Below `lg`, the status select moves under the patient text instead of squeezing it.
+
 ## Save paths
 
 | Action       | API                                                                                                       | DB                                                            |

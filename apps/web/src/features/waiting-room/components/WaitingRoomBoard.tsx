@@ -12,13 +12,12 @@ import {
 import { VisitSummaryPanel } from "@/features/visit-summary/components/VisitSummaryPanel";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/chip";
 import {
   SwipeRevealRow,
   type SwipeRevealAction,
 } from "@/components/mobile/SwipeRevealRow";
 import { InitialsAvatar } from "@/components/PersonIdentity";
-import { cn } from "@/lib/utils";
 
 type Props = {
   item: WaitingRoomItem;
@@ -31,9 +30,9 @@ type Props = {
   now?: Date;
 };
 
-const URGENCY_BADGE: Record<WaitUrgency, "success" | "warning" | "outline"> = {
+const URGENCY_TONE: Record<WaitUrgency, "success" | "secondary" | "warning"> = {
   normal: "success",
-  delayed: "outline",
+  delayed: "secondary",
   overdue: "warning",
 };
 
@@ -65,33 +64,37 @@ export function WaitingRoomCard({
     : [];
 
   const body = (
-    <Card className={cn("p-3 native-press", swipeActions && "shadow-none")}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2 font-medium text-foreground">
-          <InitialsAvatar
-            name={item.patient_name ?? "Patient"}
-            className="size-7 text-[10px]"
-          />
-          <span className="truncate">{item.patient_name ?? "Patient"}</span>
-        </div>
+    <Card
+      surface="panel"
+      className="border-border/80 p-4 shadow-theme-xs native-press"
+    >
+      <div className="flex min-w-0 items-center gap-2.5 text-body-1 font-medium text-heading">
+        <InitialsAvatar
+          name={item.patient_name ?? "Patient"}
+          className="size-9 text-[12px]"
+        />
+        <span className="truncate">{item.patient_name ?? "Patient"}</span>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-body-2 text-muted-foreground">
+        <span>
+          {formatTime(item.scheduled_start)} · {item.doctor_name ?? "Doctor"}
+        </span>
         {waitStats ? (
-          <Badge
-            variant={URGENCY_BADGE[waitStats.urgency]}
-            className="shrink-0 tabular-nums"
+          <Chip
+            tone={URGENCY_TONE[waitStats.urgency]}
+            size="sm"
+            className="tabular-nums"
             aria-label={waitStats.formatted}
           >
             {waitStats.formatted}
-          </Badge>
+          </Chip>
         ) : null}
       </div>
-      <div className="mt-0.5 text-xs text-muted-foreground">
-        {formatTime(item.scheduled_start)} · {item.doctor_name ?? "Doctor"}
-      </div>
-      {item.reason_for_visit && (
-        <div className="mt-1 text-xs text-muted-foreground">
+      {item.reason_for_visit ? (
+        <div className="mt-0.5 truncate text-body-2 text-muted-foreground">
           {item.reason_for_visit}
         </div>
-      )}
+      ) : null}
       {next ? (
         <Button
           type="button"
@@ -103,9 +106,9 @@ export function WaitingRoomCard({
           {busy ? "Updating…" : next}
         </Button>
       ) : null}
-      {item.current_visit_status === "Completed" && (
+      {item.current_visit_status === "Completed" ? (
         <VisitSummaryPanel appointmentId={item.id} />
-      )}
+      ) : null}
     </Card>
   );
 
@@ -140,19 +143,39 @@ export function WaitingRoomColumn({
       ? sortArrivedByLongestWait(items, now ?? new Date())
       : items;
 
+  const tone =
+    title === "Arrived"
+      ? "warning"
+      : title === "In Consultation" || title === "In consult"
+        ? "info"
+        : title === "Completed" || title === "Done"
+          ? "success"
+          : "secondary";
+
   return (
-    <section className="flex min-w-0 flex-1 flex-col gap-2.5 rounded-2xl border border-border bg-secondary/30 p-3 lg:min-w-[240px]">
-      <header className="flex items-center justify-between px-1 text-sm font-medium text-foreground">
-        <span>{title}</span>
-        <Badge variant="outline" className="rounded-md tabular-nums" dot>
+    <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-sm bg-card shadow-theme-md lg:min-w-[240px]">
+      <div
+        className={
+          tone === "warning"
+            ? "h-1 bg-[var(--warning)]"
+            : tone === "info"
+              ? "h-1 bg-[var(--info)]"
+              : tone === "success"
+                ? "h-1 bg-[var(--success)]"
+                : "h-1 bg-[var(--color-secondary-500)]"
+        }
+      />
+      <header className="flex items-center justify-between gap-2 px-4 pb-2 pt-3">
+        <span className="text-body-1 font-medium text-heading">{title}</span>
+        <Chip tone={tone} size="sm" className="tabular-nums" dot>
           {items.length}
-        </Badge>
+        </Chip>
       </header>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3 px-3 pb-3">
         {ordered.length === 0 ? (
-          <p className="py-8 text-center text-xs text-muted-foreground">
-            Empty
-          </p>
+          <div className="rounded-sm border border-dashed border-border bg-secondary/40 px-3 py-10 text-center">
+            <p className="text-body-2 text-muted-foreground">No patients</p>
+          </div>
         ) : (
           ordered.map((item) => (
             <WaitingRoomCard

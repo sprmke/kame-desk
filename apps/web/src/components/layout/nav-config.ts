@@ -1,91 +1,144 @@
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
 import {
-  BarChart3,
-  Bell,
-  CalendarDays,
-  FileText,
-  LayoutDashboard,
-  Receipt,
-  Rows3,
-  Users,
-} from "lucide-react";
+  IconActivityLog,
+  IconBilling,
+  IconCalendar,
+  IconClaims,
+  IconDashboard,
+  IconDocuments,
+  IconEligibility,
+  IconInvoices,
+  IconList,
+  IconLoa,
+  IconPatients,
+  IconReminders,
+  IconReports,
+  IconSchedule,
+  IconSettings,
+  IconTemplates,
+  IconWaiting,
+} from "@/components/icons";
 import type { Permission } from "@/lib/rbac";
+
+export type NavIcon = ComponentType<
+  SVGProps<SVGSVGElement> & { size?: number | string }
+>;
 
 export type NavLeaf = {
   label: string;
   to: string;
-  icon: LucideIcon;
+  icon: NavIcon;
   permission: Permission;
+  badgeKey?: "waiting";
 };
 
-export const mainNavItems: NavLeaf[] = [
+export type NavSection = {
+  title?: string;
+  items: NavLeaf[];
+};
+
+export const mainNavSections: NavSection[] = [
   {
-    label: "Today",
-    to: "/dashboard",
-    icon: LayoutDashboard,
-    permission: "today:view",
+    items: [
+      {
+        label: "Dashboard",
+        to: "/dashboard",
+        icon: IconDashboard,
+        permission: "today:view",
+      },
+    ],
   },
   {
-    label: "Schedule",
-    to: "/dashboard/appointments",
-    icon: CalendarDays,
-    permission: "schedule:view",
+    title: "Front desk",
+    items: [
+      {
+        label: "Schedule",
+        to: "/dashboard/appointments",
+        icon: IconSchedule,
+        permission: "schedule:view",
+      },
+      {
+        label: "Waiting room",
+        to: "/dashboard/waiting-room",
+        icon: IconWaiting,
+        permission: "waiting_room:view",
+        badgeKey: "waiting",
+      },
+      {
+        label: "Patients",
+        to: "/dashboard/patients",
+        icon: IconPatients,
+        permission: "patients:view",
+      },
+    ],
   },
   {
-    label: "Waiting room",
-    to: "/dashboard/waiting-room",
-    icon: Rows3,
-    permission: "waiting_room:view",
+    title: "Billing",
+    items: [
+      {
+        label: "Billing",
+        to: "/dashboard/billing",
+        icon: IconBilling,
+        permission: "billing:view",
+      },
+    ],
   },
   {
-    label: "Patients",
-    to: "/dashboard/patients",
-    icon: Users,
-    permission: "patients:view",
+    title: "Engage",
+    items: [
+      {
+        label: "Outreach",
+        to: "/dashboard/outreach",
+        icon: IconReminders,
+        permission: "outreach:view",
+      },
+      {
+        label: "Documents",
+        to: "/dashboard/documents",
+        icon: IconDocuments,
+        permission: "documents:view",
+      },
+    ],
   },
   {
-    label: "Billing",
-    to: "/dashboard/billing",
-    icon: Receipt,
-    permission: "billing:view",
-  },
-  {
-    label: "Outreach",
-    to: "/dashboard/outreach",
-    icon: Bell,
-    permission: "outreach:view",
-  },
-  {
-    label: "Documents",
-    to: "/dashboard/documents",
-    icon: FileText,
-    permission: "documents:view",
-  },
-  {
-    label: "Insights",
-    to: "/dashboard/insights",
-    icon: BarChart3,
-    permission: "insights:view",
+    title: "Analyze",
+    items: [
+      {
+        label: "Insights",
+        to: "/dashboard/insights",
+        icon: IconReports,
+        permission: "insights:view",
+      },
+      {
+        label: "Activity log",
+        to: "/dashboard/activity-log",
+        icon: IconActivityLog,
+        permission: "audit_log:view",
+      },
+    ],
   },
 ];
+
+/** Flat list for filters and More sheet (same order as sections). */
+export const mainNavItems: NavLeaf[] = mainNavSections.flatMap((s) => s.items);
 
 export const bottomTabLeaves: NavLeaf[] = [
   {
     label: "Calendar",
     to: "/dashboard/appointments",
-    icon: CalendarDays,
+    icon: IconCalendar,
     permission: "schedule:view",
   },
   {
     label: "Waiting",
     to: "/dashboard/waiting-room",
-    icon: Rows3,
+    icon: IconWaiting,
     permission: "waiting_room:view",
   },
   {
     label: "Patients",
     to: "/dashboard/patients",
-    icon: Users,
+    icon: IconPatients,
     permission: "patients:view",
   },
 ];
@@ -99,6 +152,18 @@ export function filterNavItems(
   return items.filter((item) => can(item.permission));
 }
 
+export function filterNavSections(
+  sections: NavSection[],
+  can: (permission: Permission) => boolean,
+): NavSection[] {
+  return sections
+    .map((section) => ({
+      ...section,
+      items: filterNavItems(section.items, can),
+    }))
+    .filter((section) => section.items.length > 0);
+}
+
 export function isBottomTabPath(pathname: string, to: string) {
   if (to === "/dashboard") return pathname === "/dashboard";
   return pathname === to || pathname.startsWith(`${to}/`);
@@ -108,7 +173,10 @@ export function bottomTabActiveKey(pathname: string): string | null {
   if (isBottomTabPath(pathname, "/dashboard/waiting-room")) return "waiting";
   if (isBottomTabPath(pathname, "/dashboard/patients")) return "patients";
   if (isBottomTabPath(pathname, "/dashboard/appointments")) return "calendar";
-  return null;
+  // Dashboard is reached from the More sheet but is its own landing page, so
+  // leave the bar neutral there. Other non-tab sections stay under More.
+  if (pathname === "/dashboard" || pathname === "/dashboard/") return null;
+  return "more";
 }
 
 export function moreNavItems(
@@ -129,42 +197,79 @@ export type SectionTab = {
   label: string;
   to: string;
   permission?: Permission;
+  icon?: NavIcon;
 };
 
 export const scheduleTabs: SectionTab[] = [
-  { label: "List", to: "/dashboard/appointments" },
-  { label: "Calendar", to: "/dashboard/appointments/calendar" },
+  { label: "List", to: "/dashboard/appointments", icon: IconList },
+  {
+    label: "Calendar",
+    to: "/dashboard/appointments/calendar",
+    icon: IconCalendar,
+  },
 ];
 
 export const patientsTabs: SectionTab[] = [
-  { label: "Directory", to: "/dashboard/patients" },
+  { label: "Directory", to: "/dashboard/patients", icon: IconPatients },
 ];
 
 export const billingTabs: SectionTab[] = [
-  { label: "Invoices", to: "/dashboard/billing/invoices" },
-  { label: "Claims", to: "/dashboard/billing/claims" },
-  { label: "Eligibility", to: "/dashboard/billing/eligibility" },
-  { label: "LOA", to: "/dashboard/billing/loa" },
+  { label: "Invoices", to: "/dashboard/billing/invoices", icon: IconInvoices },
+  { label: "Claims", to: "/dashboard/billing/claims", icon: IconClaims },
+  {
+    label: "Eligibility",
+    to: "/dashboard/billing/eligibility",
+    icon: IconEligibility,
+  },
+  { label: "LOA", to: "/dashboard/billing/loa", icon: IconLoa },
 ];
 
 export const outreachTabs: SectionTab[] = [
-  { label: "Reminders", to: "/dashboard/outreach/reminders" },
+  {
+    label: "Reminders",
+    to: "/dashboard/outreach/reminders",
+    icon: IconReminders,
+  },
 ];
 
 export const documentsTabs: SectionTab[] = [
-  { label: "Generate", to: "/dashboard/documents/generate" },
-  { label: "Templates", to: "/dashboard/documents/templates" },
+  {
+    label: "Generate",
+    to: "/dashboard/documents/generate",
+    icon: IconDocuments,
+  },
+  {
+    label: "Templates",
+    to: "/dashboard/documents/templates",
+    icon: IconTemplates,
+  },
 ];
 
 export const insightsTabs: SectionTab[] = [
-  { label: "Reports", to: "/dashboard/insights/reports" },
-  { label: "Activity log", to: "/dashboard/insights/audit-log" },
+  {
+    label: "Appointments",
+    to: "/dashboard/insights/appointments",
+    icon: IconReports,
+  },
+  { label: "Revenue", to: "/dashboard/insights/revenue", icon: IconReports },
+  {
+    label: "Patient growth",
+    to: "/dashboard/insights/patient-growth",
+    icon: IconReports,
+  },
+  {
+    label: "Top diagnoses",
+    to: "/dashboard/insights/top-diagnoses",
+    icon: IconReports,
+  },
+  { label: "NPS", to: "/dashboard/insights/nps", icon: IconReports },
 ];
 
 export type SectionHub = {
-  /** Fixed page title. Matches the sidebar nav label. */
   title: string;
   tabs: SectionTab[];
+  /** Five-tab hubs switch to a section picker on phones. */
+  mobileSelect?: boolean;
 };
 
 export const scheduleHub: SectionHub = {
@@ -195,6 +300,14 @@ export const documentsHub: SectionHub = {
 export const insightsHub: SectionHub = {
   title: "Insights",
   tabs: insightsTabs,
+  mobileSelect: true,
+};
+
+export const settingsNavLeaf: NavLeaf = {
+  label: "Settings",
+  to: "/dashboard/settings",
+  icon: IconSettings,
+  permission: "settings:account",
 };
 
 const hubTabGroups: SectionTab[][] = [

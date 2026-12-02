@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft } from "lucide-react";
+import { IconChevronLeft } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import {
   patientFormSchema,
@@ -11,7 +11,7 @@ import {
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
 import { pageContainerClass } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { todayIsoManila } from "@/lib/isoDate";
@@ -62,20 +62,22 @@ export function PatientNewPage() {
     },
   });
 
+  const formId = "new-patient-form";
+
   return (
     <div className={pageContainerClass("narrow")}>
       <Link
         to="/dashboard/patients"
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft className="size-4" />
+        <IconChevronLeft className="size-4" />
         Patients
       </Link>
       <PageHeader title="New patient" />
 
       {(matches ?? []).length > 0 && (
-        <Card className="mb-4">
-          <CardContent className="pt-5 text-sm">
+        <Card className="mb-6">
+          <CardContent className="text-body-1">
             <p className="mb-2 font-medium">Possible matches</p>
             <ul className="flex flex-col gap-1">
               {matches?.map((m) => (
@@ -95,10 +97,25 @@ export function PatientNewPage() {
         </Card>
       )}
 
-      <Card>
-        <CardContent className="pt-5">
+      <Card className="overflow-hidden">
+        <CardHeader
+          divided
+          className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 !px-6 !py-3.5"
+        >
+          <CardTitle className="min-w-0">Patient details</CardTitle>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <Button variant="text" asChild>
+              <Link to="/dashboard/patients">Cancel</Link>
+            </Button>
+            <Button type="submit" form={formId} disabled={create.isPending}>
+              {create.isPending ? "Saving…" : "Save"}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
           <form
-            className="flex flex-col gap-4"
+            id={formId}
+            className="flex flex-col gap-5"
             onSubmit={form.handleSubmit((v) => create.mutate(v))}
           >
             <Field>
@@ -113,7 +130,7 @@ export function PatientNewPage() {
               </FieldError>
             </Field>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="birthdate" label="Birthdate" />
                 <DatePicker
@@ -152,7 +169,7 @@ export function PatientNewPage() {
                 {...form.register("address")}
               />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="hmo" label="HMO" />
                 <Input
@@ -171,7 +188,7 @@ export function PatientNewPage() {
               </Field>
             </div>
 
-            <label className="flex items-start gap-2.5 text-sm">
+            <label className="flex items-start gap-2.5 text-body-1">
               <Checkbox
                 className="mt-0.5"
                 onCheckedChange={(checked) =>
@@ -189,10 +206,6 @@ export function PatientNewPage() {
             {create.isError && (
               <p className="text-sm text-destructive">{create.error.message}</p>
             )}
-
-            <Button type="submit" className="w-fit" disabled={create.isPending}>
-              {create.isPending ? "Saving…" : "Save"}
-            </Button>
           </form>
         </CardContent>
       </Card>

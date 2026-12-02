@@ -1,13 +1,14 @@
+import type { ComponentType, SVGProps } from "react";
+type LucideIcon = ComponentType<SVGProps<SVGSVGElement>>;
 import * as React from "react";
 import {
-  FileSpreadsheet,
-  FileText,
-  ImagePlus,
-  Loader2,
-  Upload,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+  IconFileSpreadsheet,
+  IconFileText,
+  IconPhotoPlus,
+  IconLoader2,
+  IconUpload,
+  IconX,
+} from "@tabler/icons-react";
 import { UploadPreviewActionBar } from "@/components/ui/upload-preview-action-bar";
 import { cn } from "@/lib/utils";
 
@@ -74,7 +75,7 @@ export function ImageFileDropzone({
   uploading = false,
   disabled = false,
   emptyLabel = "Upload",
-  emptyIcon: EmptyIcon = ImagePlus,
+  emptyIcon: EmptyIcon = IconPhotoPlus,
   onFileSelect,
   onRemove,
 }: ImageDropzoneProps) {
@@ -85,7 +86,7 @@ export function ImageFileDropzone({
   return (
     <div
       className={cn(
-        "relative flex min-h-[140px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/20 transition-shadow",
+        "relative flex min-h-[140px] items-center justify-center overflow-hidden rounded-sm border border-dashed border-border bg-muted/20 transition-shadow",
         busy && !uploading && "opacity-60",
         isDragging &&
           "ring-2 ring-primary ring-offset-2 ring-offset-background",
@@ -95,7 +96,7 @@ export function ImageFileDropzone({
     >
       {uploading ? (
         <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-5 animate-spin" aria-hidden />
+          <IconLoader2 className="size-5 animate-spin" aria-hidden />
           Uploading
         </div>
       ) : hasImage ? (
@@ -180,7 +181,7 @@ export function DocumentFileDropzone({
   return (
     <div
       className={cn(
-        "relative flex min-h-[140px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/20 transition-shadow",
+        "relative flex min-h-[140px] items-center justify-center overflow-hidden rounded-sm border border-dashed border-border bg-muted/20 transition-shadow",
         hasError && "border-destructive",
         uploading && "opacity-70",
         isDragging &&
@@ -191,7 +192,7 @@ export function DocumentFileDropzone({
     >
       {uploading ? (
         <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-5 animate-spin" aria-hidden />
+          <IconLoader2 className="size-5 animate-spin" aria-hidden />
           Uploading
         </div>
       ) : hasImagePreview ? (
@@ -206,7 +207,7 @@ export function DocumentFileDropzone({
       ) : hasDocument ? (
         <>
           <div className="flex w-full flex-col items-center gap-2 px-4 py-6">
-            <FileText className="size-8 text-primary" aria-hidden />
+            <IconFileText className="size-8 text-primary" aria-hidden />
             <p className="max-w-full truncate text-sm font-medium text-foreground">
               {file?.name ?? "Document uploaded"}
             </p>
@@ -219,7 +220,7 @@ export function DocumentFileDropzone({
           className="flex min-h-[140px] w-full cursor-pointer flex-col items-center justify-center gap-2 px-4 py-6 text-center hover:bg-muted/30"
         >
           <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <ImagePlus className="size-5" aria-hidden />
+            <IconPhotoPlus className="size-5" aria-hidden />
           </span>
           <span className="text-sm font-medium text-foreground">
             {emptyLabel}
@@ -283,7 +284,7 @@ export function FileDropzone({
       />
       <div
         className={cn(
-          "relative flex min-h-[180px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/20 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 motion-reduce:transition-none",
+          "relative flex min-h-[180px] items-center justify-center overflow-hidden rounded-sm border border-dashed border-border bg-muted/20 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 motion-reduce:transition-none",
           !disabled &&
             !file &&
             "hover:border-primary/50 hover:bg-primary/[0.03]",
@@ -297,7 +298,7 @@ export function FileDropzone({
         {file ? (
           <div className="flex w-full flex-col items-center gap-2 px-4 py-8 text-center">
             <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <FileSpreadsheet className="size-5" aria-hidden />
+              <IconFileSpreadsheet className="size-5" aria-hidden />
             </span>
             <p className="max-w-full truncate text-sm font-medium text-foreground">
               {file.name}
@@ -308,7 +309,7 @@ export function FileDropzone({
             <div className="mt-1 flex gap-2">
               <label
                 htmlFor={id}
-                className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-border bg-background px-3 text-sm font-medium"
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-sm border border-border bg-background px-3 text-sm font-medium"
               >
                 Replace
               </label>
@@ -318,9 +319,9 @@ export function FileDropzone({
                   onClear();
                   if (inputRef.current) inputRef.current.value = "";
                 }}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm px-3 text-sm font-medium text-muted-foreground hover:bg-muted"
               >
-                <X className="size-4" aria-hidden />
+                <IconX className="size-4" aria-hidden />
                 Remove
               </button>
             </div>
@@ -334,7 +335,7 @@ export function FileDropzone({
             )}
           >
             <span className="flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Upload className="size-5" aria-hidden />
+              <IconUpload className="size-5" aria-hidden />
             </span>
             <span className="text-sm font-medium text-foreground">
               Drop a CSV here or browse

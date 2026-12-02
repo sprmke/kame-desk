@@ -30,8 +30,8 @@ export function PatientPortalAppShell({
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ProductMark className="size-4" />
+            <span className="flex size-8 items-center justify-center rounded-[32%]">
+              <ProductMark className="size-full" />
             </span>
             <div className="leading-tight">
               <p className="text-sm font-semibold text-foreground">

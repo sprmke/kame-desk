@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Activity, FileText } from "lucide-react";
+import { IconActivity, IconFileText } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState, SectionCard } from "@/components/EmptyState";
@@ -68,7 +68,7 @@ export function PublicReferralChartPage({ token }: { token: string }) {
             ) : (
               <SectionCard>
                 <EmptyState
-                  icon={FileText}
+                  icon={IconFileText}
                   size="sm"
                   heading="No diagnoses recorded"
                 />
@@ -81,7 +81,7 @@ export function PublicReferralChartPage({ token }: { token: string }) {
               Vitals trend
             </h2>
             {chart.data && chart.data.vitals.length > 0 ? (
-              <div className="overflow-x-auto rounded-lg border border-border">
+              <div className="overflow-x-auto rounded-sm border border-border">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                     <tr>
@@ -99,16 +99,16 @@ export function PublicReferralChartPage({ token }: { token: string }) {
                           {new Date(v.recorded_at).toLocaleDateString()}
                         </td>
                         <td className="px-3 py-2 text-foreground">
-                          {v.blood_pressure ?? "—"}
+                          {v.blood_pressure ?? "-"}
                         </td>
                         <td className="px-3 py-2 text-foreground">
-                          {v.heart_rate ?? "—"}
+                          {v.heart_rate ?? "-"}
                         </td>
                         <td className="px-3 py-2 text-foreground">
-                          {v.weight_kg ? `${v.weight_kg} kg` : "—"}
+                          {v.weight_kg ? `${v.weight_kg} kg` : "-"}
                         </td>
                         <td className="px-3 py-2 text-foreground">
-                          {v.spo2 ? `${v.spo2}%` : "—"}
+                          {v.spo2 ? `${v.spo2}%` : "-"}
                         </td>
                       </tr>
                     ))}
@@ -118,7 +118,7 @@ export function PublicReferralChartPage({ token }: { token: string }) {
             ) : (
               <SectionCard>
                 <EmptyState
-                  icon={Activity}
+                  icon={IconActivity}
                   size="sm"
                   heading="No vitals recorded"
                 />

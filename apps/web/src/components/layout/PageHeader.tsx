@@ -19,26 +19,24 @@ export function PageHeader({
   className,
 }: Props) {
   return (
-    <div className={cn("mb-4 sm:mb-6", className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
+    <div className={cn("mb-4", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           {leading}
           <div className="min-w-0">
-            <h1 className="text-xl font-semibold text-foreground sm:text-2xl">
-              {title}
-            </h1>
-            {description && (
-              <p className="mt-1 text-sm text-muted-foreground">
+            <h1 className="text-h4 text-heading">{title}</h1>
+            {description ? (
+              <p className="mt-1 text-body-1 text-muted-foreground">
                 {description}
               </p>
-            )}
+            ) : null}
           </div>
         </div>
-        {actions && (
-          <div className="flex flex-wrap items-center gap-2">{actions}</div>
-        )}
+        {actions ? (
+          <div className="flex flex-wrap items-center gap-3">{actions}</div>
+        ) : null}
       </div>
-      {subNav && <div className="mt-4">{subNav}</div>}
+      {subNav ? <div className="mt-3">{subNav}</div> : null}
     </div>
   );
 }

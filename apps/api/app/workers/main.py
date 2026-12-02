@@ -83,3 +83,9 @@ class WorkerSettings:
         cron(fail_stale_transcriptions_job, minute={0, 15, 30, 45}),
         cron(purge_old_notifications_job, hour=4, minute=0),
     ]
+
+
+if __name__ == "__main__":
+    from arq import run_worker
+
+    run_worker(WorkerSettings)

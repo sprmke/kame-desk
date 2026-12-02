@@ -4,7 +4,7 @@ import { api } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { StatusChip } from "@/components/StatusIndicator";
 import {
   Select,
   SelectContent,
@@ -12,15 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const STATUS_VARIANT: Record<
-  string,
-  "default" | "brand" | "success" | "warning" | "error" | "info"
-> = {
-  active: "success",
-  cancelled: "default",
-  expired: "warning",
-};
 
 export function PatientMembershipCard({ patientId }: { patientId: string }) {
   const clinicId = getClinicId()!;
@@ -55,7 +46,7 @@ export function PatientMembershipCard({ patientId }: { patientId: string }) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader divided>
         <CardTitle>Membership</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -70,12 +61,7 @@ export function PatientMembershipCard({ patientId }: { patientId: string }) {
                   renews {membership.current_period_end}
                 </span>
               </div>
-              <Badge
-                variant={STATUS_VARIANT[membership.status] ?? "default"}
-                className="capitalize"
-              >
-                {membership.status}
-              </Badge>
+              <StatusChip status={membership.status} />
             </div>
             {Object.keys(membership.usage_this_period).length > 0 && (
               <p className="text-sm text-muted-foreground">

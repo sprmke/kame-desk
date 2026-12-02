@@ -6,7 +6,7 @@
 
 - Owner/admin toggle `ai_assistant_enabled` for the active clinic.
 - Per-tool switches write `clinics.assistant_disabled_tools`.
-- Usage (30 days) is a settings row, not a card.
+- Usage (30 days) is its own titled settings card.
 - Platform kill switch: env `PLATFORM_AI_ASSISTANT_ENABLED`, overridden by `platform_feature_flags.ai_assistant` when that row exists.
 
 ## Save paths

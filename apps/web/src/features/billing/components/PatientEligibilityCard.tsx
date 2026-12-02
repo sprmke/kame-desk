@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck } from "lucide-react";
 import { api, type PayerType } from "@/lib/apiClient";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/EmptyState";
+import { StatusChip } from "@/components/StatusIndicator";
 import { Field } from "@/components/forms/Field";
 import { FieldLabel } from "@/components/forms/FieldLabel";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import {
   Select,
   SelectContent,
@@ -50,44 +49,34 @@ export function PatientEligibilityCard({ patientId }: { patientId: string }) {
   });
 
   const latest = data?.items[0];
+  const canRequest = Boolean(payerName.trim());
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>HMO / PhilHealth eligibility</CardTitle>
+      <CardHeader divided>
+        <CardTitle>Eligibility</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex flex-col gap-4">
         {latest ? (
-          <div className="flex items-center justify-between text-sm">
-            <div>
-              <span className="font-medium text-foreground">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-body-1 font-medium text-heading">
                 {latest.payer_name}
-              </span>
-              <span className="text-muted-foreground">
-                {" "}
-                ({latest.payer_type})
-              </span>
-              {latest.verified_amount ? (
-                <div className="text-muted-foreground">
-                  Verified PHP {latest.verified_amount}
-                </div>
-              ) : null}
+              </p>
+              <p className="text-body-2 text-muted-foreground">
+                {formatStatusLabel(latest.payer_type)}
+                {latest.verified_amount
+                  ? ` · PHP ${latest.verified_amount}`
+                  : ""}
+              </p>
             </div>
-            <Badge
-              variant={latest.status === "verified" ? "default" : "outline"}
-            >
-              {latest.status}
-            </Badge>
+            <StatusChip status={latest.status} />
           </div>
         ) : (
-          <EmptyState
-            icon={ShieldCheck}
-            heading="No eligibility check on file"
-            size="sm"
-          />
+          <p className="text-body-2 text-muted-foreground">No check on file</p>
         )}
 
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="flex flex-col gap-3">
           <Field>
             <FieldLabel htmlFor="patient-elig-payer" label="Payer" />
             <Input
@@ -124,15 +113,16 @@ export function PatientEligibilityCard({ patientId }: { patientId: string }) {
               placeholder={FORM_PLACEHOLDERS.memberId}
             />
           </Field>
+          <Button
+            type="button"
+            size="sm"
+            className="w-full"
+            disabled={create.isPending || !canRequest}
+            onClick={() => create.mutate()}
+          >
+            {create.isPending ? "Requesting…" : "Request check"}
+          </Button>
         </div>
-        <Button
-          type="button"
-          className="w-fit"
-          disabled={create.isPending || !payerName.trim()}
-          onClick={() => create.mutate()}
-        >
-          Request check
-        </Button>
       </CardContent>
     </Card>
   );

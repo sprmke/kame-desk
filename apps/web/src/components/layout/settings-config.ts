@@ -1,20 +1,21 @@
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
 import {
-  Bell,
-  Building2,
-  CircleUser,
-  FileText,
-  MessageSquare,
-  UserCog,
-  UserRound,
-  Wallet,
-} from "lucide-react";
+  IconBell,
+  IconBuildingHospital,
+  IconFileText,
+  IconMessage,
+  IconUser,
+  IconUserCog,
+  IconWallet,
+} from "@tabler/icons-react";
 import type { Permission } from "@/lib/rbac";
+
+type SettingsIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 export type SettingsItem = {
   label: string;
   to: string;
-  icon: LucideIcon;
+  icon: SettingsIcon;
   permission: Permission;
 };
 
@@ -30,13 +31,13 @@ export const settingsGroups: SettingsGroup[] = [
       {
         label: "Account",
         to: "/dashboard/settings/account",
-        icon: CircleUser,
+        icon: IconUser,
         permission: "settings:account",
       },
       {
         label: "Doctor profile",
         to: "/dashboard/settings/doctor",
-        icon: UserRound,
+        icon: IconUser,
         permission: "settings:doctor",
       },
     ],
@@ -45,45 +46,45 @@ export const settingsGroups: SettingsGroup[] = [
     label: "Clinic",
     items: [
       {
-        label: "Details",
+        label: "Clinic details",
         to: "/dashboard/settings/clinic/details",
-        icon: Building2,
+        icon: IconBuildingHospital,
         permission: "settings:clinic",
       },
       {
         label: "Hours and holidays",
         to: "/dashboard/settings/clinic/hours",
-        icon: Building2,
+        icon: IconBuildingHospital,
         permission: "settings:clinic",
       },
       {
         label: "Branding",
         to: "/dashboard/settings/clinic/branding",
-        icon: Building2,
+        icon: IconBuildingHospital,
         permission: "settings:clinic",
       },
       {
         label: "Receipts",
         to: "/dashboard/settings/clinic/compliance",
-        icon: Building2,
+        icon: IconBuildingHospital,
         permission: "settings:clinic",
       },
       {
         label: "Services and fees",
         to: "/dashboard/settings/services",
-        icon: Wallet,
+        icon: IconWallet,
         permission: "settings:services",
       },
       {
         label: "Payers",
         to: "/dashboard/settings/payers",
-        icon: Wallet,
+        icon: IconWallet,
         permission: "billing:view",
       },
       {
         label: "Document templates",
         to: "/dashboard/settings/document-templates",
-        icon: FileText,
+        icon: IconFileText,
         permission: "settings:templates",
       },
     ],
@@ -94,7 +95,7 @@ export const settingsGroups: SettingsGroup[] = [
       {
         label: "Members",
         to: "/dashboard/settings/team",
-        icon: UserCog,
+        icon: IconUserCog,
         permission: "settings:team",
       },
     ],
@@ -105,13 +106,13 @@ export const settingsGroups: SettingsGroup[] = [
       {
         label: "Notifications",
         to: "/dashboard/settings/notifications",
-        icon: Bell,
+        icon: IconBell,
         permission: "settings:notifications",
       },
       {
         label: "Assistant",
         to: "/dashboard/settings/assistant",
-        icon: MessageSquare,
+        icon: IconMessage,
         permission: "settings:assistant",
       },
     ],
@@ -122,7 +123,7 @@ export const settingsGroups: SettingsGroup[] = [
       {
         label: "Billing plan",
         to: "/dashboard/settings/plan",
-        icon: Wallet,
+        icon: IconWallet,
         permission: "settings:plan",
       },
     ],

@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getClinicId } from "@/lib/auth";
 import { api } from "@/lib/apiClient";
-import { PageHeader } from "@/components/layout/PageHeader";
 import {
   SettingsRow,
   SettingsSection,
@@ -42,8 +41,11 @@ export function AssistantSettingsPage() {
   if (!clinicId) {
     return (
       <div className="w-full">
-        <PageHeader title="Assistant" />
-        <p className="text-sm text-muted-foreground">Select a clinic first.</p>
+        <SettingsSection title="Assistant" divided={false}>
+          <p className="text-sm text-muted-foreground">
+            Select a clinic first.
+          </p>
+        </SettingsSection>
       </div>
     );
   }
@@ -52,11 +54,12 @@ export function AssistantSettingsPage() {
 
   return (
     <div className="w-full">
-      <PageHeader title="Assistant" />
       {isLoading || !clinic ? (
-        <AssistantSettingsSkeleton />
+        <SettingsSection title="Assistant" divided={false}>
+          <AssistantSettingsSkeleton />
+        </SettingsSection>
       ) : (
-        <SettingsSection>
+        <SettingsSection title="Assistant">
           <SettingsRow label="Enable clinic assistant">
             <Switch
               id="assistant-enabled"

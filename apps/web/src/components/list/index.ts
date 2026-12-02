@@ -1,4 +1,5 @@
 export { ManagedList } from "@/components/list/ManagedList";
+export { ListPageCard } from "@/components/list/ListPageCard";
 export { ListSearchField } from "@/components/list/ListSearchField";
 export { ListPagination } from "@/components/list/ListPagination";
 export { ListPerPageSelect } from "@/components/list/ListPerPageSelect";

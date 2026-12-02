@@ -3,14 +3,17 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import {
-  ChevronLeft,
-  FileText,
-  HeartPulse,
-  History,
-  Inbox,
-  Pill,
-  Receipt,
-} from "lucide-react";
+  IconAlertTriangle,
+  IconCalendarPlus,
+  IconChevronLeft,
+  IconDotsVertical,
+  IconFileText,
+  IconHeartbeat,
+  IconHistory,
+  IconInbox,
+  IconPill,
+  IconReceipt,
+} from "@tabler/icons-react";
 import { ActivityTrail } from "@/features/audit-log/components/ActivityTrail";
 import { PatientEligibilityCard } from "@/features/billing/components/PatientEligibilityCard";
 import { PatientMembershipCard } from "@/features/billing/components/PatientMembershipCard";
@@ -19,14 +22,37 @@ import type { MedicalInfo } from "@/lib/apiClient";
 import { PatientChartList } from "@/features/patients/components/PatientChartList";
 import { useSession } from "@/hooks/useSession";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 import { InitialsAvatar } from "@/components/PersonIdentity";
 import { pageContainerClass } from "@/components/layout/PageContainer";
+import { DetailSection } from "@/components/layout/DetailSection";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Button } from "@/components/ui/button";
+import { DetailTemplate } from "@/components/layout/templates";
+import { Alert } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useIsBelowLg } from "@/hooks/useMediaQuery";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Chip } from "@/components/ui/chip";
 import { PatientDetailSkeleton } from "@/components/skeletons/PageSkeletons";
 import { Input } from "@/components/ui/input";
-import { EmptyState, SectionCard } from "@/components/EmptyState";
+import { EmptyState } from "@/components/EmptyState";
 import { Field } from "@/components/forms/Field";
 import { FieldLabel } from "@/components/forms/FieldLabel";
 import { PatientDetailSubNav } from "@/features/patients/components/PatientDetailSubNav";
@@ -64,6 +90,7 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
   const { can } = useSession();
   const canMerge = can("patients:merge");
   const canReadSoap = can("soap:read");
+  const isBelowLg = useIsBelowLg();
 
   const { data: patient, isLoading } = useQuery({
     queryKey: ["patient", patientId],
@@ -143,6 +170,7 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
   const [condition, setCondition] = useState("");
   const [vaccine, setVaccine] = useState("");
   const [mergeSource, setMergeSource] = useState("");
+  const [mergeConfirmOpen, setMergeConfirmOpen] = useState(false);
   const [hmo, setHmo] = useState("");
   const [memberId, setMemberId] = useState("");
   const [contact, setContact] = useState("");
@@ -235,7 +263,6 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
     .map((entry) => entry.substance)
     .filter(Boolean);
   const identityMeta = [
-    `#${patient.patient_number}`,
     allergyNames.length
       ? `Allergies: ${allergyNames.join(", ")}`
       : "No allergies on file",
@@ -250,12 +277,12 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
     ...(prescriptions?.items ?? []).map((rx) => ({
       id: `rx-${rx.id}`,
       at: rx.created_at,
-      label: `Rx · ${rx.status}`,
+      label: `Rx · ${formatStatusLabel(rx.status)}`,
     })),
     ...(invoices?.items ?? []).map((inv) => ({
       id: `inv-${inv.id}`,
       at: inv.created_at,
-      label: `Invoice · ${inv.invoice_number ?? inv.status}`,
+      label: `Invoice · ${inv.invoice_number ?? formatStatusLabel(inv.status)}`,
     })),
     ...(documents?.items ?? []).map((doc) => ({
       id: `doc-${doc.id}`,
@@ -270,75 +297,170 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
         to="/dashboard/patients"
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft className="size-4" />
+        <IconChevronLeft className="size-4" />
         Patients
       </Link>
 
       <PageHeader
         title={patient.full_name}
-        description={identityMeta}
         leading={
           <InitialsAvatar
             name={patient.full_name}
             seed={String(patient.patient_number)}
-            className="size-10 text-sm"
+            className="size-11 text-sm lg:hidden"
           />
         }
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <Link
-                to="/dashboard/patients/$patientId/documents/new"
-                params={{ patientId }}
-              >
-                <FileText className="size-4" />
-                Document
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link
-                to="/dashboard/patients/$patientId/invoices/new"
-                params={{ patientId }}
-              >
-                <Receipt className="size-4" />
-                Invoice
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link
-                to="/dashboard/patients/$patientId/prescriptions/new"
-                params={{ patientId }}
-              >
-                <Pill className="size-4" />
-                Rx
-              </Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link to="/dashboard/appointments/new" search={{ patientId }}>
-                Book
-              </Link>
-            </Button>
-          </>
+          isBelowLg ? (
+            <>
+              <Button asChild>
+                <Link to="/dashboard/appointments/new" search={{ patientId }}>
+                  <IconCalendarPlus className="size-4" />
+                  Book
+                </Link>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label="More patient actions"
+                  >
+                    <IconDotsVertical className="size-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem asChild>
+                    <Link
+                      to="/dashboard/patients/$patientId/documents/new"
+                      params={{ patientId }}
+                    >
+                      <IconFileText />
+                      Document
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link
+                      to="/dashboard/patients/$patientId/invoices/new"
+                      params={{ patientId }}
+                    >
+                      <IconReceipt />
+                      Invoice
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link
+                      to="/dashboard/patients/$patientId/prescriptions/new"
+                      params={{ patientId }}
+                    >
+                      <IconPill />
+                      Prescription
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="outline">
+                <Link
+                  to="/dashboard/patients/$patientId/documents/new"
+                  params={{ patientId }}
+                >
+                  <IconFileText className="size-4" />
+                  Document
+                </Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link
+                  to="/dashboard/patients/$patientId/invoices/new"
+                  params={{ patientId }}
+                >
+                  <IconReceipt className="size-4" />
+                  Invoice
+                </Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link
+                  to="/dashboard/patients/$patientId/prescriptions/new"
+                  params={{ patientId }}
+                >
+                  <IconPill className="size-4" />
+                  Rx
+                </Link>
+              </Button>
+              <Button asChild>
+                <Link to="/dashboard/appointments/new" search={{ patientId }}>
+                  <IconCalendarPlus className="size-4" />
+                  Book
+                </Link>
+              </Button>
+            </>
+          )
         }
         subNav={<PatientDetailSubNav patientId={patientId} />}
       />
 
-      {section === "records" ? (
-        <div className="flex flex-col gap-8">
-          <section>
-            <h2 className="mb-2 text-sm font-semibold text-foreground">
-              Charts
-            </h2>
-            <PatientChartList
-              charts={canReadSoap ? (charts?.items ?? []) : []}
-              canReadSoap={canReadSoap}
-            />
-          </section>
-          <section>
-            <h2 className="mb-2 text-sm font-semibold text-foreground">Labs</h2>
-            <div className="flex flex-col gap-4">
+      {allergyNames.length > 0 ? (
+        <Alert
+          tone="error"
+          icon={<IconAlertTriangle aria-hidden />}
+          title="Allergies"
+          className="mb-6"
+        >
+          {allergyNames.join(", ")}
+        </Alert>
+      ) : null}
+
+      <DetailTemplate
+        profile={
+          <div className="flex flex-col gap-6">
+            <Card>
+              <CardContent className="flex flex-col items-center gap-3 py-6 text-center">
+                <InitialsAvatar
+                  name={patient.full_name}
+                  seed={String(patient.patient_number)}
+                  className="size-16 text-lg"
+                />
+                <div>
+                  <p className="text-h5 text-heading">{patient.full_name}</p>
+                  <p className="mt-1 text-body-2 text-muted-foreground">
+                    {identityMeta}
+                  </p>
+                </div>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Chip tone="secondary" size="sm" className="font-mono">
+                    #{patient.patient_number}
+                  </Chip>
+                  {patient.sex ? (
+                    <Chip tone="primary" size="sm" dot>
+                      {patient.sex}
+                    </Chip>
+                  ) : null}
+                </div>
+              </CardContent>
+            </Card>
+            {section === "overview" ? (
+              <>
+                <PatientMembershipCard patientId={patientId} />
+                <PatientEligibilityCard patientId={patientId} />
+              </>
+            ) : null}
+          </div>
+        }
+      >
+        {section === "records" ? (
+          <div className="flex flex-col gap-6">
+            <DetailSection title="Charts" contentClassName="!p-0 gap-0">
+              <PatientChartList
+                charts={canReadSoap ? (charts?.items ?? []) : []}
+                canReadSoap={canReadSoap}
+              />
+            </DetailSection>
+            <DetailSection title="Labs">
               <form
-                className="flex flex-col gap-2 sm:flex-row sm:items-end"
+                className="flex flex-col gap-3 sm:flex-row sm:items-end"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!orderName.trim()) return;
@@ -371,190 +493,188 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
                 </Field>
                 <Button
                   type="submit"
+                  variant="outline"
+                  className="shrink-0"
                   disabled={createOrder.isPending || !orderName.trim()}
                 >
                   Add
                 </Button>
               </form>
               {(orders ?? []).length === 0 ? (
-                <SectionCard>
-                  <EmptyState icon={Inbox} heading="No labs yet" size="sm" />
-                </SectionCard>
+                <EmptyState
+                  icon={IconInbox}
+                  heading="No labs yet"
+                  size="sm"
+                  className="py-6"
+                />
               ) : (
-                <SectionCard>
-                  <ul className="flex flex-col divide-y divide-border text-sm">
-                    {orders?.map((order) => (
-                      <li
-                        key={order.id}
-                        className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <span className="font-medium text-foreground">
-                              {order.name}
-                            </span>
-                            <span className="text-muted-foreground">
-                              {" "}
-                              · {order.order_type}
-                            </span>
-                          </div>
-                          <Select
-                            value={order.status}
-                            onValueChange={(status) =>
-                              patchOrder.mutate({
-                                orderId: order.id,
-                                status,
-                              })
-                            }
-                          >
-                            <SelectTrigger
-                              size="sm"
-                              className="w-[140px]"
-                              aria-label={`Status for ${order.name}`}
-                            >
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="ordered">Ordered</SelectItem>
-                              <SelectItem value="in_progress">
-                                In progress
-                              </SelectItem>
-                              <SelectItem value="resulted">Resulted</SelectItem>
-                              <SelectItem value="cancelled">
-                                Cancelled
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
+                <ul className="flex flex-col divide-y divide-border">
+                  {orders?.map((order) => (
+                    <li
+                      key={order.id}
+                      className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="font-medium text-heading">
+                            {order.name}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {" "}
+                            · {formatStatusLabel(order.order_type)}
+                          </span>
                         </div>
-                        <Input
-                          defaultValue={order.result_summary ?? ""}
-                          placeholder="Result"
-                          aria-label={`Result for ${order.name}`}
-                          onBlur={(e) => {
-                            const value = e.target.value.trim();
-                            if (value === (order.result_summary ?? "")) return;
+                        <Select
+                          value={order.status}
+                          onValueChange={(status) =>
                             patchOrder.mutate({
                               orderId: order.id,
-                              result_summary: value,
-                            });
-                          }}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </SectionCard>
+                              status,
+                            })
+                          }
+                        >
+                          <SelectTrigger
+                            size="sm"
+                            className="w-[140px]"
+                            aria-label={`Status for ${order.name}`}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="ordered">Ordered</SelectItem>
+                            <SelectItem value="in_progress">
+                              In progress
+                            </SelectItem>
+                            <SelectItem value="resulted">Resulted</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <Input
+                        defaultValue={order.result_summary ?? ""}
+                        placeholder="Result"
+                        aria-label={`Result for ${order.name}`}
+                        onBlur={(e) => {
+                          const value = e.target.value.trim();
+                          if (value === (order.result_summary ?? "")) return;
+                          patchOrder.mutate({
+                            orderId: order.id,
+                            result_summary: value,
+                          });
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ul>
               )}
-            </div>
-          </section>
-          <section>
-            <h2 className="mb-2 text-sm font-semibold text-foreground">
-              Files
-            </h2>
-            <SectionCard>
+            </DetailSection>
+            <DetailSection title="Files">
               {(files ?? []).length === 0 ? (
-                <EmptyState icon={FileText} heading="No files yet" size="sm" />
+                <EmptyState
+                  icon={IconFileText}
+                  heading="No files yet"
+                  size="sm"
+                  className="py-6"
+                />
               ) : (
-                <ul className="flex flex-col divide-y divide-border text-sm">
+                <ul className="flex flex-col divide-y divide-border">
                   {files?.map((f) => (
                     <li
                       key={f.id}
                       className="flex min-h-11 items-center justify-between py-2 first:pt-0 last:pb-0"
                     >
-                      <span className="text-foreground">{f.file_type}</span>
-                      {f.download_url && (
+                      <span className="text-heading">{f.file_type}</span>
+                      {f.download_url ? (
                         <a
-                          className="font-medium text-primary hover:underline"
+                          className="font-medium text-[var(--primary-strong)] hover:underline"
                           href={f.download_url}
                           target="_blank"
                           rel="noreferrer"
                         >
                           Open
                         </a>
-                      )}
+                      ) : null}
                     </li>
                   ))}
                 </ul>
               )}
-            </SectionCard>
-          </section>
-        </div>
-      ) : null}
+            </DetailSection>
+          </div>
+        ) : null}
 
-      {section === "overview" ? (
-        <div className="flex flex-col gap-4">
-          <section className="mb-8">
-            <h2 className="mb-2 text-sm font-semibold text-foreground">
-              Demographics
-            </h2>
-            <div>
-              <form
-                className="grid gap-3 sm:grid-cols-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  saveDemo.mutate();
-                }}
+        {section === "overview" ? (
+          <div className="flex flex-col gap-6">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveDemo.mutate();
+              }}
+            >
+              <DetailSection
+                title="Demographics"
+                footer={
+                  <Button type="submit" disabled={saveDemo.isPending}>
+                    {saveDemo.isPending ? "Saving…" : "Save"}
+                  </Button>
+                }
               >
-                <Field>
-                  <FieldLabel htmlFor="demo-contact" label="Contact" />
-                  <Input
-                    id="demo-contact"
-                    value={contact}
-                    onChange={(e) => setContact(e.target.value)}
-                    placeholder={FORM_PLACEHOLDERS.phone}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="demo-email" label="Email" />
-                  <Input id="demo-email" value={patient.email ?? ""} disabled />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="demo-hmo" label="HMO" />
-                  <Input
-                    id="demo-hmo"
-                    value={hmo}
-                    onChange={(e) => setHmo(e.target.value)}
-                    placeholder={FORM_PLACEHOLDERS.hmo}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="demo-member" label="Member ID" />
-                  <Input
-                    id="demo-member"
-                    value={memberId}
-                    onChange={(e) => setMemberId(e.target.value)}
-                    placeholder={FORM_PLACEHOLDERS.memberId}
-                  />
-                </Field>
-                <label className="col-span-full flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={remindersOptedOut}
-                    onCheckedChange={(v) => setRemindersOptedOut(v === true)}
-                  />
-                  Opt out of reminders
-                </label>
-                <Button
-                  type="submit"
-                  variant="outline"
-                  size="sm"
-                  className="w-fit"
-                  disabled={saveDemo.isPending}
-                >
-                  {saveDemo.isPending ? "Saving…" : "Save"}
-                </Button>
-              </form>
-            </div>
-          </section>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="demo-contact" label="Contact" />
+                    <Input
+                      id="demo-contact"
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      placeholder={FORM_PLACEHOLDERS.phone}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="demo-email" label="Email" />
+                    <Input
+                      id="demo-email"
+                      value={patient.email ?? ""}
+                      disabled
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="demo-hmo" label="HMO" />
+                    <Input
+                      id="demo-hmo"
+                      value={hmo}
+                      onChange={(e) => setHmo(e.target.value)}
+                      placeholder={FORM_PLACEHOLDERS.hmo}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="demo-member" label="Member ID" />
+                    <Input
+                      id="demo-member"
+                      value={memberId}
+                      onChange={(e) => setMemberId(e.target.value)}
+                      placeholder={FORM_PLACEHOLDERS.memberId}
+                    />
+                  </Field>
+                  <label className="col-span-full flex items-center gap-2 text-body-2 text-heading">
+                    <Checkbox
+                      checked={remindersOptedOut}
+                      onCheckedChange={(v) => setRemindersOptedOut(v === true)}
+                    />
+                    Opt out of reminders
+                  </label>
+                </div>
+              </DetailSection>
+            </form>
 
-          <section className="mb-8">
-            <h2 className="mb-2 text-sm font-semibold text-foreground">
-              Medical info
-            </h2>
-            <div>
-              <form
-                className="flex flex-col gap-3"
-                onSubmit={medForm.handleSubmit((v) => saveMedical.mutate(v))}
+            <form onSubmit={medForm.handleSubmit((v) => saveMedical.mutate(v))}>
+              <DetailSection
+                title="Medical info"
+                footer={
+                  <Button type="submit" disabled={saveMedical.isPending}>
+                    {saveMedical.isPending ? "Saving…" : "Save"}
+                  </Button>
+                }
               >
-                <label className="flex items-center gap-2 text-sm text-foreground">
+                <label className="flex items-center gap-2 text-body-2 text-heading">
                   <Checkbox
                     checked={medForm.watch("allergies_reviewed")}
                     onCheckedChange={(checked) =>
@@ -563,210 +683,165 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
                   />
                   Allergies reviewed
                 </label>
-                <div className="flex flex-col gap-1.5">
-                  <FieldLabel label="Allergies" />
-                  <div className="flex flex-wrap gap-1">
-                    {medForm.watch("allergies").map((a, i) => (
-                      <Button
-                        key={`${a.substance}-${i}`}
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          medForm.setValue(
-                            "allergies",
-                            medForm
-                              .getValues("allergies")
-                              .filter((_, idx) => idx !== i),
-                          )
-                        }
-                      >
-                        {a.substance}
-                      </Button>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <Input
-                      value={allergy}
-                      onChange={(e) => setAllergy(e.target.value)}
-                      placeholder="Substance"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
+
+                {(
+                  [
+                    {
+                      key: "allergies",
+                      label: "Allergies",
+                      placeholder: "Substance",
+                      value: allergy,
+                      setValue: setAllergy,
+                      tags: medForm.watch("allergies").map((a) => a.substance),
+                      onRemove: (i: number) =>
+                        medForm.setValue(
+                          "allergies",
+                          medForm
+                            .getValues("allergies")
+                            .filter((_, idx) => idx !== i),
+                        ),
+                      onAdd: () => {
                         if (!allergy.trim()) return;
                         medForm.setValue("allergies", [
                           ...medForm.getValues("allergies"),
                           { substance: allergy.trim() },
                         ]);
                         setAllergy("");
-                      }}
-                    >
-                      Add
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <FieldLabel label="Medications" />
-                  <div className="flex flex-wrap gap-1">
-                    {medForm.watch("current_medications").map((m, i) => (
-                      <Button
-                        key={`${m.name}-${i}`}
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          medForm.setValue(
-                            "current_medications",
-                            medForm
-                              .getValues("current_medications")
-                              .filter((_, idx) => idx !== i),
-                          )
-                        }
-                      >
-                        {m.name}
-                      </Button>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <Input
-                      value={medication}
-                      onChange={(e) => setMedication(e.target.value)}
-                      placeholder={FORM_PLACEHOLDERS.drugName}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
+                      },
+                    },
+                    {
+                      key: "medications",
+                      label: "Medications",
+                      placeholder: FORM_PLACEHOLDERS.drugName,
+                      value: medication,
+                      setValue: setMedication,
+                      tags: medForm
+                        .watch("current_medications")
+                        .map((m) => m.name),
+                      onRemove: (i: number) =>
+                        medForm.setValue(
+                          "current_medications",
+                          medForm
+                            .getValues("current_medications")
+                            .filter((_, idx) => idx !== i),
+                        ),
+                      onAdd: () => {
                         if (!medication.trim()) return;
                         medForm.setValue("current_medications", [
                           ...medForm.getValues("current_medications"),
                           { name: medication.trim() },
                         ]);
                         setMedication("");
-                      }}
-                    >
-                      Add
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <FieldLabel label="Conditions" />
-                  <div className="flex flex-wrap gap-1">
-                    {medForm.watch("chronic_conditions").map((c) => (
-                      <Button
-                        key={c}
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          medForm.setValue(
-                            "chronic_conditions",
-                            medForm
-                              .getValues("chronic_conditions")
-                              .filter((x) => x !== c),
-                          )
-                        }
-                      >
-                        {c}
-                      </Button>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <Input
-                      value={condition}
-                      onChange={(e) => setCondition(e.target.value)}
-                      placeholder={FORM_PLACEHOLDERS.condition}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
+                      },
+                    },
+                    {
+                      key: "conditions",
+                      label: "Conditions",
+                      placeholder: FORM_PLACEHOLDERS.condition,
+                      value: condition,
+                      setValue: setCondition,
+                      tags: medForm.watch("chronic_conditions"),
+                      onRemove: (i: number) =>
+                        medForm.setValue(
+                          "chronic_conditions",
+                          medForm
+                            .getValues("chronic_conditions")
+                            .filter((_, idx) => idx !== i),
+                        ),
+                      onAdd: () => {
                         if (!condition.trim()) return;
                         medForm.setValue("chronic_conditions", [
                           ...medForm.getValues("chronic_conditions"),
                           condition.trim(),
                         ]);
                         setCondition("");
-                      }}
-                    >
-                      Add
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <FieldLabel label="Vaccines" />
-                  <div className="flex flex-wrap gap-1">
-                    {medForm.watch("vaccination_history").map((v) => (
-                      <Button
-                        key={v}
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          medForm.setValue(
-                            "vaccination_history",
-                            medForm
-                              .getValues("vaccination_history")
-                              .filter((x) => x !== v),
-                          )
-                        }
-                      >
-                        {v}
-                      </Button>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <Input
-                      value={vaccine}
-                      onChange={(e) => setVaccine(e.target.value)}
-                      placeholder={FORM_PLACEHOLDERS.vaccine}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
+                      },
+                    },
+                    {
+                      key: "vaccines",
+                      label: "Vaccines",
+                      placeholder: FORM_PLACEHOLDERS.vaccine,
+                      value: vaccine,
+                      setValue: setVaccine,
+                      tags: medForm.watch("vaccination_history"),
+                      onRemove: (i: number) =>
+                        medForm.setValue(
+                          "vaccination_history",
+                          medForm
+                            .getValues("vaccination_history")
+                            .filter((_, idx) => idx !== i),
+                        ),
+                      onAdd: () => {
                         if (!vaccine.trim()) return;
                         medForm.setValue("vaccination_history", [
                           ...medForm.getValues("vaccination_history"),
                           vaccine.trim(),
                         ]);
                         setVaccine("");
-                      }}
-                    >
-                      Add
-                    </Button>
+                      },
+                    },
+                  ] as const
+                ).map((row) => (
+                  <div key={row.key} className="flex flex-col gap-1.5">
+                    <FieldLabel label={row.label} />
+                    {row.tags.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {row.tags.map((tag, i) => (
+                          <button
+                            key={`${tag}-${i}`}
+                            type="button"
+                            onClick={() => row.onRemove(i)}
+                            aria-label={`Remove ${tag}`}
+                          >
+                            <Chip tone="secondary" size="sm">
+                              {tag}
+                            </Chip>
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                    <div className="flex gap-2">
+                      <Input
+                        className="min-w-0 flex-1"
+                        value={row.value}
+                        onChange={(e) => row.setValue(e.target.value)}
+                        placeholder={row.placeholder}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            row.onAdd();
+                          }
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="shrink-0"
+                        onClick={row.onAdd}
+                      >
+                        Add
+                      </Button>
+                    </div>
                   </div>
-                </div>
-                <Button
-                  type="submit"
-                  variant="outline"
-                  size="sm"
-                  className="w-fit"
-                  disabled={saveMedical.isPending}
-                >
-                  {saveMedical.isPending ? "Saving…" : "Save medical info"}
-                </Button>
-              </form>
-            </div>
-          </section>
+                ))}
+              </DetailSection>
+            </form>
 
-          <section className="mb-8">
-            <h2 className="mb-2 text-sm font-semibold text-foreground">
-              Vitals
-            </h2>
-            <SectionCard>
+            <DetailSection title="Vitals">
               {(vitals ?? []).length === 0 ? (
                 <EmptyState
-                  icon={HeartPulse}
+                  icon={IconHeartbeat}
                   heading="No vitals recorded"
                   size="sm"
+                  className="py-6"
                 />
               ) : (
-                <ul className="flex flex-col divide-y divide-border text-sm">
+                <ul className="flex flex-col divide-y divide-border">
                   {vitals?.map((v) => (
-                    <li key={v.id} className="py-2 first:pt-0 last:pb-0">
+                    <li
+                      key={v.id}
+                      className="py-3 text-body-1 text-heading first:pt-0 last:pb-0"
+                    >
                       {new Date(v.recorded_at).toLocaleString("en-PH", {
                         timeZone: "Asia/Manila",
                       })}
@@ -776,126 +851,171 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
                   ))}
                 </ul>
               )}
-            </SectionCard>
-          </section>
+            </DetailSection>
 
-          {canMerge && (
-            <section className="mb-8">
-              <h2 className="mb-2 text-sm font-semibold text-foreground">
-                Merge duplicate
-              </h2>
-              <div className="flex flex-col gap-3">
-                <Field>
-                  <FieldLabel
-                    htmlFor="merge-source"
-                    label="Source patient ID"
-                  />
-                  <Input
-                    id="merge-source"
-                    value={mergeSource}
-                    onChange={(e) => setMergeSource(e.target.value)}
-                    placeholder={FORM_PLACEHOLDERS.mergePatientId}
-                  />
-                </Field>
-                {merge.isError && (
-                  <p className="text-sm text-destructive">
-                    {merge.error.message}
-                  </p>
-                )}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="w-fit"
-                  disabled={!mergeSource || merge.isPending}
-                  onClick={() => merge.mutate()}
-                >
-                  {merge.isPending ? "Merging…" : "Merge into this chart"}
-                </Button>
-              </div>
-            </section>
-          )}
-        </div>
-      ) : null}
-
-      {section === "timeline" ? (
-        <SectionCard>
-          {timeline.length === 0 ? (
-            <EmptyState icon={History} heading="No events yet" size="sm" />
-          ) : (
-            <ul className="flex flex-col divide-y divide-border text-sm">
-              {timeline.map((event) => (
-                <li
-                  key={event.id}
-                  className="flex flex-wrap justify-between gap-2 py-2 first:pt-0 last:pb-0"
-                >
-                  <span className="text-foreground">{event.label}</span>
-                  <span className="text-muted-foreground">
-                    {new Date(event.at).toLocaleString("en-PH", {
-                      timeZone: "Asia/Manila",
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
-      ) : null}
-
-      {section === "prescriptions" ? (
-        <section className="mb-8">
-          <h2 className="mb-2 text-sm font-semibold text-foreground">
-            Prescriptions
-          </h2>
-          <SectionCard>
-            {(prescriptions?.items ?? []).length === 0 ? (
-              <EmptyState
-                icon={Pill}
-                heading="No prescriptions yet"
-                size="sm"
-                action={
-                  <Button asChild size="sm">
-                    <Link
-                      to="/dashboard/patients/$patientId/prescriptions/new"
-                      params={{ patientId }}
+            {canMerge ? (
+              <>
+                <DetailSection
+                  title="Merge duplicate"
+                  footer={
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      color="error"
+                      size="sm"
+                      disabled={!mergeSource.trim() || merge.isPending}
+                      onClick={() => setMergeConfirmOpen(true)}
                     >
-                      New Rx
-                    </Link>
-                  </Button>
-                }
+                      Merge into this chart
+                    </Button>
+                  }
+                >
+                  <Field>
+                    <FieldLabel
+                      htmlFor="merge-source"
+                      label="Source patient ID"
+                    />
+                    <Input
+                      id="merge-source"
+                      value={mergeSource}
+                      onChange={(e) => setMergeSource(e.target.value)}
+                      placeholder={FORM_PLACEHOLDERS.mergePatientId}
+                    />
+                  </Field>
+                  {merge.isError ? (
+                    <p className="text-body-2 text-destructive">
+                      {merge.error.message}
+                    </p>
+                  ) : null}
+                </DetailSection>
+                <AlertDialog
+                  open={mergeConfirmOpen}
+                  onOpenChange={setMergeConfirmOpen}
+                >
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Merge patients?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Records from {mergeSource} move into this chart. This
+                        cannot be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className={buttonVariants({
+                          variant: "destructive",
+                          color: "error",
+                        })}
+                        onClick={() => {
+                          setMergeConfirmOpen(false);
+                          merge.mutate();
+                        }}
+                      >
+                        Merge
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+
+        {section === "timeline" ? (
+          <DetailSection
+            title="Timeline"
+            contentClassName={timeline.length === 0 ? undefined : "!p-0 gap-0"}
+          >
+            {timeline.length === 0 ? (
+              <EmptyState
+                icon={IconHistory}
+                heading="No events yet"
+                size="sm"
+                className="py-8"
               />
             ) : (
-              <ul className="flex flex-col divide-y divide-border text-sm">
+              <ul className="flex flex-col divide-y divide-border">
+                {timeline.map((event) => (
+                  <li
+                    key={event.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-6 py-3"
+                  >
+                    <span className="text-body-1 font-medium text-heading">
+                      {event.label}
+                    </span>
+                    <span className="text-body-2 tabular-nums text-muted-foreground">
+                      {new Date(event.at).toLocaleString("en-PH", {
+                        timeZone: "Asia/Manila",
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </DetailSection>
+        ) : null}
+
+        {section === "prescriptions" ? (
+          <DetailSection
+            title="Prescriptions"
+            contentClassName={
+              (prescriptions?.items ?? []).length === 0
+                ? undefined
+                : "!p-0 gap-0"
+            }
+            action={
+              <Button asChild size="sm">
+                <Link
+                  to="/dashboard/patients/$patientId/prescriptions/new"
+                  params={{ patientId }}
+                >
+                  New Rx
+                </Link>
+              </Button>
+            }
+          >
+            {(prescriptions?.items ?? []).length === 0 ? (
+              <EmptyState
+                icon={IconPill}
+                heading="No prescriptions yet"
+                size="sm"
+                className="py-8"
+              />
+            ) : (
+              <ul className="flex flex-col divide-y divide-border">
                 {prescriptions?.items.map((rx) => (
                   <li
                     key={rx.id}
-                    className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                    className="flex flex-wrap items-center justify-between gap-3 px-6 py-3"
                   >
-                    <div>
-                      <span className="font-medium text-foreground capitalize">
-                        {rx.status}
-                      </span>
-                      {rx.doctor_name ? ` · ${rx.doctor_name}` : ""}
-                      <div className="text-muted-foreground">
+                    <div className="min-w-0">
+                      <p className="text-body-1 font-medium text-heading">
+                        {formatStatusLabel(rx.status)}
+                        {rx.doctor_name ? ` · ${rx.doctor_name}` : ""}
+                      </p>
+                      <p className="text-body-2 text-muted-foreground">
                         {rx.items.map((i) => i.drug_name).join(", ")}
-                      </div>
-                      {rx.override_reason && (
-                        <div className="text-xs text-warning">
+                      </p>
+                      {rx.override_reason ? (
+                        <p className="text-body-2 text-[var(--warning-on-tonal)]">
                           Override: {rx.override_reason}
-                        </div>
-                      )}
+                        </p>
+                      ) : null}
                     </div>
-                    <div className="flex gap-3">
-                      {rx.pdf_download_url && (
+                    <div className="flex shrink-0 gap-3">
+                      {rx.pdf_download_url ? (
                         <a
-                          className="text-sm font-medium text-primary hover:underline"
+                          className="text-body-2 font-medium text-[var(--primary-strong)] hover:underline"
                           href={rx.pdf_download_url}
                           target="_blank"
                           rel="noreferrer"
                         >
                           PDF
                         </a>
-                      )}
+                      ) : null}
                       <Link
                         to="/dashboard/patients/$patientId/prescriptions/new"
                         params={{ patientId }}
@@ -910,7 +1030,7 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
                             })),
                           ),
                         }}
-                        className="text-sm font-medium text-primary hover:underline"
+                        className="text-body-2 font-medium text-[var(--primary-strong)] hover:underline"
                       >
                         Use as template
                       </Link>
@@ -919,57 +1039,58 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
                 ))}
               </ul>
             )}
-          </SectionCard>
-        </section>
-      ) : null}
+          </DetailSection>
+        ) : null}
 
-      {section === "billing" ? (
-        <div className="flex flex-col gap-4">
-          <PatientEligibilityCard patientId={patientId} />
-          <PatientMembershipCard patientId={patientId} />
-          <section className="mb-8">
-            <h2 className="mb-2 text-sm font-semibold text-foreground">
-              Invoices
-            </h2>
-            <SectionCard>
+        {section === "billing" ? (
+          <div className="flex flex-col gap-6">
+            <PatientEligibilityCard patientId={patientId} />
+            <PatientMembershipCard patientId={patientId} />
+            <DetailSection
+              title="Invoices"
+              contentClassName={
+                (invoices?.items ?? []).length === 0 ? undefined : "!p-0 gap-0"
+              }
+              action={
+                <Button asChild size="sm">
+                  <Link
+                    to="/dashboard/patients/$patientId/invoices/new"
+                    params={{ patientId }}
+                  >
+                    New invoice
+                  </Link>
+                </Button>
+              }
+            >
               {(invoices?.items ?? []).length === 0 ? (
                 <EmptyState
-                  icon={Receipt}
+                  icon={IconReceipt}
                   heading="No invoices yet"
                   size="sm"
-                  action={
-                    <Button asChild size="sm">
-                      <Link
-                        to="/dashboard/patients/$patientId/invoices/new"
-                        params={{ patientId }}
-                      >
-                        New invoice
-                      </Link>
-                    </Button>
-                  }
+                  className="py-8"
                 />
               ) : (
-                <ul className="flex flex-col divide-y divide-border text-sm">
+                <ul className="flex flex-col divide-y divide-border">
                   {invoices?.items.map((inv) => (
                     <li
                       key={inv.id}
-                      className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                      className="flex flex-wrap items-center justify-between gap-3 px-6 py-3"
                     >
-                      <div>
-                        <span className="font-medium text-foreground">
+                      <div className="min-w-0">
+                        <p className="text-body-1 font-medium text-heading">
                           {inv.invoice_number ?? inv.status}
-                        </span>
-                        <div className="text-muted-foreground">
+                        </p>
+                        <p className="text-body-2 text-muted-foreground">
                           PHP {inv.total}
                           {Number(inv.balance_due) > 0
                             ? ` · due ${inv.balance_due}`
                             : ""}
-                        </div>
+                        </p>
                       </div>
                       <Link
                         to="/dashboard/patients/$patientId/invoices/$invoiceId"
                         params={{ patientId, invoiceId: inv.id }}
-                        className="text-sm font-medium text-primary hover:underline"
+                        className="shrink-0 text-body-2 font-medium text-[var(--primary-strong)] hover:underline"
                       >
                         View
                       </Link>
@@ -977,50 +1098,48 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
                   ))}
                 </ul>
               )}
-            </SectionCard>
-          </section>
-        </div>
-      ) : null}
+            </DetailSection>
+          </div>
+        ) : null}
 
-      {section === "documents" ? (
-        <section className="mb-8">
-          <h2 className="mb-2 text-sm font-semibold text-foreground">
-            Certificates
-          </h2>
-          <SectionCard>
+        {section === "documents" ? (
+          <DetailSection
+            title="Certificates"
+            contentClassName={
+              certificateDocs.length === 0 ? undefined : "!p-0 gap-0"
+            }
+            action={
+              <Button asChild size="sm">
+                <Link
+                  to="/dashboard/patients/$patientId/documents/new"
+                  params={{ patientId }}
+                >
+                  New
+                </Link>
+              </Button>
+            }
+          >
             {certificateDocs.length === 0 ? (
               <EmptyState
-                icon={FileText}
+                icon={IconFileText}
                 heading="No certificates yet"
                 size="sm"
-                action={
-                  <Button asChild size="sm">
-                    <Link
-                      to="/dashboard/patients/$patientId/documents/new"
-                      params={{ patientId }}
-                    >
-                      New
-                    </Link>
-                  </Button>
-                }
+                className="py-8"
               />
             ) : (
-              <ul className="flex flex-col divide-y divide-border text-sm">
+              <ul className="flex flex-col divide-y divide-border">
                 {certificateDocs.map((doc) => (
-                  <li
-                    key={doc.id}
-                    className="flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0"
-                  >
+                  <li key={doc.id} className="flex flex-col gap-2 px-6 py-3">
                     <div>
-                      <span className="font-medium text-foreground">
+                      <span className="font-medium text-heading">
                         {doc.template_name ?? doc.document_type}
                       </span>
                       <span className="text-muted-foreground">
                         {" "}
-                        · {doc.status}
+                        · {formatStatusLabel(doc.status)}
                       </span>
                     </div>
-                    {doc.document_type === "referral_letter" && (
+                    {doc.document_type === "referral_letter" ? (
                       <div className="flex flex-col gap-2 sm:flex-row">
                         <Select
                           value={doc.referral_status ?? "draft"}
@@ -1061,13 +1180,13 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
                           }}
                         />
                         {doc.referral_recipient ? (
-                          <p className="self-center text-muted-foreground">
+                          <p className="self-center text-body-2 text-muted-foreground">
                             To {doc.referral_recipient}
                           </p>
                         ) : null}
                       </div>
-                    )}
-                    {doc.document_type === "referral_letter" && (
+                    ) : null}
+                    {doc.document_type === "referral_letter" ? (
                       <div className="flex flex-wrap items-center gap-2">
                         <Button
                           type="button"
@@ -1078,7 +1197,7 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
                         >
                           Share chart summary
                         </Button>
-                        {chartShareByDoc[doc.id] && (
+                        {chartShareByDoc[doc.id] ? (
                           <Button
                             type="button"
                             variant="ghost"
@@ -1095,20 +1214,20 @@ export function PatientDetailPage({ patientId, section = "overview" }: Props) {
                               ? "Copied"
                               : "Copy link (expires in 7 days)"}
                           </Button>
-                        )}
+                        ) : null}
                       </div>
-                    )}
+                    ) : null}
                   </li>
                 ))}
               </ul>
             )}
-          </SectionCard>
-        </section>
-      ) : null}
+          </DetailSection>
+        ) : null}
 
-      {section === "activity" ? (
-        <ActivityTrail targetType="patient" targetId={patientId} />
-      ) : null}
+        {section === "activity" ? (
+          <ActivityTrail targetType="patient" targetId={patientId} />
+        ) : null}
+      </DetailTemplate>
     </div>
   );
 }

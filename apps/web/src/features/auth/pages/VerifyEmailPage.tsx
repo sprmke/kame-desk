@@ -18,13 +18,13 @@ export function VerifyEmailPage({ token }: { token: string }) {
   if (!token) {
     return (
       <AuthLayout title="Verify email">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-body-1 text-muted-foreground">
           This verification link is missing.
         </p>
-        <p className="mt-6 text-center text-sm">
+        <p className="mt-6 text-center text-body-1">
           <Link
             to="/login"
-            className="font-medium text-primary hover:underline"
+            className="font-medium text-[var(--primary-strong)] hover:underline"
           >
             Sign in
           </Link>
@@ -36,15 +36,15 @@ export function VerifyEmailPage({ token }: { token: string }) {
   return (
     <AuthLayout title="Verify email">
       {verify.isPending && (
-        <p className="text-sm text-muted-foreground">Verifying…</p>
+        <p className="text-body-1 text-muted-foreground">Verifying…</p>
       )}
       {verify.isSuccess && (
-        <p className="text-sm text-foreground">
+        <p className="text-body-1 text-foreground">
           Email verified. You can sign in.
         </p>
       )}
       {verify.isError && (
-        <p className="text-sm text-destructive">
+        <p className="text-body-1 text-destructive">
           This link is invalid or expired.
         </p>
       )}

@@ -1,4 +1,4 @@
-import { AlertCircle } from "lucide-react";
+import { IconAlertCircle } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +23,7 @@ export function ErrorState({
         className,
       )}
     >
-      <AlertCircle className="size-8 text-destructive" aria-hidden />
+      <IconAlertCircle className="size-8 text-destructive" aria-hidden />
       <p className="text-sm font-medium text-foreground">{heading}</p>
       {description ? (
         <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
@@ -46,7 +46,7 @@ export function InlineError({
     <div
       role="alert"
       className={cn(
-        "flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-error-50 px-3 py-2 text-sm dark:bg-error-950/40",
+        "flex items-center justify-between gap-3 rounded-sm border border-destructive/30 bg-error-50 px-3 py-2 text-sm dark:bg-error-950/40",
         className,
       )}
     >

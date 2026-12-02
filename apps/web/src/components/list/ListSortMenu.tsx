@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from "lucide-react";
+import { IconCheck, IconChevronDown } from "@tabler/icons-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,7 +27,7 @@ export function ListSortHeader({
   return (
     <button
       type="button"
-      className="inline-flex items-center gap-1 hover:text-foreground"
+      className="inline-flex items-center gap-1 uppercase tracking-[0.2px] hover:text-foreground"
       onClick={() => onSort(next)}
     >
       {label}
@@ -56,7 +56,7 @@ export function ListSortMenu({
       <DropdownMenuTrigger asChild>
         <button type="button" aria-label="Sort" className={listControlClass}>
           <span className="truncate">{current?.label ?? "Sort"}</span>
-          <ChevronDown
+          <IconChevronDown
             className="size-3.5 shrink-0 text-muted-foreground"
             aria-hidden
           />
@@ -75,7 +75,10 @@ export function ListSortMenu({
             >
               <span className="flex-1">{option.label}</span>
               {selected ? (
-                <Check className="size-3.5 shrink-0 text-primary" aria-hidden />
+                <IconCheck
+                  className="size-3.5 shrink-0 text-primary"
+                  aria-hidden
+                />
               ) : null}
             </DropdownMenuItem>
           );

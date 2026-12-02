@@ -4,7 +4,6 @@ import { api } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
 import { DAYS, defaultHours } from "@/features/onboarding/lib/schemas";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { ClinicSettingsSkeleton } from "@/components/skeletons/PageSkeletons";
 import { SettingsSection } from "@/components/settings/SettingsSection";
 import { Button } from "@/components/ui/button";
@@ -153,8 +152,9 @@ export function ClinicSettingsPage({
   if (isLoading) {
     return (
       <div className="w-full">
-        <PageHeader title={VIEW_TITLE[view]} />
-        <ClinicSettingsSkeleton />
+        <SettingsSection title={VIEW_TITLE[view]} divided={false}>
+          <ClinicSettingsSkeleton />
+        </SettingsSection>
       </div>
     );
   }
@@ -164,21 +164,30 @@ export function ClinicSettingsPage({
   const showHours = view === "hours";
   const showCompliance = view === "compliance";
 
+  const saveAction = (
+    <Button type="submit" disabled={saveProfile.isPending}>
+      {saveProfile.isPending ? "Saving…" : "Save"}
+    </Button>
+  );
+
   return (
     <div className="w-full">
-      <PageHeader title={VIEW_TITLE[view]} />
       <form
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-0"
         onSubmit={(e) => {
           e.preventDefault();
           saveProfile.mutate();
         }}
       >
         {showDetails || showBranding ? (
-          <SettingsSection title={showBranding ? "Branding" : "Profile"}>
+          <SettingsSection
+            title={VIEW_TITLE[view]}
+            divided={false}
+            action={saveAction}
+          >
             {showDetails ? (
               <>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex max-w-xl flex-col gap-1.5">
                   <Label htmlFor="clinic-name">Name</Label>
                   <Input
                     id="clinic-name"
@@ -187,7 +196,7 @@ export function ClinicSettingsPage({
                     placeholder={FORM_PLACEHOLDERS.clinicName}
                   />
                 </div>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex max-w-xl flex-col gap-1.5">
                   <Label htmlFor="clinic-address">Address</Label>
                   <Input
                     id="clinic-address"
@@ -196,7 +205,7 @@ export function ClinicSettingsPage({
                     placeholder={FORM_PLACEHOLDERS.address}
                   />
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid max-w-xl gap-3 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="clinic-phone">Phone</Label>
                     <Input
@@ -217,7 +226,7 @@ export function ClinicSettingsPage({
                     />
                   </div>
                 </div>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex max-w-xl flex-col gap-1.5">
                   <Label htmlFor="clinic-license">License</Label>
                   <Input
                     id="clinic-license"
@@ -226,7 +235,7 @@ export function ClinicSettingsPage({
                     placeholder={FORM_PLACEHOLDERS.license}
                   />
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex max-w-xl items-center justify-between gap-3">
                   <Label htmlFor="soap-toggle" className="font-normal">
                     Secretary can view SOAP
                   </Label>
@@ -240,7 +249,7 @@ export function ClinicSettingsPage({
             ) : null}
             {showBranding ? (
               <>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex max-w-xl flex-col gap-1.5">
                   <Label htmlFor="clinic-logo">Logo</Label>
                   <ImageFileDropzone
                     id="clinic-logo"
@@ -268,8 +277,12 @@ export function ClinicSettingsPage({
         ) : null}
 
         {showHours ? (
-          <SettingsSection title="Hours">
-            <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
+          <SettingsSection
+            title={VIEW_TITLE[view]}
+            divided={false}
+            action={saveAction}
+          >
+            <div className="flex max-w-2xl flex-col divide-y divide-border rounded-sm border border-border">
               {DAYS.map((day) => (
                 <div
                   key={day}
@@ -331,7 +344,7 @@ export function ClinicSettingsPage({
                 </div>
               ))}
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex max-w-xl flex-col gap-1.5">
               <Label htmlFor="holidays">Holidays (YYYY-MM-DD)</Label>
               <Textarea
                 id="holidays"
@@ -344,8 +357,12 @@ export function ClinicSettingsPage({
         ) : null}
 
         {showCompliance ? (
-          <SettingsSection title="Receipt numbering">
-            <div className="flex flex-col gap-1.5">
+          <SettingsSection
+            title={VIEW_TITLE[view]}
+            divided={false}
+            action={saveAction}
+          >
+            <div className="flex max-w-sm flex-col gap-1.5">
               <Label htmlFor="or-prefix">Prefix</Label>
               <Input
                 id="or-prefix"
@@ -353,7 +370,7 @@ export function ClinicSettingsPage({
                 onChange={(e) => setPrefix(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex max-w-sm flex-col gap-1.5">
               <Label htmlFor="or-next">Next number</Label>
               <Input
                 id="or-next"
@@ -363,7 +380,7 @@ export function ClinicSettingsPage({
                 onChange={(e) => setNextNumber(Number(e.target.value))}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex max-w-sm flex-col gap-1.5">
               <NumberSlider
                 id="or-pad"
                 label="Pad width"
@@ -375,16 +392,6 @@ export function ClinicSettingsPage({
               />
             </div>
           </SettingsSection>
-        ) : null}
-
-        {showDetails || showBranding || showHours || showCompliance ? (
-          <Button
-            type="submit"
-            className="w-fit"
-            disabled={saveProfile.isPending}
-          >
-            {saveProfile.isPending ? "Saving…" : "Save"}
-          </Button>
         ) : null}
       </form>
     </div>

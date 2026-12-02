@@ -17,7 +17,8 @@
 
 Owners and admins edit clinic profile, logo upload, brand color (letterhead/PDF accent), working hours, holidays, secretary SOAP access, and receipt numbering. Rooms, BIR PTU/CAS, and growth/NPS settings are Phase 2 (APIs remain).
 
-- Each view carries its own page title matching the settings nav item (Clinic details, Hours and holidays, Branding, Receipts). The settings layout renders the nav only, so there is no second "Settings" heading above it.
+- Each view is one card whose title matches the settings nav label, with **Save** in the card header. Branding and Receipts no longer open title-less, and Save is no longer a footer card.
+- The settings layout renders the nav only, so there is no second "Settings" heading above it.
 - **Logo:** `ImageFileDropzone` (click or drag). Uploads to R2 via presigned URL; preview uses a short-lived download URL.
 - **Brand color:** `BrandColorField` swatches + custom picker. Stored on `clinics.brand_color`. Used on issued PDFs (Rx, invoice, certificates), not a full theme override.
 - **Receipt pad width:** `NumberSlider` (1–10) instead of a plain number field.

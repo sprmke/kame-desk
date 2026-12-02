@@ -1,15 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { RequirePermission } from "@/components/layout/RequirePermission";
-import { ReportsPage } from "@/features/reports/pages/ReportsPage";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/dashboard/insights/reports")({
-  component: InsightsReportsRoute,
+  beforeLoad: () => {
+    throw redirect({ to: "/dashboard/insights/appointments" });
+  },
 });
-
-function InsightsReportsRoute() {
-  return (
-    <RequirePermission permission="reports:view">
-      <ReportsPage />
-    </RequirePermission>
-  );
-}

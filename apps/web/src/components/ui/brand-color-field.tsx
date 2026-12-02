@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { IconCheck } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -61,7 +61,7 @@ export function BrandColorField({
               aria-pressed={selected}
             >
               {selected ? (
-                <Check
+                <IconCheck
                   className="size-3.5 text-white drop-shadow-sm"
                   aria-hidden
                 />
@@ -80,7 +80,10 @@ export function BrandColorField({
           style={{ background: RAINBOW_SWATCH }}
         >
           {isCustomSelected ? (
-            <Check className="size-3.5 text-white drop-shadow-sm" aria-hidden />
+            <IconCheck
+              className="size-3.5 text-white drop-shadow-sm"
+              aria-hidden
+            />
           ) : null}
           <input
             id={`${id}-picker`}

@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 
 def send_invitation_email(to_email: str, accept_url: str, clinic_name: str) -> None:
-    subject = f"Join {clinic_name} on DoctorDesk"
+    subject = f"Join {clinic_name} on KameDesk"
     body = f"You were invited to join {clinic_name}.\n\nAccept: {accept_url}\n"
     _send_email(to_email, subject, body)
 

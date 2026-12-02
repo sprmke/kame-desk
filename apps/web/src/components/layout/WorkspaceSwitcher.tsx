@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronsUpDown } from "lucide-react";
+import { IconBuildingHospital, IconSelector } from "@tabler/icons-react";
 import { setActiveClinic } from "@/lib/auth";
-import { defaultLandingPath, ROLE_LABELS, type ClinicRole } from "@/lib/rbac";
+import { defaultLandingPath, type ClinicRole } from "@/lib/rbac";
 import { useActiveClinicId } from "@/hooks/useActiveClinicId";
 import { useSession } from "@/hooks/useSession";
 import {
@@ -37,7 +37,7 @@ export function WorkspaceSwitcher({ collapsed }: Props) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const activeClinicId = useActiveClinicId();
-  const { clinicName, role, memberships } = useSession();
+  const { clinicName, memberships } = useSession();
 
   const labelsByClinicId = useMemo(() => {
     const labels = new Map<string, string>();
@@ -58,18 +58,18 @@ export function WorkspaceSwitcher({ collapsed }: Props) {
     void navigate({ to: defaultLandingPath(nextRole), replace: true });
   }
 
-  const roleLabel = role ? ROLE_LABELS[role] : "";
-
   if (memberships.length <= 1) {
     if (collapsed) return null;
     return (
-      <div className="border-b border-sidebar-border px-4 py-3">
-        <p className="truncate text-sm font-medium text-foreground">
-          {clinicName}
-        </p>
-        {roleLabel ? (
-          <p className="text-xs text-muted-foreground">{roleLabel}</p>
-        ) : null}
+      <div className="border-b border-sidebar-border px-4 py-4">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-tonal-primary text-primary">
+            <IconBuildingHospital className="size-4" aria-hidden />
+          </span>
+          <p className="min-w-0 truncate text-[15px] font-semibold text-foreground">
+            {clinicName}
+          </p>
+        </div>
       </div>
     );
   }
@@ -91,9 +91,15 @@ export function WorkspaceSwitcher({ collapsed }: Props) {
           )}
         >
           {collapsed ? (
-            <ChevronsUpDown className="size-4 shrink-0" />
+            <IconSelector className="size-4 shrink-0" />
           ) : (
-            <SelectValue placeholder="Clinic" />
+            <>
+              <IconBuildingHospital
+                className="size-4 shrink-0 text-muted-foreground"
+                aria-hidden
+              />
+              <SelectValue placeholder="Clinic" />
+            </>
           )}
         </SelectTrigger>
         <SelectContent className="min-w-[var(--radix-select-trigger-width)]">
@@ -111,9 +117,6 @@ export function WorkspaceSwitcher({ collapsed }: Props) {
           ))}
         </SelectContent>
       </Select>
-      {!collapsed && roleLabel ? (
-        <p className="mt-1.5 px-1 text-xs text-muted-foreground">{roleLabel}</p>
-      ) : null}
     </div>
   );
 }

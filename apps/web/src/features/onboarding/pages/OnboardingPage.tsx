@@ -65,7 +65,7 @@ export function OnboardingPage() {
 
   if (isLoading) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center bg-muted/40 p-6">
+      <main className="relative flex min-h-screen items-center justify-center bg-background p-6">
         <div className="absolute top-4 right-4">
           <ThemeToggle />
         </div>
@@ -77,18 +77,16 @@ export function OnboardingPage() {
   const meta = STEP_META[step as (typeof ORDER)[number]];
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-muted/40 p-4 sm:p-6">
+    <main className="relative flex min-h-screen items-center justify-center bg-background p-4 sm:p-6">
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>
       <div className="flex w-full max-w-2xl flex-col gap-6">
         <div className="flex items-center justify-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <ProductMark className="size-5" />
+          <span className="flex size-10 items-center justify-center rounded-[32%] shadow-primary-sm">
+            <ProductMark className="size-full" />
           </span>
-          <span className="text-lg font-semibold text-foreground">
-            DoctorDesk
-          </span>
+          <span className="text-h4 text-foreground">KameDesk</span>
         </div>
 
         <Stepper

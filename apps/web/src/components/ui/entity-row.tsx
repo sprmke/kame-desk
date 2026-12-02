@@ -6,6 +6,8 @@ type EntityRowProps = {
   meta?: React.ReactNode;
   trailing?: React.ReactNode;
   className?: string;
+  /** Put a wide trailing control (status select) on its own line on phones. */
+  stackOnMobile?: boolean;
 };
 
 export function EntityRow({
@@ -14,29 +16,40 @@ export function EntityRow({
   meta,
   trailing,
   className,
+  stackOnMobile = false,
 }: EntityRowProps) {
   return (
     <div
       data-slot="entity-row"
       className={cn(
-        "flex min-h-11 items-center justify-between gap-3 py-3",
+        "flex min-h-12 items-center justify-between gap-3 py-3",
+        stackOnMobile && "max-sm:flex-col max-sm:items-stretch max-sm:gap-2",
         className,
       )}
     >
       <div className="min-w-0">
-        <p className="truncate font-medium text-foreground">{title}</p>
+        <p className="truncate text-body-1 font-medium text-heading">{title}</p>
         {subtitle ? (
-          <p className="mt-0.5 truncate text-sm text-muted-foreground">
+          <p className="mt-0.5 line-clamp-2 text-body-2 text-muted-foreground">
             {subtitle}
           </p>
         ) : null}
         {meta ? (
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          <p className="mt-0.5 line-clamp-2 text-caption text-muted-foreground">
             {meta}
           </p>
         ) : null}
       </div>
-      {trailing ? <div className="shrink-0">{trailing}</div> : null}
+      {trailing ? (
+        <div
+          className={cn(
+            "flex shrink-0 items-center gap-2",
+            stackOnMobile && "max-sm:justify-start",
+          )}
+        >
+          {trailing}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -48,7 +61,7 @@ export function EntityList({
   return (
     <ul
       data-slot="entity-list"
-      className={cn("flex flex-col divide-y divide-border", className)}
+      className={cn("flex flex-col divide-y divide-border py-2", className)}
       {...props}
     />
   );

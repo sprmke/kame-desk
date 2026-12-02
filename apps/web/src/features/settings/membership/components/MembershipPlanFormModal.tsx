@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
+import { IconPlus, IconX } from "@tabler/icons-react";
 import {
   api,
   type MembershipBillingInterval,
@@ -190,13 +190,13 @@ export function MembershipPlanFormModal({
                 size="sm"
                 onClick={addService}
               >
-                <Plus className="size-3.5" />
+                <IconPlus className="size-3.5" />
                 Add
               </Button>
             </div>
             {services.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No allowances — this plan waives nothing automatically.
+                No allowances. This plan waives nothing automatically.
               </p>
             ) : (
               <div className="flex flex-col gap-2">
@@ -230,7 +230,7 @@ export function MembershipPlanFormModal({
                       onClick={() => removeService(index)}
                       aria-label="Remove"
                     >
-                      <X className="size-4" />
+                      <IconX className="size-4" />
                     </Button>
                   </div>
                 ))}

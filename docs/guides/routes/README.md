@@ -2,7 +2,9 @@
 
 Per-page behavior specs for `apps/web` routes. Index only — guides added as phases ship real pages.
 
-Header convention shared by every dashboard route: one `<h1>`, then any tab bar, then the content. Page descriptions are opt-in and must not restate the title or nav label (anti-slop B7; `ui-minimal-copy.mdc` wins). In a tabbed section (`SectionHubShell`) the title is **fixed** and equals the sidebar nav label, so switching tabs swaps only the content; tab pages contribute buttons through `SectionHeaderActions` instead of a header of their own. See `docs/architecture/design-language.md`.
+Header convention shared by every dashboard route: one `<h1>`, then any tab bar, then the content. Page descriptions are opt-in and must not restate the title or nav label (anti-slop B7; `ui-minimal-copy.mdc` wins). In a tabbed section (`SectionHubShell`) the title is **fixed** and equals the sidebar nav label, so switching tabs swaps only the content; tab pages contribute buttons through `SectionHeaderActions` instead of a header of their own.
+
+Settings routes differ on purpose: the visible page title and primary action sit inside the first card header (`SettingsSection`), matching Services and fees. All remaining settings cards use the same header/body padding and a 44px mobile action target. See `docs/architecture/design-language.md`.
 
 This document is the **solo-clinic MVP** (v1.2): one doctor + secretary. Hidden Phase 2 routes still have guides; their Status is **Out of MVP** and the staff app redirects away.
 
@@ -30,8 +32,13 @@ This document is the **solo-clinic MVP** (v1.2): one doctor + secretary. Hidden 
 | `/dashboard/outreach/recalls`                      | [dashboard/recalls.md](./dashboard/recalls.md)                                         | Out of MVP                          |
 | `/dashboard/documents/generate`                    | [dashboard/documents/generate.md](./dashboard/documents/generate.md)                   | Documented                          |
 | `/dashboard/documents/templates`                   | [dashboard/settings/document-templates.md](./dashboard/settings/document-templates.md) | Documented                          |
-| `/dashboard/insights/reports`                      | [dashboard/reports.md](./dashboard/reports.md)                                         | Documented                          |
-| `/dashboard/insights/audit-log`                    | [dashboard/audit-log.md](./dashboard/audit-log.md)                                     | Documented                          |
+| `/dashboard/insights`                              | [dashboard/reports.md](./dashboard/reports.md) (redirects to Appointments)             | Documented                          |
+| `/dashboard/insights/appointments`                 | [dashboard/reports.md](./dashboard/reports.md)                                         | Documented                          |
+| `/dashboard/insights/revenue`                      | [dashboard/reports.md](./dashboard/reports.md)                                         | Documented                          |
+| `/dashboard/insights/patient-growth`               | [dashboard/reports.md](./dashboard/reports.md)                                         | Documented                          |
+| `/dashboard/insights/top-diagnoses`                | [dashboard/reports.md](./dashboard/reports.md)                                         | Documented                          |
+| `/dashboard/insights/nps`                          | [dashboard/reports.md](./dashboard/reports.md)                                         | Documented                          |
+| `/dashboard/activity-log`                          | [dashboard/audit-log.md](./dashboard/audit-log.md)                                     | Documented                          |
 | `/dashboard/patients/chart-search`                 | [dashboard/chart-search.md](./dashboard/chart-search.md)                               | Out of MVP                          |
 | `/dashboard/patients`                              | [dashboard/patients/index.md](./dashboard/patients/index.md)                           | Documented                          |
 | `/dashboard/patients/new`                          | [dashboard/patients/new.md](./dashboard/patients/new.md)                               | Documented                          |
@@ -67,9 +74,11 @@ This document is the **solo-clinic MVP** (v1.2): one doctor + secretary. Hidden 
 | `/dashboard/settings/membership-plans`             | [dashboard/settings/membership-plans.md](./dashboard/settings/membership-plans.md)     | Out of MVP                          |
 | `/dashboard/reminders`                             | Redirects to `/dashboard/outreach/reminders`                                           | Documented                          |
 | `/dashboard/recalls`                               | Redirects to `/dashboard/outreach/reminders`                                           | Out of MVP                          |
-| `/dashboard/reports`                               | Redirects to `/dashboard/insights/reports`                                             | Documented                          |
+| `/dashboard/reports`                               | Redirects to `/dashboard/insights/appointments`                                        | Documented                          |
 | `/dashboard/chart-search`                          | Redirects to `/dashboard/patients`                                                     | Out of MVP                          |
-| `/dashboard/audit-log`                             | Redirects to `/dashboard/insights/audit-log`                                           | Documented                          |
+| `/dashboard/audit-log`                             | Redirects to `/dashboard/activity-log`                                                 | Documented                          |
+| `/dashboard/insights/reports`                      | Redirects to `/dashboard/insights/appointments`                                        | Documented                          |
+| `/dashboard/insights/audit-log`                    | Redirects to `/dashboard/activity-log`                                                 | Documented                          |
 | `/reminders/{token}`                               | [reminders.md](./reminders.md)                                                         | Documented                          |
 | `/nps/{token}`                                     | [nps.md](./nps.md)                                                                     | Out of MVP                          |
 | `/referral-chart/{token}`                          | [referral-chart.md](./referral-chart.md)                                               | Out of MVP                          |

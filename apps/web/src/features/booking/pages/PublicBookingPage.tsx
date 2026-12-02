@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { CalendarCheck } from "lucide-react";
+import { IconCalendarCheck } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { ApiError } from "@/lib/apiError";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
@@ -88,8 +88,8 @@ export function PublicBookingPage({ slug }: Props) {
     return (
       <AuthLayout title={clinic.name}>
         <div className="flex flex-col items-center gap-3 py-4 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-success/10 text-success">
-            <CalendarCheck className="size-6" />
+          <span className="flex size-12 items-center justify-center rounded-[6px] bg-tonal-success text-[var(--success-on-tonal)]">
+            <IconCalendarCheck className="size-6" />
           </span>
           <p className="text-sm text-muted-foreground">
             Your request at {clinic.name} is confirmed. We will see you then.
@@ -149,12 +149,16 @@ export function PublicBookingPage({ slug }: Props) {
             {isFetching ? (
               <div className="flex flex-wrap gap-2">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <Skeleton key={i} className="h-9 w-20 rounded-lg" />
+                  <Skeleton key={i} className="h-9 w-20 rounded-sm" />
                 ))}
               </div>
             ) : (slots?.slots ?? []).length === 0 ? (
               <SectionCard>
-                <EmptyState icon={CalendarCheck} heading="No slots" size="sm" />
+                <EmptyState
+                  icon={IconCalendarCheck}
+                  heading="No slots"
+                  size="sm"
+                />
               </SectionCard>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -174,7 +178,7 @@ export function PublicBookingPage({ slug }: Props) {
                       type="button"
                       size="sm"
                       variant={selected ? "default" : "outline"}
-                      className="rounded-full"
+                      className="rounded-[6px]"
                       onClick={() => setSlot(s)}
                     >
                       {label}

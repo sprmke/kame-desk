@@ -6,12 +6,14 @@ const cardVariants = cva("text-card-foreground", {
   variants: {
     surface: {
       plain: "bg-transparent",
-      panel: "rounded-lg border border-border bg-card",
-      raised: "rounded-lg border border-border bg-card shadow-theme-sm",
-      overlay: "rounded-lg border border-border bg-card shadow-theme-md",
+      panel: "rounded-sm border border-border bg-card",
+      raised: "rounded-sm bg-card shadow-theme-md",
+      overlay: "rounded-sm bg-card shadow-theme-lg",
+      /** List shells: raised card, children own padding / bleed. */
+      list: "overflow-hidden rounded-sm bg-card shadow-theme-md",
     },
     interactive: {
-      true: "cursor-pointer touch-manipulation transition-[box-shadow,transform,border-color] duration-150 ease-theme hover:border-primary/20 motion-safe:active:scale-[0.99]",
+      true: "cursor-pointer touch-manipulation transition-shadow duration-150 ease-theme hover:shadow-theme-lg",
       false: "",
     },
   },
@@ -47,7 +49,7 @@ function CardHeader({
     <div
       data-slot="card-header"
       className={cn(
-        "flex flex-col gap-1 px-5 py-4 sm:px-6",
+        "flex flex-col gap-1 px-6 py-3.5",
         divided && "border-b border-border",
         className,
       )}
@@ -60,7 +62,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
   return (
     <h3
       data-slot="card-title"
-      className={cn("text-base font-semibold leading-none", className)}
+      className={cn("text-h5 leading-none text-heading", className)}
       {...props}
     />
   );
@@ -70,7 +72,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-body-1 text-muted-foreground", className)}
       {...props}
     />
   );
@@ -90,7 +92,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("px-5 py-4 sm:px-6", className)}
+      className={cn("px-6 py-6", className)}
       {...props}
     />
   );
@@ -105,7 +107,7 @@ function CardFooter({
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center gap-2 px-5 py-4 sm:px-6",
+        "flex items-center gap-2 px-6 py-4",
         divided && "border-t border-border",
         className,
       )}

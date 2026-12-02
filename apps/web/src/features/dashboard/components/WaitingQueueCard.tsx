@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Rows3 } from "lucide-react";
+import { IconList } from "@tabler/icons-react";
 import type { WaitingRoomItem } from "@/lib/apiClient";
-import { Badge } from "@/components/ui/badge";
+import { InitialsAvatar } from "@/components/PersonIdentity";
+import { Chip } from "@/components/ui/chip";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,10 +17,10 @@ import {
 import { onFloor } from "../lib/dashboardStats";
 import { DashboardCardHeader } from "./DashboardCardHeader";
 
-const statusVariant: Record<string, "warning" | "brand" | "info" | "default"> =
+const statusTone: Record<string, "warning" | "primary" | "info" | "secondary"> =
   {
     Arrived: "warning",
-    "In Consultation": "brand",
+    "In Consultation": "primary",
     Scheduled: "info",
   };
 
@@ -51,7 +52,7 @@ export function WaitingQueueCard({
           </div>
         ) : active.length === 0 ? (
           <EmptyState
-            icon={Rows3}
+            icon={IconList}
             heading="No one waiting"
             size="sm"
             className="m-auto py-4"
@@ -63,20 +64,26 @@ export function WaitingQueueCard({
               <Link
                 key={item.id}
                 to="/dashboard/waiting-room"
-                className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm native-press hover:bg-secondary"
+                className="flex min-h-12 items-center justify-between gap-2 rounded-sm px-2 py-2 native-press hover:bg-secondary"
               >
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-foreground">
-                    {item.patient_name ?? "Patient"}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {formatTime(item.scheduled_start)}
-                    {item.doctor_name ? ` · ${item.doctor_name}` : ""}
-                  </p>
-                </div>
-                <Badge variant={statusVariant[status] ?? "default"} dot>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <InitialsAvatar
+                    name={item.patient_name ?? "Patient"}
+                    className="size-9 text-[12px]"
+                  />
+                  <span className="min-w-0">
+                    <p className="truncate text-body-1 font-medium text-heading">
+                      {item.patient_name ?? "Patient"}
+                    </p>
+                    <p className="truncate text-body-2 text-muted-foreground">
+                      {formatTime(item.scheduled_start)}
+                      {item.doctor_name ? ` · ${item.doctor_name}` : ""}
+                    </p>
+                  </span>
+                </span>
+                <Chip tone={statusTone[status] ?? "secondary"} size="sm" dot>
                   {status === "In Consultation" ? "In consult" : status}
-                </Badge>
+                </Chip>
               </Link>
             );
           })

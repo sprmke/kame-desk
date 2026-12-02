@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays } from "lucide-react";
+import { IconCalendarEvent } from "@tabler/icons-react";
 import type { Appointment } from "@/lib/apiClient";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
@@ -104,7 +104,7 @@ export function UpcomingDaysStrip({
           </div>
         ) : groups.length === 0 ? (
           <EmptyState
-            icon={CalendarDays}
+            icon={IconCalendarEvent}
             heading="Nothing in the next 7 days"
             size="sm"
             className="m-auto py-4"
@@ -122,7 +122,7 @@ export function UpcomingDaysStrip({
                       <Link
                         to="/dashboard/appointments/$appointmentId/soap"
                         params={{ appointmentId: appt.id }}
-                        className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-sm native-press hover:bg-secondary"
+                        className="flex min-h-11 items-center gap-3 rounded-sm px-2 text-sm native-press hover:bg-secondary"
                       >
                         <span className="w-16 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
                           {formatManilaTime(appt.scheduled_start)}

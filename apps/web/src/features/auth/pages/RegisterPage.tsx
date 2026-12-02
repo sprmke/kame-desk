@@ -42,7 +42,10 @@ export function RegisterPage() {
   });
 
   return (
-    <AuthLayout title="Register your clinic">
+    <AuthLayout
+      title="Create your clinic"
+      subtitle="14 days free on every plan. No card to start."
+    >
       <form
         className="flex flex-col gap-4"
         onSubmit={handleSubmit((values) => registerClinic.mutate(values))}
@@ -101,7 +104,7 @@ export function RegisterPage() {
         </Field>
 
         {registerClinic.isError && (
-          <p className="text-sm text-destructive">
+          <p className="text-body-2 text-destructive">
             {registerClinic.error instanceof ApiError
               ? registerClinic.error.message
               : "Registration failed."}
@@ -110,16 +113,20 @@ export function RegisterPage() {
 
         <Button
           type="submit"
-          className="mt-1"
-          disabled={registerClinic.isPending}
+          size="lg"
+          className="mt-2 w-full"
+          loading={registerClinic.isPending}
         >
-          {registerClinic.isPending ? "Creating clinic…" : "Create clinic"}
+          Create clinic
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-8 text-center text-body-1 text-muted-foreground">
         Already have an account?{" "}
-        <Link to="/login" className="font-medium text-primary hover:underline">
+        <Link
+          to="/login"
+          className="font-medium text-[var(--primary-strong)] hover:underline"
+        >
           Sign in
         </Link>
       </p>

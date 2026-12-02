@@ -4,7 +4,7 @@ import { PrescriptionNewPage } from "@/features/prescriptions/pages/Prescription
 type Search = { template?: string };
 
 export const Route = createFileRoute(
-  "/dashboard/patients/$patientId/prescriptions/new",
+  "/dashboard/patients/$patientId/prescriptions_/new",
 )({
   validateSearch: (search: Record<string, unknown>): Search => ({
     template: typeof search.template === "string" ? search.template : undefined,

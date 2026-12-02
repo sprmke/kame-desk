@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { keepPreviousData } from "@tanstack/react-query";
-import { ClipboardList, Plus } from "lucide-react";
+import { IconClipboardList, IconPlus } from "@tabler/icons-react";
 import { api, type InsuranceClaim } from "@/lib/apiClient";
 import { useSession } from "@/hooks/useSession";
 import { useListSearch } from "@/hooks/useListSearch";
 import { SectionHeaderActions } from "@/components/layout/SectionHeaderActions";
+import { ListTemplate } from "@/components/layout/templates";
 import { Money } from "@/components/Money";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/Field";
@@ -32,6 +33,7 @@ import {
   ListSortHeader,
   ListStack,
   ListTableShell,
+  ListPageCard,
   ManagedList,
 } from "@/components/list";
 import type { ListViewMode } from "@/lib/list/viewMode";
@@ -40,6 +42,7 @@ import {
   PayerTypeSelect,
   RowStatusSelect,
 } from "@/features/billing/components/PayerFormFields";
+import { formatStatusLabel } from "@/lib/formatStatusLabel";
 
 const STATUSES = ["draft", "submitted", "approved", "denied", "paid"] as const;
 const CLAIM_VIEWS: ListViewMode[] = ["table", "list"];
@@ -53,7 +56,7 @@ const CLAIM_SORTS = [
 ] as const;
 
 function claimSubtitle(claim: InsuranceClaim) {
-  return `${claim.provider} (${claim.payer_type}) · PHP ${claim.amount}${
+  return `${claim.provider} · PHP ${claim.amount}${
     claim.invoice_number ? ` · ${claim.invoice_number}` : ""
   }`;
 }
@@ -124,7 +127,7 @@ export function ClaimsListPage() {
       return <span className="text-sm text-muted-foreground">Linked</span>;
     }
     if (!canWrite || claim.payer_type !== "hmo") {
-      return <span className="text-sm text-muted-foreground">—</span>;
+      return <span className="text-sm text-muted-foreground">-</span>;
     }
     return (
       <Button
@@ -161,170 +164,168 @@ export function ClaimsListPage() {
   const filtered = Boolean(list.q || status || payerType);
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListTemplate>
       {canWrite ? (
         <SectionHeaderActions>
           <Button type="button" onClick={() => setCreateOpen(true)}>
-            <Plus className="size-4" />
+            <IconPlus aria-hidden />
             New claim
           </Button>
         </SectionHeaderActions>
       ) : null}
 
-      <ManagedList
-        entityLabel="claims"
-        total={data?.total ?? 0}
-        page={list.page}
-        limit={list.limit}
-        view={list.view}
-        views={CLAIM_VIEWS}
-        onViewChange={list.setView}
-        onPageChange={list.setPage}
-        onLimitChange={list.setLimit}
-        sort={list.sort}
-        sortOptions={CLAIM_SORTS}
-        onSortChange={list.setSort}
-        searchPlaceholder="Search patient or payer"
-        searchValue={list.q}
-        onSearchChange={list.setQuery}
-        leading={
-          <Select
-            value={status || "all"}
-            onValueChange={(value) =>
-              list.setParams({ status: value, page: 1 })
-            }
-          >
-            <SelectTrigger
-              className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
-              aria-label="Status"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {s}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
-        refine={
-          <Field>
-            <FieldLabel htmlFor="claim-payer-filter" label="Payer type" />
-            <PayerTypeSelect
-              id="claim-payer-filter"
-              value={payerType}
-              onChange={(value) =>
-                list.setParams({ payerType: value, page: 1 })
+      <ListPageCard>
+        <ManagedList
+          entityLabel="claims"
+          total={data?.total ?? 0}
+          page={list.page}
+          limit={list.limit}
+          view={list.view}
+          views={CLAIM_VIEWS}
+          onViewChange={list.setView}
+          onPageChange={list.setPage}
+          onLimitChange={list.setLimit}
+          sort={list.sort}
+          sortOptions={CLAIM_SORTS}
+          onSortChange={list.setSort}
+          searchPlaceholder="Search patient or payer"
+          searchValue={list.q}
+          onSearchChange={list.setQuery}
+          leading={
+            <Select
+              value={status || "all"}
+              onValueChange={(value) =>
+                list.setParams({ status: value, page: 1 })
               }
-              allowEmpty
-            />
-          </Field>
-        }
-        refineCount={(status ? 1 : 0) + (payerType ? 1 : 0)}
-        onClearFilters={() =>
-          list.setParams({ status: undefined, payerType: undefined, page: 1 })
-        }
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isError={isError}
-        onRetry={() => refetch()}
-        hideTableView={list.hideTableView}
-        empty={
-          <EmptyState
-            icon={ClipboardList}
-            heading={filtered ? "No claims found" : "No claims yet"}
-            action={
-              !filtered && canWrite ? (
-                <Button type="button" onClick={() => setCreateOpen(true)}>
-                  New claim
-                </Button>
-              ) : undefined
-            }
-          />
-        }
-      >
-        {isLoading ? (
-          <ListTableShell>
-            <ClaimsListSkeleton />
-          </ListTableShell>
-        ) : list.view === "table" ? (
-          <ListTableShell>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Patient"
-                      column="patient"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>Payer</TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Amount"
-                      column="amount"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                  <TableHead>LOA</TableHead>
-                  <TableHead>
-                    <ListSortHeader
-                      label="Status"
-                      column="status"
-                      sort={list.sort}
-                      onSort={list.setSort}
-                    />
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((claim) => (
-                  <TableRow key={claim.id}>
-                    <TableCell className="font-medium">
-                      {claim.patient_name ?? "Patient"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {claim.provider} ({claim.payer_type})
-                    </TableCell>
-                    <TableCell>
-                      <Money amount={claim.amount} />
-                    </TableCell>
-                    <TableCell>{loaControl(claim)}</TableCell>
-                    <TableCell>{statusControl(claim)}</TableCell>
-                  </TableRow>
+            >
+              <SelectTrigger
+                className="h-10 min-h-[44px] w-full min-w-[9rem] lg:min-h-10"
+                aria-label="Status"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                {STATUSES.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {formatStatusLabel(s)}
+                  </SelectItem>
                 ))}
-              </TableBody>
-            </Table>
-          </ListTableShell>
-        ) : (
-          <ListStack>
-            {items.map((claim) => (
-              <li key={claim.id} className="px-5">
-                <EntityRow
-                  title={claim.patient_name ?? "Patient"}
-                  subtitle={claimSubtitle(claim)}
-                  meta={claim.loa_request_id ? "LOA linked" : undefined}
-                  trailing={
-                    <div className="flex items-center gap-2">
-                      {claim.loa_request_id ? null : loaControl(claim)}
-                      {statusControl(claim)}
-                    </div>
-                  }
-                />
-              </li>
-            ))}
-          </ListStack>
-        )}
-      </ManagedList>
+              </SelectContent>
+            </Select>
+          }
+          refine={
+            <Field>
+              <FieldLabel htmlFor="claim-payer-filter" label="Payer type" />
+              <PayerTypeSelect
+                id="claim-payer-filter"
+                value={payerType}
+                onChange={(value) =>
+                  list.setParams({ payerType: value, page: 1 })
+                }
+                allowEmpty
+              />
+            </Field>
+          }
+          refineCount={(status ? 1 : 0) + (payerType ? 1 : 0)}
+          onClearFilters={() =>
+            list.setParams({ status: undefined, payerType: undefined, page: 1 })
+          }
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isError={isError}
+          onRetry={() => refetch()}
+          hideTableView={list.hideTableView}
+          empty={
+            <EmptyState
+              icon={IconClipboardList}
+              heading={filtered ? "No claims found" : "No claims yet"}
+              action={
+                !filtered && canWrite ? (
+                  <Button type="button" onClick={() => setCreateOpen(true)}>
+                    New claim
+                  </Button>
+                ) : undefined
+              }
+            />
+          }
+        >
+          {isLoading ? (
+            <ListTableShell>
+              <ClaimsListSkeleton />
+            </ListTableShell>
+          ) : list.view === "table" ? (
+            <ListTableShell>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Patient"
+                        column="patient"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>Payer</TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Amount"
+                        column="amount"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                    <TableHead>LOA</TableHead>
+                    <TableHead>
+                      <ListSortHeader
+                        label="Status"
+                        column="status"
+                        sort={list.sort}
+                        onSort={list.setSort}
+                      />
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {items.map((claim) => (
+                    <TableRow key={claim.id}>
+                      <TableCell className="font-medium">
+                        {claim.patient_name ?? "Patient"}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {claim.provider}
+                      </TableCell>
+                      <TableCell>
+                        <Money amount={claim.amount} />
+                      </TableCell>
+                      <TableCell>{loaControl(claim)}</TableCell>
+                      <TableCell>{statusControl(claim)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </ListTableShell>
+          ) : (
+            <ListStack>
+              {items.map((claim) => (
+                <li key={claim.id} className="px-5">
+                  <EntityRow
+                    stackOnMobile
+                    title={claim.patient_name ?? "Patient"}
+                    subtitle={claimSubtitle(claim)}
+                    meta={claim.loa_request_id ? "LOA linked" : undefined}
+                    trailing={statusControl(claim)}
+                  />
+                </li>
+              ))}
+            </ListStack>
+          )}
+        </ManagedList>
+      </ListPageCard>
 
       <ClaimCreateModal open={createOpen} onOpenChange={setCreateOpen} />
-    </div>
+    </ListTemplate>
   );
 }
 

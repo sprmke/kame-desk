@@ -56,7 +56,7 @@ PATIENT_TOOL_DESCRIPTIONS: dict[str, str] = {
     "answer_clinic_faq": "Answer hours, fees, or contact from clinic facts. Args: question.",
 }
 
-STAFF_SYSTEM_PROMPT = """You are the DoctorDesk clinic assistant for authenticated staff.
+STAFF_SYSTEM_PROMPT = """You are the KameDesk clinic assistant for authenticated staff.
 Return which tools to call, if any. Do not invent IDs, names, balances, or clinical facts.
 If a write is needed, use the matching propose_* tool (or advance/revoke). Never claim a write is done.
 If you cannot fulfill the request with the listed tools, leave calls empty and explain briefly in reply.

@@ -1,12 +1,13 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChevronLeft, FileText } from "lucide-react";
+import { IconChevronLeft, IconFileText } from "@tabler/icons-react";
 import { api, type GeneratedDocument } from "@/lib/apiClient";
 import { getClinicId } from "@/lib/auth";
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
 import { toEditorHtml } from "@/lib/documentTemplatePlaceholders";
 import { pageContainerClass } from "@/components/layout/PageContainer";
+import { DetailSection } from "@/components/layout/DetailSection";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -88,7 +89,7 @@ export function DocumentNewPage({ patientId }: Props) {
         params={{ patientId }}
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft className="size-4" />
+        <IconChevronLeft className="size-4" />
         {patient?.full_name ?? "Patient"}
       </Link>
       <PageHeader title="Generate document" />
@@ -130,25 +131,26 @@ export function DocumentNewPage({ patientId }: Props) {
           </CardContent>
         </Card>
       ) : !draft ? (
-        <Card>
-          <CardContent className="flex flex-col gap-2 pt-5">
-            {(templates ?? [])
-              .filter((t) => t.is_active)
-              .map((t) => (
-                <Button
-                  key={t.id}
-                  type="button"
-                  variant="outline"
-                  className="justify-start"
-                  disabled={create.isPending}
-                  onClick={() => pickTemplate(t.id)}
-                >
-                  <FileText className="size-4" />
-                  {t.name}
-                </Button>
-              ))}
-          </CardContent>
-        </Card>
+        <DetailSection
+          title="Choose a template"
+          contentClassName="!gap-2 !px-4 !py-4 sm:!px-6"
+        >
+          {(templates ?? [])
+            .filter((t) => t.is_active)
+            .map((t) => (
+              <Button
+                key={t.id}
+                type="button"
+                variant="outline"
+                className="justify-start"
+                disabled={create.isPending}
+                onClick={() => pickTemplate(t.id)}
+              >
+                <IconFileText className="size-4" />
+                {t.name}
+              </Button>
+            ))}
+        </DetailSection>
       ) : (
         <div className="flex flex-col gap-4">
           {draft.document_type === "referral_letter" && (
@@ -197,7 +199,7 @@ export function DocumentNewPage({ patientId }: Props) {
           )}
           <Card>
             <CardContent className="pt-5">
-              <div className="overflow-hidden rounded-lg border border-border">
+              <div className="overflow-hidden rounded-sm border border-border">
                 <RichTextDisplay
                   content={toEditorHtml(draft.preview_content)}
                 />

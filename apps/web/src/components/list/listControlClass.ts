@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
 
+/** Shared height/type for list toolbar controls (search, sort, page size, view). */
 export const listControlClass = cn(
-  "inline-flex h-10 min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] font-semibold text-foreground",
-  "transition-colors duration-150 ease-theme hover:bg-muted/60",
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-  "lg:min-h-10",
+  "box-border inline-flex h-[38px] min-h-[38px] shrink-0 items-center gap-2 rounded-sm border border-border bg-card px-3.5 text-[15px] font-medium leading-none text-heading shadow-none",
+  "transition-colors duration-150 ease-theme hover:border-input hover:bg-secondary",
+  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/20",
+  "max-lg:min-h-11 max-lg:h-11",
 );

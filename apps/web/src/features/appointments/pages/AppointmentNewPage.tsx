@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft } from "lucide-react";
+import { IconChevronLeft } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
 import { doctorLabel } from "@/lib/doctorLabel";
 import { ApiError } from "@/lib/apiError";
@@ -23,7 +23,7 @@ import {
 import { FORM_PLACEHOLDERS } from "@/lib/formPlaceholders";
 import { pageContainerClass } from "@/components/layout/PageContainer";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
@@ -193,6 +193,7 @@ export function AppointmentNewPage({ prefillPatientId }: Props) {
 
   const online = useOnlineStatus();
   const blocked = Boolean(clientConflict) || create.isPending || !online;
+  const formId = "new-appointment-form";
 
   return (
     <div className={pageContainerClass("narrow")}>
@@ -200,15 +201,30 @@ export function AppointmentNewPage({ prefillPatientId }: Props) {
         to="/dashboard/appointments"
         className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ChevronLeft className="size-4" />
+        <IconChevronLeft className="size-4" />
         Appointments
       </Link>
       <PageHeader title="New appointment" />
 
-      <Card>
-        <CardContent className="pt-5">
+      <Card className="overflow-hidden">
+        <CardHeader
+          divided
+          className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 !px-6 !py-3.5"
+        >
+          <CardTitle className="min-w-0">Appointment details</CardTitle>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <Button variant="text" asChild>
+              <Link to="/dashboard/appointments">Cancel</Link>
+            </Button>
+            <Button type="submit" form={formId} disabled={blocked}>
+              {create.isPending ? "Booking…" : "Book"}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
           <form
-            className="flex flex-col gap-4"
+            id={formId}
+            className="flex flex-col gap-5"
             onSubmit={form.handleSubmit((v) => {
               setServerError(null);
               create.mutate(v);
@@ -364,19 +380,14 @@ export function AppointmentNewPage({ prefillPatientId }: Props) {
                 Booking requires a connection. Reconnect to continue.
               </p>
             )}
-
-            <Button type="submit" className="w-fit" disabled={blocked}>
-              {create.isPending ? "Booking…" : "Book"}
-            </Button>
           </form>
         </CardContent>
       </Card>
-
-      {watchPatient && (
+      {watchPatient ? (
         <div className="mt-4">
           <PatientEligibilityCard patientId={watchPatient} />
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

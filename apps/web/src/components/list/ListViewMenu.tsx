@@ -1,12 +1,11 @@
 import {
-  CalendarDays,
-  Check,
-  ChevronDown,
-  LayoutGrid,
-  List,
-  Table2,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+  IconCalendarEvent,
+  IconCheck,
+  IconChevronDown,
+  IconLayoutGrid,
+  IconList,
+  IconTable,
+} from "@tabler/icons-react";
 import { useIsBelowLg } from "@/hooks/useMediaQuery";
 import type { ListViewMode } from "@/lib/list/viewMode";
 import { cn } from "@/lib/utils";
@@ -25,11 +24,14 @@ import {
 import { useListToolbarMenuOpen } from "@/components/list/ListToolbarScope";
 import { listControlClass } from "@/components/list/listControlClass";
 
-const VIEW_META: Record<ListViewMode, { label: string; Icon: LucideIcon }> = {
-  table: { label: "Table", Icon: Table2 },
-  list: { label: "List", Icon: List },
-  grid: { label: "Grid", Icon: LayoutGrid },
-  calendar: { label: "Calendar", Icon: CalendarDays },
+const VIEW_META: Record<
+  ListViewMode,
+  { label: string; Icon: typeof IconTable }
+> = {
+  table: { label: "Table", Icon: IconTable },
+  list: { label: "List", Icon: IconList },
+  grid: { label: "Grid", Icon: IconLayoutGrid },
+  calendar: { label: "Calendar", Icon: IconCalendarEvent },
 };
 
 export function ListViewMenu({
@@ -63,7 +65,7 @@ export function ListViewMenu({
     >
       <CurrentIcon className="size-3.5 shrink-0" aria-hidden />
       <span className="truncate">{meta.label}</span>
-      <ChevronDown
+      <IconChevronDown
         className={cn(
           "size-3.5 shrink-0 text-muted-foreground transition-transform duration-150",
           open && "rotate-180",
@@ -98,7 +100,7 @@ export function ListViewMenu({
                     role="option"
                     aria-selected={selected}
                     className={cn(
-                      "flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium",
+                      "flex min-h-[44px] items-center gap-3 rounded-sm px-3 text-sm font-medium",
                       selected
                         ? "bg-primary/10 text-primary"
                         : "hover:bg-muted",
@@ -110,7 +112,9 @@ export function ListViewMenu({
                   >
                     <Icon className="size-5" aria-hidden />
                     <span className="flex-1 text-left">{option.label}</span>
-                    {selected ? <Check className="size-4" aria-hidden /> : null}
+                    {selected ? (
+                      <IconCheck className="size-4" aria-hidden />
+                    ) : null}
                   </button>
                 );
               })}
@@ -140,7 +144,10 @@ export function ListViewMenu({
               <Icon className="size-3.5 shrink-0" aria-hidden />
               <span className="flex-1">{option.label}</span>
               {selected ? (
-                <Check className="size-3.5 shrink-0 text-primary" aria-hidden />
+                <IconCheck
+                  className="size-3.5 shrink-0 text-primary"
+                  aria-hidden
+                />
               ) : null}
             </DropdownMenuItem>
           );
