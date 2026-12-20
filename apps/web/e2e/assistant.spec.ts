@@ -13,7 +13,7 @@ test.describe("clinic assistant", () => {
     await openSettings(page);
     await page.getByRole("link", { name: "Assistant" }).click();
     await expect(
-      page.getByRole("heading", { name: "Assistant" }),
+      page.getByRole("heading", { name: "Assistant", level: 1 }),
     ).toBeVisible();
     await expect(page.getByText("Enable clinic assistant")).toBeVisible();
 
