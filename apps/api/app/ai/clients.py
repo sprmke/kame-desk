@@ -1,3 +1,4 @@
+import functools
 import logging
 import os
 from collections.abc import AsyncIterator
@@ -40,6 +41,13 @@ def use_stub_provider() -> bool:
     return not ai_configured()
 
 
+@functools.cache
+def _openai_client(api_key: str, max_retries: int):
+    from openai import AsyncOpenAI
+
+    return AsyncOpenAI(api_key=api_key, max_retries=max_retries)
+
+
 def build_openai_chat_model(*, max_retries: int | None = None):
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
@@ -47,10 +55,8 @@ def build_openai_chat_model(*, max_retries: int | None = None):
     if max_retries is None:
         provider = OpenAIProvider(api_key=settings.openai_api_key)
     else:
-        from openai import AsyncOpenAI
-
         provider = OpenAIProvider(
-            openai_client=AsyncOpenAI(api_key=settings.openai_api_key, max_retries=max_retries)
+            openai_client=_openai_client(settings.openai_api_key, max_retries)
         )
     return OpenAIChatModel(settings.ai_model, provider=provider)
 

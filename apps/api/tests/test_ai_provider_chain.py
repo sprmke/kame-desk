@@ -2,6 +2,7 @@ import pytest
 from pydantic import BaseModel
 from pydantic_ai.exceptions import (
     FallbackExceptionGroup,
+    ModelAPIError,
     ModelHTTPError,
     UnexpectedModelBehavior,
 )
@@ -97,6 +98,22 @@ async def test_provider_error_falls_back_to_claude(monkeypatch, status, body):
     _chain(monkeypatch, _failing_model(status, body), _ok_model("from claude"))
     result = await clients.run_structured_llm(Plan, "system", "user")
     assert result.reply == "from claude"
+
+
+async def test_connection_error_falls_back_to_claude(monkeypatch):
+    def timeout(messages, info: AgentInfo) -> ModelResponse:
+        raise ModelAPIError(model_name="openai", message="timeout")
+
+    _chain(monkeypatch, FunctionModel(timeout), _ok_model("from claude"))
+    result = await clients.run_structured_llm(Plan, "system", "user")
+    assert result.reply == "from claude"
+
+
+def test_capped_openai_client_is_reused(monkeypatch):
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    first = clients.build_chat_model().models[0]
+    second = clients.build_chat_model().models[0]
+    assert first.client is second.client
 
 
 @pytest.mark.parametrize("status", [400, 404, 422])
