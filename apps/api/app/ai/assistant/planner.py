@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from app.ai.assistant.context import AttachedContextItem, PageContext
 from app.ai.assistant.orchestrator import ParsedToolCall, parse_tool_calls
 from app.ai.assistant.tools import TOOL_REGISTRY
-from app.ai.clients import openai_configured, run_structured_llm, use_stub_provider
+from app.ai.clients import ai_configured, run_structured_llm, use_stub_provider
 
 logger = logging.getLogger(__name__)
 
@@ -140,7 +140,7 @@ async def plan_staff_turn(
         return AssistantPlan(calls=explicit)
 
     allowed = set(TOOL_REGISTRY)
-    if use_stub_provider() or not openai_configured():
+    if use_stub_provider() or not ai_configured():
         return AssistantPlan(
             calls=[],
             reply="The clinic assistant is not configured. Add an AI API key, or ask again later.",
@@ -177,7 +177,7 @@ async def plan_patient_turn(
             return AssistantPlan(calls=explicit)
 
     allowed = set(PATIENT_TOOL_DESCRIPTIONS)
-    if use_stub_provider() or not openai_configured():
+    if use_stub_provider() or not ai_configured():
         return AssistantPlan(calls=[], reply="")
 
     safe_grounding = {

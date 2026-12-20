@@ -1,0 +1,154 @@
+import pytest
+from pydantic import BaseModel
+from pydantic_ai.exceptions import ModelHTTPError, UnexpectedModelBehavior
+from pydantic_ai.messages import ModelResponse, ToolCallPart
+from pydantic_ai.models.anthropic import AnthropicModel
+from pydantic_ai.models.fallback import FallbackModel
+from pydantic_ai.models.function import AgentInfo, FunctionModel
+from pydantic_ai.models.openai import OpenAIChatModel
+
+from app.ai import clients
+from app.core.config import settings
+
+
+class Plan(BaseModel):
+    reply: str
+
+
+def _set_keys(monkeypatch, *, openai: str = "", anthropic: str = "") -> None:
+    monkeypatch.delenv("DOCTORDESK_TESTING", raising=False)
+    monkeypatch.setattr(settings, "openai_api_key", openai)
+    monkeypatch.setattr(settings, "anthropic_api_key", anthropic)
+
+
+def test_no_keys_uses_stub(monkeypatch):
+    _set_keys(monkeypatch)
+    assert clients.ai_configured() is False
+    assert clients.use_stub_provider() is True
+
+
+def test_testing_env_forces_stub_even_with_keys(monkeypatch):
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    monkeypatch.setenv("DOCTORDESK_TESTING", "1")
+    assert clients.use_stub_provider() is True
+
+
+def test_openai_only_is_unchanged(monkeypatch):
+    _set_keys(monkeypatch, openai="sk-test")
+    assert clients.use_stub_provider() is False
+    model = clients.build_chat_model()
+    assert isinstance(model, OpenAIChatModel)
+    assert model.model_name == settings.ai_model
+
+
+def test_claude_only_uses_fallback_model_setting(monkeypatch):
+    _set_keys(monkeypatch, anthropic="ak-test")
+    assert clients.use_stub_provider() is False
+    model = clients.build_chat_model()
+    assert isinstance(model, AnthropicModel)
+    assert model.model_name == settings.ai_fallback_model == "claude-sonnet-5-5"
+
+
+def test_both_keys_chain_openai_then_claude(monkeypatch):
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    model = clients.build_chat_model()
+    assert isinstance(model, FallbackModel)
+    first, second = model.models
+    assert isinstance(first, OpenAIChatModel)
+    assert isinstance(second, AnthropicModel)
+
+
+def _ok_model(text: str) -> FunctionModel:
+    def respond(messages, info: AgentInfo) -> ModelResponse:
+        tool = info.output_tools[0]
+        return ModelResponse(parts=[ToolCallPart(tool.name, {"reply": text})])
+
+    return FunctionModel(respond, model_name=f"ok-{text}")
+
+
+def _failing_model(status: int, body: object) -> FunctionModel:
+    def respond(messages, info: AgentInfo) -> ModelResponse:
+        raise ModelHTTPError(status_code=status, model_name="openai", body=body)
+
+    return FunctionModel(respond, model_name=f"fail-{status}")
+
+
+def _chain(monkeypatch, primary: FunctionModel, secondary: FunctionModel) -> None:
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    monkeypatch.setattr(clients, "build_openai_chat_model", lambda: primary)
+    monkeypatch.setattr(clients, "build_anthropic_chat_model", lambda: secondary)
+
+
+@pytest.mark.parametrize(
+    ("status", "body"),
+    [
+        (429, {"error": {"code": "insufficient_quota"}}),
+        (429, {"error": {"code": "rate_limit_exceeded"}}),
+        (500, None),
+        (503, None),
+        (401, {"error": {"code": "invalid_api_key"}}),
+    ],
+)
+async def test_provider_error_falls_back_to_claude(monkeypatch, status, body):
+    _chain(monkeypatch, _failing_model(status, body), _ok_model("from claude"))
+    result = await clients.run_structured_llm(Plan, "system", "user")
+    assert result.reply == "from claude"
+
+
+async def test_primary_success_does_not_call_claude(monkeypatch):
+    def boom(messages, info: AgentInfo) -> ModelResponse:
+        raise AssertionError("fallback model must not run")
+
+    _chain(monkeypatch, _ok_model("from openai"), FunctionModel(boom))
+    result = await clients.run_structured_llm(Plan, "system", "user")
+    assert result.reply == "from openai"
+
+
+async def test_text_llm_falls_back_on_provider_error(monkeypatch):
+    def text_ok(messages, info: AgentInfo) -> ModelResponse:
+        from pydantic_ai.messages import TextPart
+
+        return ModelResponse(parts=[TextPart("hello from claude")])
+
+    _chain(
+        monkeypatch,
+        _failing_model(429, {"error": {"code": "insufficient_quota"}}),
+        FunctionModel(text_ok),
+    )
+    assert await clients.run_text_llm("system", "user") == "hello from claude"
+
+
+async def test_validation_error_does_not_fall_back(monkeypatch):
+    calls = {"claude": 0}
+
+    def bad_output(messages, info: AgentInfo) -> ModelResponse:
+        tool = info.output_tools[0]
+        return ModelResponse(parts=[ToolCallPart(tool.name, {"wrong": "shape"})])
+
+    def claude(messages, info: AgentInfo) -> ModelResponse:
+        calls["claude"] += 1
+        tool = info.output_tools[0]
+        return ModelResponse(parts=[ToolCallPart(tool.name, {"reply": "from claude"})])
+
+    _chain(monkeypatch, FunctionModel(bad_output), FunctionModel(claude))
+    with pytest.raises(UnexpectedModelBehavior):
+        await clients.run_structured_llm(Plan, "system", "user")
+    assert calls["claude"] == 0
+
+
+async def test_both_providers_failing_raises(monkeypatch):
+    _chain(monkeypatch, _failing_model(500, None), _failing_model(529, None))
+    with pytest.raises(Exception):
+        await clients.run_structured_llm(Plan, "system", "user")
+
+
+async def test_non_provider_exception_does_not_fall_back(monkeypatch):
+    def broken(messages, info: AgentInfo) -> ModelResponse:
+        raise ValueError("bug in our own code")
+
+    def claude(messages, info: AgentInfo) -> ModelResponse:
+        raise AssertionError("fallback model must not run")
+
+    _chain(monkeypatch, FunctionModel(broken), FunctionModel(claude))
+    with pytest.raises(ValueError, match="bug in our own code"):
+        await clients.run_structured_llm(Plan, "system", "user")

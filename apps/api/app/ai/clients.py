@@ -22,18 +22,22 @@ SOAP_DRAFT_FIELDS = (
 )
 
 
+def openai_configured() -> bool:
+    return bool(settings.openai_api_key.strip())
+
+
+def anthropic_configured() -> bool:
+    return bool(settings.anthropic_api_key.strip())
+
+
+def ai_configured() -> bool:
+    return openai_configured() or anthropic_configured()
+
+
 def use_stub_provider() -> bool:
     if os.environ.get("DOCTORDESK_TESTING") == "1":
         return True
-    return not settings.openai_api_key.strip()
-
-
-def _use_stub_provider() -> bool:
-    return use_stub_provider()
-
-
-def openai_configured() -> bool:
-    return bool(settings.openai_api_key.strip())
+    return not ai_configured()
 
 
 def build_openai_chat_model():
@@ -46,6 +50,35 @@ def build_openai_chat_model():
     )
 
 
+def build_anthropic_chat_model():
+    from pydantic_ai.models.anthropic import AnthropicModel
+    from pydantic_ai.providers.anthropic import AnthropicProvider
+
+    return AnthropicModel(
+        settings.ai_fallback_model,
+        provider=AnthropicProvider(api_key=settings.anthropic_api_key),
+    )
+
+
+def build_chat_model():
+    """OpenAI first, Claude on provider errors (quota, 429, 5xx, timeout, auth).
+
+    Output validation failures are not provider errors and never switch models.
+    """
+    from pydantic_ai.exceptions import ModelAPIError
+    from pydantic_ai.models.fallback import FallbackModel
+
+    if openai_configured() and anthropic_configured():
+        return FallbackModel(
+            build_openai_chat_model(),
+            build_anthropic_chat_model(),
+            fallback_on=(ModelAPIError,),
+        )
+    if anthropic_configured():
+        return build_anthropic_chat_model()
+    return build_openai_chat_model()
+
+
 async def run_structured_llm[T](
     output_type: type[T],
     system_prompt: str,
@@ -54,7 +87,7 @@ async def run_structured_llm[T](
     from pydantic_ai import Agent
 
     agent = Agent(
-        build_openai_chat_model(),
+        build_chat_model(),
         output_type=output_type,
         system_prompt=system_prompt,
     )
@@ -66,7 +99,7 @@ async def run_text_llm(system_prompt: str, user_prompt: str) -> str:
     from pydantic_ai import Agent
 
     agent = Agent(
-        build_openai_chat_model(),
+        build_chat_model(),
         system_prompt=system_prompt,
     )
     result = await agent.run(user_prompt)

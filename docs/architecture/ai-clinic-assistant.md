@@ -12,6 +12,10 @@ This is the living implementation reference for the flagship feature specified i
 
 **Phase 30 shipped:** Platform flag `ai_assistant` overrides the env kill switch when a `platform_feature_flags` row exists.
 
+**Claude fallback (issue #8):** `app/ai/clients.py` builds the chat model from the keys that exist. With `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` both set it returns a pydantic-ai `FallbackModel(OpenAI, Claude)`; with one key it uses that provider alone; with none it keeps the stub. The model switches only on provider errors (`ModelAPIError`: quota or credits exhausted, 429, 5xx, timeout, auth), never on output validation failures or bugs in our code. Settings: `ANTHROPIC_API_KEY`, `AI_MODEL` (OpenAI, default `gpt-4o-mini`), `AI_FALLBACK_MODEL` (Claude, default `claude-sonnet-5-5`). Embeddings and image OCR stay on OpenAI directly. Everything that calls `run_structured_llm` or `run_text_llm` gets the fallback: SOAP draft, assistant planners, safety-flag explain, visit summaries.
+
+**Data processors:** Anthropic is a second processor for the text the chat model receives, the same minimized prompt context that goes to OpenAI (see Prompt context minimization). It only receives it when OpenAI fails or `ANTHROPIC_API_KEY` is the only key set. Add it to the clinic privacy notice and processor list before turning the key on in production.
+
 **Read before touching any AI code:** `mvp.md` §8–§9 in full, `.cursor/rules/ai-assistant-safety.mdc` (created in Phase 0).
 
 ## Two separate assistants — do not conflate them

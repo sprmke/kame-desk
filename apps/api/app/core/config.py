@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     # AI (Phase 14+)
     openai_api_key: str = ""
     ai_model: str = "gpt-4o-mini"
+    # Claude fallback for chat models (set ANTHROPIC_API_KEY to enable)
+    anthropic_api_key: str = ""
+    ai_fallback_model: str = "claude-sonnet-5-5"
     ai_daily_request_cap: int = 100
 
     # Embeddings / transcription (Phase 15+)

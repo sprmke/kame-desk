@@ -1,6 +1,6 @@
 """Plain-language explanations for deterministic prescription safety flags."""
 
-from app.ai.clients import openai_configured, run_text_llm, use_stub_provider
+from app.ai.clients import ai_configured, run_text_llm, use_stub_provider
 
 
 def explain_safety_flag_stub(flag: dict[str, str]) -> str:
@@ -21,7 +21,7 @@ def explain_safety_flag_stub(flag: dict[str, str]) -> str:
 
 
 async def explain_safety_flag(flag: dict[str, str]) -> str:
-    if use_stub_provider() or not openai_configured():
+    if use_stub_provider() or not ai_configured():
         return explain_safety_flag_stub(flag)
 
     try:
