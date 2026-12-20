@@ -41,7 +41,7 @@ def use_stub_provider() -> bool:
     return not ai_configured()
 
 
-# One client per process, bound to the event loop of its first call (uvicorn and the ARQ worker each run one).
+# One client per process; it binds to the event loop of its first call, and uvicorn and the ARQ worker each run one loop.
 @functools.cache
 def _openai_client(api_key: str, max_retries: int):
     from openai import AsyncOpenAI

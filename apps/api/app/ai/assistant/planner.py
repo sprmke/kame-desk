@@ -1,7 +1,8 @@
+import json
 import logging
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.ai.assistant.context import AttachedContextItem, PageContext
 from app.ai.assistant.orchestrator import ParsedToolCall, parse_tool_calls
@@ -57,7 +58,7 @@ PATIENT_TOOL_DESCRIPTIONS: dict[str, str] = {
 }
 
 STAFF_SYSTEM_PROMPT = """You are the KameDesk clinic assistant for authenticated staff.
-Return which tools to call, if any. Do not invent IDs, names, balances, or clinical facts.
+Return which tools to call, if any, each with its arguments in args_json (a JSON object string). Do not invent IDs, names, balances, or clinical facts.
 If a write is needed, use the matching propose_* tool (or advance/revoke). Never claim a write is done.
 If you cannot fulfill the request with the listed tools, leave calls empty and explain briefly in reply.
 Do not include patient content beyond what the user already typed."""
@@ -70,8 +71,29 @@ Never claim another patient's data. Never give medical advice."""
 
 
 class ToolCallSpec(BaseModel):
+    """One planned tool call.
+
+    The arguments travel as a JSON object string: an open dict has no strict-schema form, and
+    Anthropic strict output turns it into an object that can only be empty.
+    """
+
     name: str
-    args: dict[str, Any] = Field(default_factory=dict)
+    args_json: str = Field(
+        default="{}",
+        description='The tool arguments as a JSON object string, for example {"patient_id": "..."}.',
+    )
+
+    @field_validator("args_json")
+    @classmethod
+    def _args_json_is_object(cls, value: str) -> str:
+        parsed = json.loads(value or "{}")
+        if not isinstance(parsed, dict):
+            raise ValueError("args_json must be a JSON object")
+        return value
+
+    @property
+    def args(self) -> dict[str, Any]:
+        return json.loads(self.args_json or "{}")
 
 
 class LlmToolPlan(BaseModel):
@@ -126,7 +148,7 @@ def _to_parsed(plan: LlmToolPlan, allowed: set[str]) -> AssistantPlan:
         name = spec.name.strip()
         if name not in allowed:
             continue
-        calls.append(ParsedToolCall(name=name, args=spec.args or {}))
+        calls.append(ParsedToolCall(name=name, args=spec.args))
     return AssistantPlan(calls=calls, reply=(plan.reply or "").strip())
 
 
