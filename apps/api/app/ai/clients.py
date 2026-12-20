@@ -40,14 +40,19 @@ def use_stub_provider() -> bool:
     return not ai_configured()
 
 
-def build_openai_chat_model():
+def build_openai_chat_model(*, max_retries: int | None = None):
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
 
-    return OpenAIChatModel(
-        settings.ai_model,
-        provider=OpenAIProvider(api_key=settings.openai_api_key),
-    )
+    if max_retries is None:
+        provider = OpenAIProvider(api_key=settings.openai_api_key)
+    else:
+        from openai import AsyncOpenAI
+
+        provider = OpenAIProvider(
+            openai_client=AsyncOpenAI(api_key=settings.openai_api_key, max_retries=max_retries)
+        )
+    return OpenAIChatModel(settings.ai_model, provider=provider)
 
 
 def build_anthropic_chat_model():
@@ -60,19 +65,33 @@ def build_anthropic_chat_model():
     )
 
 
+def _is_provider_error(exc: Exception) -> bool:
+    from pydantic_ai.exceptions import ModelAPIError, ModelHTTPError
+
+    if not isinstance(exc, ModelAPIError):
+        return False
+    status = exc.status_code if isinstance(exc, ModelHTTPError) else None
+    logger.warning(
+        "AI provider failed, trying fallback model: model=%s error=%s status=%s",
+        exc.model_name,
+        type(exc).__name__,
+        status,
+    )
+    return True
+
+
 def build_chat_model():
     """OpenAI first, Claude on provider errors (quota, 429, 5xx, timeout, auth).
 
     Output validation failures are not provider errors and never switch models.
     """
-    from pydantic_ai.exceptions import ModelAPIError
     from pydantic_ai.models.fallback import FallbackModel
 
     if openai_configured() and anthropic_configured():
         return FallbackModel(
-            build_openai_chat_model(),
+            build_openai_chat_model(max_retries=1),
             build_anthropic_chat_model(),
-            fallback_on=(ModelAPIError,),
+            fallback_on=_is_provider_error,
         )
     if anthropic_configured():
         return build_anthropic_chat_model()

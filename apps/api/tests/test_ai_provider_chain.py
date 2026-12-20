@@ -1,6 +1,10 @@
 import pytest
 from pydantic import BaseModel
-from pydantic_ai.exceptions import ModelHTTPError, UnexpectedModelBehavior
+from pydantic_ai.exceptions import (
+    FallbackExceptionGroup,
+    ModelHTTPError,
+    UnexpectedModelBehavior,
+)
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.anthropic import AnthropicModel
 from pydantic_ai.models.fallback import FallbackModel
@@ -46,7 +50,7 @@ def test_claude_only_uses_fallback_model_setting(monkeypatch):
     assert clients.use_stub_provider() is False
     model = clients.build_chat_model()
     assert isinstance(model, AnthropicModel)
-    assert model.model_name == settings.ai_fallback_model == "claude-sonnet-5-5"
+    assert model.model_name == settings.ai_fallback_model
 
 
 def test_both_keys_chain_openai_then_claude(monkeypatch):
@@ -75,7 +79,7 @@ def _failing_model(status: int, body: object) -> FunctionModel:
 
 def _chain(monkeypatch, primary: FunctionModel, secondary: FunctionModel) -> None:
     _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
-    monkeypatch.setattr(clients, "build_openai_chat_model", lambda: primary)
+    monkeypatch.setattr(clients, "build_openai_chat_model", lambda **_: primary)
     monkeypatch.setattr(clients, "build_anthropic_chat_model", lambda: secondary)
 
 
@@ -138,8 +142,27 @@ async def test_validation_error_does_not_fall_back(monkeypatch):
 
 async def test_both_providers_failing_raises(monkeypatch):
     _chain(monkeypatch, _failing_model(500, None), _failing_model(529, None))
-    with pytest.raises(Exception):
+    with pytest.raises(FallbackExceptionGroup) as excinfo:
         await clients.run_structured_llm(Plan, "system", "user")
+    statuses = [e.status_code for e in excinfo.value.exceptions if isinstance(e, ModelHTTPError)]
+    assert statuses == [500, 529]
+
+
+async def test_fallback_is_logged_without_prompt_text(monkeypatch, caplog):
+    _chain(
+        monkeypatch, _failing_model(429, {"error": {"code": "insufficient_quota"}}), _ok_model("x")
+    )
+    with caplog.at_level("WARNING", logger="app.ai.clients"):
+        await clients.run_structured_llm(Plan, "system", "patient secret text")
+    messages = [r.getMessage() for r in caplog.records]
+    assert any("trying fallback model" in m and "429" in m for m in messages)
+    assert not any("patient secret text" in m for m in messages)
+
+
+def test_openai_retries_are_capped_when_claude_is_the_fallback(monkeypatch):
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    first = clients.build_chat_model().models[0]
+    assert first.client.max_retries == 1
 
 
 async def test_non_provider_exception_does_not_fall_back(monkeypatch):
