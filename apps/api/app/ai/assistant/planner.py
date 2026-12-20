@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.ai.assistant.context import AttachedContextItem, PageContext
 from app.ai.assistant.orchestrator import ParsedToolCall, parse_tool_calls
 from app.ai.assistant.tools import TOOL_REGISTRY
-from app.ai.clients import ai_configured, run_structured_llm, use_stub_provider
+from app.ai.clients import ai_configured, log_ai_failure, run_structured_llm, use_stub_provider
 
 logger = logging.getLogger(__name__)
 
@@ -177,8 +177,8 @@ async def plan_staff_turn(
     )
     try:
         planned = await run_structured_llm(LlmToolPlan, STAFF_SYSTEM_PROMPT, user_prompt)
-    except Exception:
-        logger.exception("Staff assistant planner failed")
+    except Exception as exc:
+        log_ai_failure(logger, "Staff assistant planner failed", exc)
         return AssistantPlan(
             calls=[],
             reply="The assistant could not reach the AI service. Try again in a moment.",
@@ -218,7 +218,7 @@ async def plan_patient_turn(
     )
     try:
         planned = await run_structured_llm(LlmToolPlan, PATIENT_SYSTEM_PROMPT, user_prompt)
-    except Exception:
-        logger.exception("Patient assistant planner failed")
+    except Exception as exc:
+        log_ai_failure(logger, "Patient assistant planner failed", exc)
         return AssistantPlan(calls=[], reply="", llm_failed=True)
     return _to_parsed(planned, allowed)

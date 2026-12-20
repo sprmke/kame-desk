@@ -454,3 +454,86 @@ async def test_stalled_openai_hands_over_to_claude_promptly(monkeypatch):
 @pytest.mark.parametrize("prompt", [STAFF_SYSTEM_PROMPT, PATIENT_SYSTEM_PROMPT])
 def test_planner_prompts_say_where_args_go(prompt):
     assert "args_json" in prompt
+
+
+MARKER = "PATIENT-MARKER-7f3a"
+
+
+def _validation_error_with_marker() -> Exception:
+    try:
+        ToolCallSpec(name="x", args_json=f"{MARKER} not json")
+    except ValueError as exc:
+        assert MARKER in str(exc)
+        return exc
+    raise AssertionError("the marker input should fail validation")
+
+
+def _assert_log_is_phi_safe(caplog) -> None:
+    assert caplog.records
+    assert MARKER not in caplog.text
+    assert all(record.exc_info is None for record in caplog.records)
+    assert any("error=ValidationError" in record.getMessage() for record in caplog.records)
+
+
+async def test_staff_planner_failure_logs_no_model_output(monkeypatch, caplog):
+    from app.ai.assistant import planner
+
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    exc = _validation_error_with_marker()
+
+    async def fail(*args, **kwargs):
+        raise exc
+
+    monkeypatch.setattr(planner, "run_structured_llm", fail)
+    with caplog.at_level("ERROR"):
+        plan = await planner.plan_staff_turn("hello")
+    assert plan.llm_failed is True
+    _assert_log_is_phi_safe(caplog)
+
+
+async def test_patient_planner_failure_logs_no_model_output(monkeypatch, caplog):
+    from app.ai.assistant import planner
+
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    exc = _validation_error_with_marker()
+
+    async def fail(*args, **kwargs):
+        raise exc
+
+    monkeypatch.setattr(planner, "run_structured_llm", fail)
+    with caplog.at_level("ERROR"):
+        plan = await planner.plan_patient_turn("hello", {}, allow_explicit_tools=False)
+    assert plan.llm_failed is True
+    _assert_log_is_phi_safe(caplog)
+
+
+async def test_soap_draft_failure_logs_no_model_output(monkeypatch, caplog):
+    from app.ai.schemas import SoapDraftContext
+
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    exc = _validation_error_with_marker()
+
+    async def fail(*args, **kwargs):
+        raise exc
+
+    monkeypatch.setattr(clients, "run_structured_llm", fail)
+    with caplog.at_level("ERROR"), pytest.raises(type(exc)):
+        async for _ in clients.stream_soap_draft_fields("cough", SoapDraftContext()):
+            pass
+    _assert_log_is_phi_safe(caplog)
+
+
+async def test_visit_summary_failure_logs_no_model_output(monkeypatch, caplog):
+    from app.services import visit_summary_service
+
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    exc = _validation_error_with_marker()
+
+    async def fail(*args, **kwargs):
+        raise exc
+
+    monkeypatch.setattr(visit_summary_service, "run_text_llm", fail)
+    with caplog.at_level("ERROR"):
+        text, failed = await visit_summary_service._generate_summary_text("chart")
+    assert (text, failed) == ("", True)
+    _assert_log_is_phi_safe(caplog)

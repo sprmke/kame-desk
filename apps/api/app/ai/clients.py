@@ -35,6 +35,19 @@ def ai_configured() -> bool:
     return openai_configured() or anthropic_configured()
 
 
+def log_ai_failure(log: logging.Logger, outcome: str, exc: BaseException) -> None:
+    """Log an AI failure without its message or traceback: provider and validation errors can echo model output."""
+    models = [
+        name
+        for name, configured in (
+            (settings.ai_model, openai_configured()),
+            (settings.ai_fallback_model, anthropic_configured()),
+        )
+        if configured
+    ]
+    log.error("%s: error=%s models=%s", outcome, type(exc).__name__, ",".join(models) or "none")
+
+
 def use_stub_provider() -> bool:
     if os.environ.get("DOCTORDESK_TESTING") == "1":
         return True
@@ -214,8 +227,8 @@ async def stream_soap_draft_fields(
     try:
         async for item in _pydantic_ai_soap_draft_stream(input_text, context):
             yield item
-    except Exception:
-        logger.exception("SOAP draft generation failed")
+    except Exception as exc:
+        log_ai_failure(logger, "SOAP draft generation failed", exc)
         raise
 
 
