@@ -41,6 +41,7 @@ def use_stub_provider() -> bool:
     return not ai_configured()
 
 
+# One client per process, bound to the event loop of its first call (uvicorn and the ARQ worker each run one).
 @functools.cache
 def _openai_client(api_key: str, max_retries: int):
     from openai import AsyncOpenAI
@@ -71,7 +72,7 @@ def build_anthropic_chat_model():
     )
 
 
-_RETRYABLE_STATUSES = frozenset({401, 403, 408, 409, 429})
+_FALLBACK_STATUSES = frozenset({401, 403, 408, 409, 429})
 
 
 def _is_provider_error(exc: Exception) -> bool:
@@ -83,7 +84,7 @@ def _is_provider_error(exc: Exception) -> bool:
     status = None
     if isinstance(exc, ModelHTTPError):
         status = exc.status_code
-        if status not in _RETRYABLE_STATUSES and status < 500:
+        if status not in _FALLBACK_STATUSES and status < 500:
             return False
     logger.warning(
         "AI provider call failed: model=%s error=%s status=%s",
@@ -112,16 +113,17 @@ def build_chat_model():
     return build_openai_chat_model()
 
 
+# NativeOutput: Claude Sonnet 5.5 rejects the forced tool_choice the default tool output sends.
 async def run_structured_llm[T](
     output_type: type[T],
     system_prompt: str,
     user_prompt: str,
 ) -> T:
-    from pydantic_ai import Agent
+    from pydantic_ai import Agent, NativeOutput
 
     agent = Agent(
         build_chat_model(),
-        output_type=output_type,
+        output_type=NativeOutput(output_type),
         system_prompt=system_prompt,
     )
     result = await agent.run(user_prompt)

@@ -1,4 +1,8 @@
+import json
+
+import httpx2
 import pytest
+from anthropic import AsyncAnthropic
 from pydantic import BaseModel
 from pydantic_ai.exceptions import (
     FallbackExceptionGroup,
@@ -6,7 +10,7 @@ from pydantic_ai.exceptions import (
     ModelHTTPError,
     UnexpectedModelBehavior,
 )
-from pydantic_ai.messages import ModelResponse, ToolCallPart
+from pydantic_ai.messages import ModelResponse, TextPart
 from pydantic_ai.models.anthropic import AnthropicModel
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.function import AgentInfo, FunctionModel
@@ -65,8 +69,8 @@ def test_both_keys_chain_openai_then_claude(monkeypatch):
 
 def _ok_model(text: str) -> FunctionModel:
     def respond(messages, info: AgentInfo) -> ModelResponse:
-        tool = info.output_tools[0]
-        return ModelResponse(parts=[ToolCallPart(tool.name, {"reply": text})])
+        assert info.model_request_parameters.output_mode == "native"
+        return ModelResponse(parts=[TextPart(json.dumps({"reply": text}))])
 
     return FunctionModel(respond, model_name=f"ok-{text}")
 
@@ -138,8 +142,6 @@ async def test_primary_success_does_not_call_claude(monkeypatch):
 
 async def test_text_llm_falls_back_on_provider_error(monkeypatch):
     def text_ok(messages, info: AgentInfo) -> ModelResponse:
-        from pydantic_ai.messages import TextPart
-
         return ModelResponse(parts=[TextPart("hello from claude")])
 
     _chain(
@@ -154,13 +156,11 @@ async def test_validation_error_does_not_fall_back(monkeypatch):
     calls = {"claude": 0}
 
     def bad_output(messages, info: AgentInfo) -> ModelResponse:
-        tool = info.output_tools[0]
-        return ModelResponse(parts=[ToolCallPart(tool.name, {"wrong": "shape"})])
+        return ModelResponse(parts=[TextPart('{"wrong": "shape"}')])
 
     def claude(messages, info: AgentInfo) -> ModelResponse:
         calls["claude"] += 1
-        tool = info.output_tools[0]
-        return ModelResponse(parts=[ToolCallPart(tool.name, {"reply": "from claude"})])
+        return ModelResponse(parts=[TextPart('{"reply": "from claude"}')])
 
     _chain(monkeypatch, FunctionModel(bad_output), FunctionModel(claude))
     with pytest.raises(UnexpectedModelBehavior):
@@ -203,3 +203,54 @@ async def test_non_provider_exception_does_not_fall_back(monkeypatch):
     _chain(monkeypatch, FunctionModel(broken), FunctionModel(claude))
     with pytest.raises(ValueError, match="bug in our own code"):
         await clients.run_structured_llm(Plan, "system", "user")
+
+
+async def test_claude_request_has_no_forced_tool_choice(monkeypatch):
+    """Claude Sonnet 5.5 returns 400 on tool_choice type tool/any, which the default tool output sends."""
+    from pydantic_ai.providers.anthropic import AnthropicProvider
+
+    seen: dict = {}
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        seen.update(json.loads(request.content))
+        return httpx2.Response(
+            200,
+            json={
+                "id": "msg_test",
+                "type": "message",
+                "role": "assistant",
+                "model": settings.ai_fallback_model,
+                "content": [{"type": "text", "text": '{"reply": "from claude"}'}],
+                "stop_reason": "end_turn",
+                "stop_sequence": None,
+                "usage": {"input_tokens": 1, "output_tokens": 1},
+            },
+        )
+
+    client = AsyncAnthropic(
+        api_key="ak-test", http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
+    )
+    _set_keys(monkeypatch, anthropic="ak-test")
+    monkeypatch.setattr(
+        clients,
+        "build_anthropic_chat_model",
+        lambda: AnthropicModel(
+            settings.ai_fallback_model, provider=AnthropicProvider(anthropic_client=client)
+        ),
+    )
+    result = await clients.run_structured_llm(Plan, "system", "user")
+    assert result.reply == "from claude"
+    assert seen.get("tool_choice", {}).get("type") not in {"tool", "any"}
+
+
+async def test_claude_only_reaches_text_callers(monkeypatch):
+    from app.ai import prescription_explain
+
+    _set_keys(monkeypatch, anthropic="ak-test")
+
+    async def fake_run_text_llm(system_prompt: str, user_prompt: str) -> str:
+        return "explained by claude"
+
+    monkeypatch.setattr(prescription_explain, "run_text_llm", fake_run_text_llm)
+    flag = {"type": "interaction", "severity": "warning", "message": "test flag"}
+    assert await prescription_explain.explain_safety_flag(flag) == "explained by claude"
