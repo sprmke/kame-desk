@@ -1,12 +1,13 @@
+import json
 import logging
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.ai.assistant.context import AttachedContextItem, PageContext
 from app.ai.assistant.orchestrator import ParsedToolCall, parse_tool_calls
 from app.ai.assistant.tools import TOOL_REGISTRY
-from app.ai.clients import openai_configured, run_structured_llm, use_stub_provider
+from app.ai.clients import ai_configured, log_ai_failure, run_structured_llm, use_stub_provider
 
 logger = logging.getLogger(__name__)
 
@@ -57,21 +58,42 @@ PATIENT_TOOL_DESCRIPTIONS: dict[str, str] = {
 }
 
 STAFF_SYSTEM_PROMPT = """You are the KameDesk clinic assistant for authenticated staff.
-Return which tools to call, if any. Do not invent IDs, names, balances, or clinical facts.
+Return which tools to call, if any, each with its arguments in args_json (a JSON object string). Do not invent IDs, names, balances, or clinical facts.
 If a write is needed, use the matching propose_* tool (or advance/revoke). Never claim a write is done.
 If you cannot fulfill the request with the listed tools, leave calls empty and explain briefly in reply.
 Do not include patient content beyond what the user already typed."""
 
 PATIENT_SYSTEM_PROMPT = """You help a guest book an appointment or answer clinic FAQ.
-Use only the listed tools. Do not invent hours, fees, doctors, or availability.
+Use only the listed tools, each with its arguments in args_json (a JSON object string). Do not invent hours, fees, doctors, or availability.
 For booking you must have doctor_id plus start and end times; otherwise call check_public_availability first
 or ask a short clarifying question in reply with no tools.
 Never claim another patient's data. Never give medical advice."""
 
 
 class ToolCallSpec(BaseModel):
+    """One planned tool call.
+
+    The arguments travel as a JSON object string: an open dict has no strict-schema form, and
+    Anthropic strict output turns it into an object that can only be empty.
+    """
+
     name: str
-    args: dict[str, Any] = Field(default_factory=dict)
+    args_json: str = Field(
+        default="{}",
+        description='The tool arguments as a JSON object string, for example {"patient_id": "..."}.',
+    )
+
+    @field_validator("args_json")
+    @classmethod
+    def _args_json_is_object(cls, value: str) -> str:
+        parsed = json.loads(value or "{}")
+        if not isinstance(parsed, dict):
+            raise ValueError("args_json must be a JSON object")
+        return value
+
+    @property
+    def args(self) -> dict[str, Any]:
+        return json.loads(self.args_json or "{}")
 
 
 class LlmToolPlan(BaseModel):
@@ -126,7 +148,7 @@ def _to_parsed(plan: LlmToolPlan, allowed: set[str]) -> AssistantPlan:
         name = spec.name.strip()
         if name not in allowed:
             continue
-        calls.append(ParsedToolCall(name=name, args=spec.args or {}))
+        calls.append(ParsedToolCall(name=name, args=spec.args))
     return AssistantPlan(calls=calls, reply=(plan.reply or "").strip())
 
 
@@ -140,7 +162,7 @@ async def plan_staff_turn(
         return AssistantPlan(calls=explicit)
 
     allowed = set(TOOL_REGISTRY)
-    if use_stub_provider() or not openai_configured():
+    if use_stub_provider() or not ai_configured():
         return AssistantPlan(
             calls=[],
             reply="The clinic assistant is not configured. Add an AI API key, or ask again later.",
@@ -155,8 +177,8 @@ async def plan_staff_turn(
     )
     try:
         planned = await run_structured_llm(LlmToolPlan, STAFF_SYSTEM_PROMPT, user_prompt)
-    except Exception:
-        logger.exception("Staff assistant planner failed")
+    except Exception as exc:
+        log_ai_failure(logger, "Staff assistant planner failed", exc)
         return AssistantPlan(
             calls=[],
             reply="The assistant could not reach the AI service. Try again in a moment.",
@@ -177,7 +199,7 @@ async def plan_patient_turn(
             return AssistantPlan(calls=explicit)
 
     allowed = set(PATIENT_TOOL_DESCRIPTIONS)
-    if use_stub_provider() or not openai_configured():
+    if use_stub_provider() or not ai_configured():
         return AssistantPlan(calls=[], reply="")
 
     safe_grounding = {
@@ -196,7 +218,7 @@ async def plan_patient_turn(
     )
     try:
         planned = await run_structured_llm(LlmToolPlan, PATIENT_SYSTEM_PROMPT, user_prompt)
-    except Exception:
-        logger.exception("Patient assistant planner failed")
+    except Exception as exc:
+        log_ai_failure(logger, "Patient assistant planner failed", exc)
         return AssistantPlan(calls=[], reply="", llm_failed=True)
     return _to_parsed(planned, allowed)

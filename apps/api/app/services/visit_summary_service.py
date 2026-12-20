@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.clients import openai_configured, run_text_llm, use_stub_provider
+from app.ai.clients import ai_configured, log_ai_failure, run_text_llm, use_stub_provider
 from app.models import (
     ActivityLog,
     Appointment,
@@ -79,7 +79,7 @@ async def _generate_summary_text(chart_text: str) -> tuple[str, bool]:
     """Return (text, generation_failed). Never substitute a canned personalized paragraph."""
     if use_stub_provider():
         return _stub_summary(chart_text), False
-    if not openai_configured():
+    if not ai_configured():
         return "", True
     try:
         text = await run_text_llm(
@@ -93,8 +93,8 @@ async def _generate_summary_text(chart_text: str) -> tuple[str, bool]:
         if not cleaned:
             return "", True
         return cleaned, False
-    except Exception:
-        logger.exception("Visit summary generation failed")
+    except Exception as exc:
+        log_ai_failure(logger, "Visit summary generation failed", exc)
         return "", True
 
 

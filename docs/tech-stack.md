@@ -148,7 +148,7 @@ Messaging channels (email/SMS/WhatsApp) sit behind a shared adapter interface (`
 
 | Use              | Approach                                      |
 | ---------------- | --------------------------------------------- |
-| SOAP draft       | PydanticAI + GPT-4o-mini or Gemini Flash      |
+| SOAP draft       | PydanticAI + GPT-4o-mini, Claude fallback     |
 | Complex finalize | Stronger model only on explicit user action   |
 | Streaming        | SSE from FastAPI                              |
 | Transcription    | ARQ + faster-whisper on VPS                   |
