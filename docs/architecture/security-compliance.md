@@ -68,6 +68,32 @@ Digital consent (checkbox + timestamp) for data storage and AI-assisted processi
 
 Target market default: Philippine Data Privacy Act at minimum, with fields/consent capture designed so HIPAA-equivalent controls are not a rewrite later (`mvp.md` §10). `mvp.md` §15 open question #1 (confirm Philippines-first vs. market-agnostic defaults) should be resolved before Phase 9's receipt-numbering defaults (BIR OR format) are hardcoded anywhere beyond a configurable default.
 
+### AI processors
+
+Outside companies that may receive patient text for AI features. The clinic privacy notice must list every row below (decision for #11, Dec 21, 2026). There is no published clinic privacy notice page in the app yet; the only consent text is the intake checkbox "Patient consents to clinic data processing".
+
+| Processor | What it receives                                                                                                                                                      | When                                                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| OpenAI    | The minimized prompt context for each AI call (table in `ai-clinic-assistant.md` § Prompt context minimization). Embeddings and image OCR also go to OpenAI directly. | Primary chat model (`AI_MODEL`, default `gpt-4o-mini`) whenever `OPENAI_API_KEY` is set.                                     |
+| Anthropic | The same minimized prompt context as the chat model above. No embeddings and no image OCR.                                                                            | Fallback model (`AI_FALLBACK_MODEL`) only when OpenAI fails, or the only chat provider when just `ANTHROPIC_API_KEY` is set. |
+
+Terms read on Dec 21, 2026 (these are vendor pages and can change; re-read before go-live):
+
+- OpenAI
+  - [API data usage](https://developers.openai.com/api/docs/guides/your-data): data sent to the API is not used to train or improve OpenAI models unless the customer opts in. Abuse monitoring logs (prompts and responses) are kept up to 30 days by default; Zero Data Retention needs OpenAI's approval.
+  - [Services Agreement](https://openai.com/policies/services-agreement/) (effective Jan 1, 2026): §4.2 limits use of Customer Content to providing the service, legal compliance, policy enforcement and abuse prevention, and bars using it to develop or improve the services without explicit agreement. It incorporates OpenAI's data processing addendum (`https://openai.com/policies/data-processing-addendum`). That address returned a server error when read on Dec 21, so the DPA text is UNVERIFIED.
+- Anthropic
+  - [Commercial Terms of Service](https://www.anthropic.com/legal/commercial-terms) §B: Anthropic may not train models on Customer Content from the Services. §C: data is processed under the [Data Processing Addendum](https://www.anthropic.com/legal/data-processing-addendum).
+  - [Is my data used for model training?](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training) (page dated Aug 18, 2026): commercial API inputs and outputs are not used for training by default.
+  - [How long do you store my organization's data?](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data) (page dated Jul 1, 2026): API inputs and outputs are deleted within 30 days, except longer retention agreed in writing, retention to enforce the Usage Policy or comply with law (flagged content up to 2 years), and extra retention and review for "Covered Models". Whether `AI_FALLBACK_MODEL` is a Covered Model was not checked (UNVERIFIED).
+
+Neither vendor page replaces counsel's review of the Philippine Data Privacy Act obligations (processor agreements, cross-border transfer notice). Both vendors process outside the Philippines.
+
+**Pre-production checklist:**
+
+- [ ] Clinic privacy notice text lists both OpenAI and Anthropic as AI processors before a production `ANTHROPIC_API_KEY` is set.
+- [ ] The vendor terms above are re-read, and the Anthropic and OpenAI DPAs are accepted for the production accounts.
+
 ## AI-specific safety boundaries
 
 Full detail: `docs/architecture/ai-clinic-assistant.md`. Summary of the non-negotiables that are security/compliance-relevant specifically:
