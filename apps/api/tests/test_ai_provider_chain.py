@@ -1,4 +1,6 @@
+import asyncio
 import json
+import time
 import warnings
 
 import httpx2
@@ -20,7 +22,13 @@ from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 
 from app.ai import clients
-from app.ai.assistant.planner import LlmToolPlan, ToolCallSpec, _to_parsed
+from app.ai.assistant.planner import (
+    PATIENT_SYSTEM_PROMPT,
+    STAFF_SYSTEM_PROMPT,
+    LlmToolPlan,
+    ToolCallSpec,
+    _to_parsed,
+)
 from app.ai.schemas import SoapDraft
 from app.core.config import settings
 
@@ -90,7 +98,7 @@ def _failing_model(status: int, body: object) -> FunctionModel:
 def _chain(monkeypatch, primary: FunctionModel, secondary: FunctionModel) -> None:
     _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
     monkeypatch.setattr(clients, "build_openai_chat_model", lambda **_: primary)
-    monkeypatch.setattr(clients, "build_anthropic_chat_model", lambda: secondary)
+    monkeypatch.setattr(clients, "build_anthropic_chat_model", lambda **_: secondary)
 
 
 @pytest.mark.parametrize(
@@ -239,7 +247,7 @@ async def test_claude_request_has_no_forced_tool_choice(monkeypatch):
     monkeypatch.setattr(
         clients,
         "build_anthropic_chat_model",
-        lambda: AnthropicModel(
+        lambda **_: AnthropicModel(
             settings.ai_fallback_model, provider=AnthropicProvider(anthropic_client=client)
         ),
     )
@@ -314,7 +322,7 @@ async def test_real_plan_keeps_its_args_through_claude(monkeypatch):
     monkeypatch.setattr(
         clients,
         "build_anthropic_chat_model",
-        lambda: AnthropicModel(
+        lambda **_: AnthropicModel(
             settings.ai_fallback_model, provider=AnthropicProvider(anthropic_client=client)
         ),
     )
@@ -381,3 +389,68 @@ def test_tool_call_spec_args_round_trip():
 def test_tool_call_spec_rejects_non_object_args(bad):
     with pytest.raises(ValueError):
         ToolCallSpec(name="x", args_json=bad)
+
+
+def test_requests_are_bounded_when_claude_is_configured(monkeypatch):
+    _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+    first, second = clients.build_chat_model().models
+    assert first.client.timeout == settings.ai_request_timeout_seconds == 30
+    assert second.client.timeout == settings.ai_request_timeout_seconds
+    longer, _ = clients.build_chat_model(settings.ai_soap_timeout_seconds).models
+    assert longer.client.timeout == settings.ai_soap_timeout_seconds
+
+
+def test_openai_only_keeps_the_sdk_default_timeout(monkeypatch):
+    _set_keys(monkeypatch, openai="sk-test")
+    model = clients.build_chat_model()
+    assert model.client.timeout != settings.ai_request_timeout_seconds
+
+
+async def test_soap_draft_uses_its_own_timeout(monkeypatch):
+    from app.ai.schemas import SoapDraftContext
+
+    seen: dict = {}
+
+    async def fake_run_structured_llm(output_type, system_prompt, user_prompt, *, timeout=None):
+        seen["timeout"] = timeout
+        return SoapDraft(subjective="s", objective="o", assessment="a", plan="p")
+
+    monkeypatch.setattr(clients, "run_structured_llm", fake_run_structured_llm)
+    items = [
+        item async for item in clients._pydantic_ai_soap_draft_stream("cough", SoapDraftContext())
+    ]
+    assert items
+    assert seen["timeout"] == settings.ai_soap_timeout_seconds
+
+
+async def test_stalled_openai_hands_over_to_claude_promptly(monkeypatch):
+    """A socket that accepts and never answers must time out and fall through to Claude."""
+
+    async def stall(reader, writer):
+        await asyncio.sleep(30)
+
+    server = await asyncio.start_server(stall, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    try:
+        _set_keys(monkeypatch, openai="sk-test", anthropic="ak-test")
+        monkeypatch.setenv("OPENAI_BASE_URL", f"http://127.0.0.1:{port}/v1")
+        monkeypatch.setattr(settings, "ai_request_timeout_seconds", 0.3)
+        clients._openai_client.cache_clear()
+        monkeypatch.setattr(
+            clients, "build_anthropic_chat_model", lambda **_: _ok_model("from claude")
+        )
+        started = time.monotonic()
+        result = await asyncio.wait_for(
+            clients.run_structured_llm(Plan, "system", "user"), timeout=10
+        )
+        elapsed = time.monotonic() - started
+    finally:
+        server.close()
+        clients._openai_client.cache_clear()
+    assert result.reply == "from claude"
+    assert elapsed < 10
+
+
+@pytest.mark.parametrize("prompt", [STAFF_SYSTEM_PROMPT, PATIENT_SYSTEM_PROMPT])
+def test_planner_prompts_say_where_args_go(prompt):
+    assert "args_json" in prompt

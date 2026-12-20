@@ -41,34 +41,43 @@ def use_stub_provider() -> bool:
     return not ai_configured()
 
 
-# One client per process; it binds to the event loop of its first call, and uvicorn and the ARQ worker each run one loop.
+# One client per process and timeout; it binds to the event loop of its first call, and uvicorn and the ARQ worker each run one loop.
 @functools.cache
-def _openai_client(api_key: str, max_retries: int):
+def _openai_client(api_key: str, max_retries: int, timeout: float):
     from openai import AsyncOpenAI
 
-    return AsyncOpenAI(api_key=api_key, max_retries=max_retries)
+    return AsyncOpenAI(api_key=api_key, max_retries=max_retries, timeout=timeout)
 
 
-def build_openai_chat_model(*, max_retries: int | None = None):
+@functools.cache
+def _anthropic_client(api_key: str, timeout: float):
+    from anthropic import AsyncAnthropic
+
+    return AsyncAnthropic(api_key=api_key, max_retries=1, timeout=timeout)
+
+
+def build_openai_chat_model(*, max_retries: int | None = None, timeout: float | None = None):
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
 
-    if max_retries is None:
+    if max_retries is None or timeout is None:
         provider = OpenAIProvider(api_key=settings.openai_api_key)
     else:
         provider = OpenAIProvider(
-            openai_client=_openai_client(settings.openai_api_key, max_retries)
+            openai_client=_openai_client(settings.openai_api_key, max_retries, timeout)
         )
     return OpenAIChatModel(settings.ai_model, provider=provider)
 
 
-def build_anthropic_chat_model():
+def build_anthropic_chat_model(*, timeout: float):
     from pydantic_ai.models.anthropic import AnthropicModel
     from pydantic_ai.providers.anthropic import AnthropicProvider
 
     return AnthropicModel(
         settings.ai_fallback_model,
-        provider=AnthropicProvider(api_key=settings.anthropic_api_key),
+        provider=AnthropicProvider(
+            anthropic_client=_anthropic_client(settings.anthropic_api_key, timeout)
+        ),
     )
 
 
@@ -95,21 +104,24 @@ def _is_provider_error(exc: Exception) -> bool:
     return True
 
 
-def build_chat_model():
+def build_chat_model(timeout: float | None = None):
     """OpenAI first, Claude on provider errors (quota, 429, 5xx, timeout, auth).
 
     Output validation failures are not provider errors and never switch models.
+    With OpenAI alone the client is the SDK default; once Claude is configured every request is
+    bounded by `timeout` (default `ai_request_timeout_seconds`) so a stalled provider hands over.
     """
     from pydantic_ai.models.fallback import FallbackModel
 
+    limit = settings.ai_request_timeout_seconds if timeout is None else timeout
     if openai_configured() and anthropic_configured():
         return FallbackModel(
-            build_openai_chat_model(max_retries=1),
-            build_anthropic_chat_model(),
+            build_openai_chat_model(max_retries=1, timeout=limit),
+            build_anthropic_chat_model(timeout=limit),
             fallback_on=_is_provider_error,
         )
     if anthropic_configured():
-        return build_anthropic_chat_model()
+        return build_anthropic_chat_model(timeout=limit)
     return build_openai_chat_model()
 
 
@@ -118,11 +130,13 @@ async def run_structured_llm[T](
     output_type: type[T],
     system_prompt: str,
     user_prompt: str,
+    *,
+    timeout: float | None = None,
 ) -> T:
     from pydantic_ai import Agent, NativeOutput
 
     agent = Agent(
-        build_chat_model(),
+        build_chat_model(timeout),
         output_type=NativeOutput(output_type),
         system_prompt=system_prompt,
     )
@@ -176,6 +190,7 @@ async def _pydantic_ai_soap_draft_stream(
         SoapDraft,
         build_soap_draft_system_prompt(),
         prompt,
+        timeout=settings.ai_soap_timeout_seconds,
     )
     for field in SOAP_DRAFT_FIELDS:
         value = getattr(draft, field, None)

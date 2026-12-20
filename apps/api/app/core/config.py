@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     # Claude fallback for chat models (set ANTHROPIC_API_KEY to enable)
     anthropic_api_key: str = ""
     ai_fallback_model: str = "claude-sonnet-5-5"
+    # Per-request limits (seconds) when Claude is configured, so a stalled provider hands over quickly
+    ai_request_timeout_seconds: float = 30.0
+    ai_soap_timeout_seconds: float = 90.0
     ai_daily_request_cap: int = 100
 
     # Embeddings / transcription (Phase 15+)
