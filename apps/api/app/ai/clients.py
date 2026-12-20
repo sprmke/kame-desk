@@ -65,14 +65,22 @@ def build_anthropic_chat_model():
     )
 
 
+_RETRYABLE_STATUSES = frozenset({401, 403, 408, 409, 429})
+
+
 def _is_provider_error(exc: Exception) -> bool:
+    """Connection, timeout, auth, quota, rate limit and 5xx. A 400/404/422 is our own request."""
     from pydantic_ai.exceptions import ModelAPIError, ModelHTTPError
 
     if not isinstance(exc, ModelAPIError):
         return False
-    status = exc.status_code if isinstance(exc, ModelHTTPError) else None
+    status = None
+    if isinstance(exc, ModelHTTPError):
+        status = exc.status_code
+        if status not in _RETRYABLE_STATUSES and status < 500:
+            return False
     logger.warning(
-        "AI provider failed, trying fallback model: model=%s error=%s status=%s",
+        "AI provider call failed: model=%s error=%s status=%s",
         exc.model_name,
         type(exc).__name__,
         status,

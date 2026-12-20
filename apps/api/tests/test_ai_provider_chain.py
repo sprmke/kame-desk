@@ -99,6 +99,17 @@ async def test_provider_error_falls_back_to_claude(monkeypatch, status, body):
     assert result.reply == "from claude"
 
 
+@pytest.mark.parametrize("status", [400, 404, 422])
+async def test_bad_request_does_not_fall_back(monkeypatch, status):
+    def claude(messages, info: AgentInfo) -> ModelResponse:
+        raise AssertionError("fallback model must not run")
+
+    _chain(monkeypatch, _failing_model(status, None), FunctionModel(claude))
+    with pytest.raises(ModelHTTPError) as excinfo:
+        await clients.run_structured_llm(Plan, "system", "user")
+    assert excinfo.value.status_code == status
+
+
 async def test_primary_success_does_not_call_claude(monkeypatch):
     def boom(messages, info: AgentInfo) -> ModelResponse:
         raise AssertionError("fallback model must not run")
@@ -155,7 +166,7 @@ async def test_fallback_is_logged_without_prompt_text(monkeypatch, caplog):
     with caplog.at_level("WARNING", logger="app.ai.clients"):
         await clients.run_structured_llm(Plan, "system", "patient secret text")
     messages = [r.getMessage() for r in caplog.records]
-    assert any("trying fallback model" in m and "429" in m for m in messages)
+    assert any("AI provider call failed" in m and "429" in m for m in messages)
     assert not any("patient secret text" in m for m in messages)
 
 
