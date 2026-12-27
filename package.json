@@ -37,6 +37,7 @@
     "test:web": "pnpm --filter @doctordesk/web test",
     "test:api": "pnpm --filter @doctordesk/api test",
     "test:e2e": "pnpm --filter @doctordesk/web test:e2e",
+    "test:verify-skill": "node --test .agent/skills/verify-kame-desk/control.test.mjs",
     "db:generate-client": "pnpm --filter @doctordesk/api openapi:export && pnpm --filter @doctordesk/api-client generate",
     "db:migrate": "pnpm --filter @doctordesk/api migrate",
     "db:migrate:new": "pnpm --filter @doctordesk/api migrate:new",

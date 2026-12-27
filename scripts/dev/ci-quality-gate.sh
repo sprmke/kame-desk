@@ -28,4 +28,7 @@ if [[ -d apps/web/src ]] && grep -q '"test"' apps/web/package.json 2>/dev/null; 
   pnpm run test:web
 fi
 
+echo "→ verify-kame-desk self-test"
+pnpm run test:verify-skill
+
 echo "OK — ci:quality gate passed"

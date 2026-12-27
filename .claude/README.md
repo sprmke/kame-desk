@@ -2,7 +2,7 @@
 
 Mirrors `.cursor/` tooling. Index:
 
-- **Skills:** `.agent/skills/` → `.claude/skills/`
+- **Skills:** `.agent/skills/` → `.claude/skills/`. Prove UI and flow changes in the real app: `verify-kame-desk`
 - **Commands:** `.claude/commands/` (`/dd-*` + workflow/superpowers)
 - **Agents:** `debugger`, `security-auditor`, `test-runner`, `verifier`, `design-reviewer`
 - **Hooks:** `.claude/settings.json` + `.claude/hooks/`
