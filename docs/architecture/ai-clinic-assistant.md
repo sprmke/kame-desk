@@ -20,14 +20,14 @@ This is the living implementation reference for the flagship feature specified i
 
 ## Two separate assistants — do not conflate them
 
-|                       | Staff-facing (AI Clinic Assistant)                      | Patient-facing (booking/FAQ assistant)                                                                         |
-| --------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Phase                 | 16                                                      | 18 (code shipped; **hidden from `/book/:slug` in solo-clinic MVP**)                                            |
-| Audience              | Clinic staff/doctors, authenticated                     | Anonymous patients on the public booking page                                                                  |
-| Module                | `apps/api/app/ai/assistant/`                            | `apps/api/app/ai/patient_assistant/`                                                                           |
-| Safety model          | RBAC re-check + 3-tier risk model                       | Grounding-facts scoping + independent output safety check (no RBAC — caller is anonymous)                      |
-| Can write clinic data | Yes, tiered (Tier 1 auto, Tier 2 confirm)               | Yes, but only `book_public_appointment` — the exact same validated path Phase 4's public booking endpoint uses |
-| Visibility            | Floating launcher, dashboard only, hidden from patients | **Not shown** on the public booking page in MVP v1.2 (slot picker only). API remains.                          |
+|                       | Staff-facing (AI Clinic Assistant)                      | Patient-facing (booking/FAQ assistant)                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase                 | 16                                                      | 18 (code shipped; **hidden from `/book/:slug` in solo-clinic MVP**)                                                                                                                                                        |
+| Audience              | Clinic staff/doctors, authenticated                     | Anonymous patients on the public booking page                                                                                                                                                                              |
+| Module                | `apps/api/app/ai/assistant/`                            | `apps/api/app/ai/patient_assistant/`                                                                                                                                                                                       |
+| Safety model          | RBAC re-check + 3-tier risk model                       | Grounding-facts scoping + independent output safety check (no RBAC — caller is anonymous)                                                                                                                                  |
+| Can write clinic data | Yes, tiered (Tier 1 auto, Tier 2 confirm)               | Yes, but only `book_public_appointment` — the exact same validated path Phase 4's public booking endpoint uses (`appointment_service.book_public_appointment`, which also refuses a clinic whose enrollment is not active) |
+| Visibility            | Floating launcher, dashboard only, hidden from patients | **Not shown** on the public booking page in MVP v1.2 (slot picker only). API remains.                                                                                                                                      |
 
 ## Context model (staff assistant, Phase 16)
 
