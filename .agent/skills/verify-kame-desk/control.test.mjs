@@ -9,6 +9,7 @@ import {
   blockingRequests,
   captureChecked,
   evidenceHead,
+  parseErrorLines,
   readInflight,
   themeNeedsReload,
   requestTracker,
@@ -309,12 +310,25 @@ describe("evidenceHead", () => {
 });
 
 describe("themeNeedsReload", () => {
-  it("reloads only when the app holds an explicit theme other than the one asked for", () => {
+  it("reloads whenever the app holds an explicit theme, so later shots can switch", () => {
+    assert.equal(themeNeedsReload("light", "light"), true);
     assert.equal(themeNeedsReload("dark", "light"), true);
-    assert.equal(themeNeedsReload("light", "dark"), true);
-    assert.equal(themeNeedsReload("dark", "dark"), false);
     assert.equal(themeNeedsReload("system", "dark"), false);
     assert.equal(themeNeedsReload(null, "light"), false);
+  });
+});
+
+describe("parseErrorLines", () => {
+  it("keeps a line cut off mid-write as an unparsed error", () => {
+    assert.deepEqual(
+      parseErrorLines(
+        '{"type":"console","text":"boom"}\n{"type":"http","sta\n',
+      ),
+      [
+        { type: "console", text: "boom" },
+        { type: "unparsed", text: '{"type":"http","sta' },
+      ],
+    );
   });
 });
 

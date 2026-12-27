@@ -27,7 +27,7 @@ What `up` does, in order:
    empty folder `.local/verify/run` with the API environment below.
 3. Starts uvicorn (`--reload`) on `127.0.0.1`, port `8700 + (web port % 100)` or the next free one in 8700 to 8799,
    from the empty folder `.local/verify/run`, so `apps/api/.env` is never read. Its environment is only `PATH`,
-   `HOME`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, `LANG` plus `DATABASE_URL`, `REDIS_URL` (the config defaults with
+   `HOME`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, `LANG` plus `PYTHONPATH` (the API folder), `DATABASE_URL`, `REDIS_URL` (the config defaults with
    this worktree's database and a Redis db index from 1 to 15), `ENVIRONMENT=local`, `CORS_ORIGINS`, `WEB_BASE_URL`,
    and empty `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`.
 4. Starts `vite dev` on `127.0.0.1`, on this worktree's sticky port from `scripts/dev/local-dev-port.mjs` (3700 to
@@ -86,16 +86,17 @@ read at capture, with `-dirty` added when the worktree has uncommitted changes, 
 commit's evidence; `KAME_EVIDENCE_DIR` moves the root, never into the worktree). The default name is the page path.
 
 - `--matrix` is the repo's design review set (the same as `pnpm run capture:design-screenshots`): 375, 820 and 1440,
-  each in light and dark, six files from the current page. Use it for every UI change. `--width` and `--theme` take
+  each in light and dark, six full-page files from the current page. Use it for every UI change. `--width` and `--theme` take
   one shot; 1280 is there for the kame-ops done gate's 375 and 1280 pair. A single shot's width and theme stay for
   later commands; `--matrix` puts the previous ones back.
 - The theme goes through the app's own theme state: `prefers-color-scheme` is emulated and `dd-theme` is set to
-  `system`, so the app follows it. When the page had an explicit light or dark choice that differs, the page is
-  reloaded first (an open dialog closes then). The shot fails if the page does not end up in the asked theme.
+  `system`, so the app follows it. When the page held an explicit light or dark choice (someone used the theme
+  button), it is reloaded once so the app drops that choice (an open dialog closes then). The shot fails if the page
+  does not end up in the asked theme.
 - It keeps nothing and fails when the layout does not settle, when the error watcher was not running or stopped during
-  the run, or when the browser saw an error or a 5xx response since the last command or during the capture (it checks again after each
-  shot and deletes the image). In a `--matrix` run one failure deletes the whole set. A loading or broken screen
-  never becomes evidence.
+  the run, or when the browser saw an error or a 5xx response since the last command or during the capture (it
+  checks again after each shot and deletes the image). In a `--matrix` run one failure deletes the whole set. A
+  loading or broken screen never becomes evidence.
 - With `--pr`, `st-agent evidence upload <pr url>` finds the files; never commit media.
 
 - Drive the real user path (links, buttons, forms), not API calls or test-only endpoints.

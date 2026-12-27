@@ -76,7 +76,7 @@ Usage: node .agent/skills/verify-kame-desk/control.mjs <command> [args] [--flags
                         worktree, under ${EVIDENCE_ROOT}/kame-desk-<pr|local>/<head>/
                         as <name>-<width>-<theme>.png
                         --matrix: the design review set, 375, 820 and 1440 in light
-                        and dark (6 files); else --width 375|820|1280|1440 and
+                        and dark (6 full-page files); else --width 375|820|1280|1440 and
                         --theme light|dark (both kept for later commands)
                         --name <slug> (default: the page path), --pr <number>, --full
                         e.g. screenshot --name patients --matrix --pr 14
@@ -299,8 +299,20 @@ export async function captureChecked({ capture, drain, remove, watching }) {
   return refused(during, true);
 }
 
-export const themeNeedsReload = (stored, theme) =>
-  (stored === "light" || stored === "dark") && stored !== theme;
+export const themeNeedsReload = (stored) =>
+  stored === "light" || stored === "dark";
+
+export const parseErrorLines = (text) =>
+  text
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => {
+      try {
+        return JSON.parse(line);
+      } catch {
+        return { type: "unparsed", text: line };
+      }
+    });
 
 export function isOwned(record, actual) {
   return Boolean(
@@ -1111,9 +1123,12 @@ async function startWatcher(state) {
 async function connect(state, ctx) {
   const { chromium } = webRequire("@playwright/test");
   const fresh = !owned(state.browser);
-  if (fresh) await startBrowser(state, chromium);
+  if (fresh) {
+    await stop("watcher", state.watcher);
+    await startBrowser(state, chromium);
+  }
   ctx.watched = fresh || owned(state.watcher);
-  if (!owned(state.watcher)) await startWatcher(state);
+  if (fresh || !owned(state.watcher)) await startWatcher(state);
   const browser = await chromium.connectOverCDP(
     `http://127.0.0.1:${state.browser.cdpPort}`,
   );
@@ -1250,7 +1265,7 @@ async function applyTheme(page, theme) {
     localStorage.setItem("dd-theme", "system");
     return before;
   });
-  if (themeNeedsReload(stored, theme)) await page.reload({ waitUntil: "load" });
+  if (themeNeedsReload(stored)) await page.reload({ waitUntil: "load" });
 }
 
 const pageTheme = (page) =>
@@ -1279,7 +1294,10 @@ async function screenshot(page, flags, theme) {
       "remove the symlink in the evidence folder",
     );
   }
-  await page.screenshot({ path: file, fullPage: Boolean(flags.full) });
+  await page.screenshot({
+    path: file,
+    fullPage: Boolean(flags.full || flags.matrix),
+  });
   return file;
 }
 
@@ -1469,11 +1487,7 @@ function drainErrors() {
     if (error.code === "ENOENT") return [];
     throw error;
   }
-  const entries = fs
-    .readFileSync(taken, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => JSON.parse(line));
+  const entries = parseErrorLines(fs.readFileSync(taken, "utf8"));
   fs.rmSync(taken, { force: true });
   return entries;
 }
