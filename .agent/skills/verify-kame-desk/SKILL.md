@@ -77,8 +77,8 @@ node $C console                            # errors since the last command; "cle
 `node $C screenshot [--name <slug>] [--width 375|768|1280] [--full] [--pr <n>]` waits for the layout to settle and
 writes `~/Projects/personal-projects/kame-ops/state/evidence/kame-desk-<pr|local>/<HEAD>/<name>-<width>.png` (HEAD
 read at capture; `KAME_EVIDENCE_DIR` moves the root, never into the worktree). The default name is the page path.
-It takes no screenshot and fails when the layout does not settle or when the browser or API logged an error since the
-last command, so a loading or broken screen never becomes evidence.
+It takes no screenshot and fails when the layout does not settle, when the error watcher was not running, or when the
+browser saw an error or a 5xx response since the last command, so a loading or broken screen never becomes evidence.
 The width stays for later commands. With `--pr`, `st-agent evidence upload <pr url>` finds the files; never commit
 media.
 

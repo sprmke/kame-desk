@@ -30,7 +30,6 @@ Preconditions: `login owner`. Seed invoice INV-0041 (Juan Dela Cruz) is Partiall
 
 - On a patient chart `link Billing` also names the chart's Billing section, so scope it to the sidebar with
   `--in "navigation:Main"`.
-
 - Once paid, **Pay** is disabled; a rerun needs another invoice with a balance (INV-0040 shows Issued but has no
   balance) or `reset`.
 - Credit notes do not lower the balance: they are issued after payment, as refunds or adjustments.

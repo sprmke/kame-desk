@@ -1237,6 +1237,11 @@ async function drive(command, args, flags, ctx) {
   if (command === "snapshot")
     result.snapshot = await page.locator("body").ariaSnapshot();
   if (command === "screenshot") {
+    if (!ctx.watched)
+      fail(
+        "the error watcher was not running, so errors before now are unknown and no screenshot was taken",
+        "repeat the steps, then screenshot again",
+      );
     if (!result.settled)
       fail(
         "the page did not settle, so no screenshot was taken",
@@ -1321,5 +1326,7 @@ function drainErrors() {
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === SELF) {
-  main(process.argv.slice(2)).then((code) => process.exit(code));
+  main(process.argv.slice(2)).then((code) =>
+    process.stdout.write("", () => process.exit(code)),
+  );
 }
