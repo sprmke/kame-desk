@@ -964,6 +964,9 @@ async function startBrowser(state, chromium) {
     "--remote-debugging-port=0",
     "--no-first-run",
     "--no-default-browser-check",
+    "--disable-backgrounding-occluded-windows",
+    "--disable-renderer-backgrounding",
+    "--disable-background-timer-throttling",
     "--window-size=1280,900",
     `--user-data-dir=${PROFILE}`,
     "about:blank",
@@ -1022,7 +1025,7 @@ async function connect(state, ctx) {
     "request",
     (r) => !skip.has(r.resourceType()) && inflight.set(r, Date.now()),
   );
-  page.on("response", (r) => inflight.delete(r.request()));
+  page.on("requestfinished", (r) => inflight.delete(r));
   page.on("requestfailed", (r) => inflight.delete(r));
   return { page, inflight };
 }
