@@ -18,6 +18,7 @@ const RUN_DIR = path.join(DIR, "run");
 const STATE_FILE = path.join(DIR, "state.json");
 const ERRORS_FILE = path.join(DIR, "errors.jsonl");
 const WATCH_READY = path.join(DIR, "watcher.ready");
+const INFLIGHT_FILE = path.join(DIR, "inflight.json");
 const PROFILE = path.join(DIR, "chrome-profile");
 const LOG = path.join(DIR, "up.log");
 const SEED_CONSTANTS = path.join(API_DIR, "app/seed/constants.py");
@@ -235,10 +236,50 @@ export function evidenceFile({ root, repoRoot, pr, head, name, width, theme }) {
 export const blockingRequests = (entries) =>
   entries.filter((entry) => !entry.streaming);
 
-export function dropOlderDocuments(inflight, doc, navigation) {
-  for (const [request, entry] of inflight)
-    if (entry.doc < doc && request !== navigation) inflight.delete(request);
+export function requestTracker(onChange) {
+  const open = new Map();
+  let doc = 0;
+  return {
+    entries: () => [...open.values()].map((entry) => ({ ...entry })),
+    request(key, url, type) {
+      if (type === "websocket" || type === "eventsource") return;
+      open.set(key, { url, doc, streaming: false });
+      onChange();
+    },
+    response(key, { navigation, contentType }) {
+      if (navigation) {
+        doc++;
+        for (const [other, entry] of open)
+          if (entry.doc < doc && other !== key) open.delete(other);
+      }
+      const entry = open.get(key);
+      if (entry && /text\/event-stream/i.test(contentType))
+        entry.streaming = true;
+      onChange();
+    },
+    done(key) {
+      if (open.delete(key)) onChange();
+    },
+  };
 }
+
+export function writeInflight(file, entries) {
+  const tmp = `${file}.${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(entries));
+  fs.renameSync(tmp, file);
+}
+
+export function readInflight(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+}
+
+export const evidenceHead = (sha, porcelain) =>
+  porcelain.trim() ? `${sha}-dirty` : sha;
 
 export async function captureChecked({ capture, drain, remove }) {
   const before = drain();
@@ -441,7 +482,7 @@ async function stopRecorded(state) {
     const result = await stop(name, record);
     if (result) results.push(result);
   }
-  for (const file of [STATE_FILE, ERRORS_FILE, WATCH_READY])
+  for (const file of [STATE_FILE, ERRORS_FILE, WATCH_READY, INFLIGHT_FILE])
     fs.rmSync(file, { force: true });
   fs.rmSync(PROFILE, { recursive: true, force: true });
   return results;
@@ -1038,6 +1079,7 @@ async function startBrowser(state, chromium) {
 
 async function startWatcher(state) {
   fs.rmSync(WATCH_READY, { force: true });
+  fs.rmSync(INFLIGHT_FILE, { force: true });
   state.watcher = launch(
     process.execPath,
     [
@@ -1045,6 +1087,7 @@ async function startWatcher(state) {
       `${state.browser.cdpPort}`,
       ERRORS_FILE,
       WATCH_READY,
+      INFLIGHT_FILE,
       path.join(WEB_DIR, "package.json"),
     ],
     { cwd: DIR },
@@ -1070,28 +1113,7 @@ async function connect(state, ctx) {
   const width = state.width ?? 1280;
   await page.setViewportSize({ width, height: WIDTHS[width] });
   await page.emulateMedia({ colorScheme: state.theme ?? "light" });
-  const inflight = new Map();
-  const skip = new Set(["eventsource", "websocket"]);
-  let doc = 0;
-  page.on(
-    "request",
-    (r) =>
-      !skip.has(r.resourceType()) && inflight.set(r, { url: r.url(), doc }),
-  );
-  page.on("response", (res) => {
-    const request = res.request();
-    if (request.isNavigationRequest() && request.frame() === page.mainFrame())
-      dropOlderDocuments(inflight, ++doc, request);
-    const entry = inflight.get(request);
-    if (
-      entry &&
-      /text\/event-stream/i.test(res.headers()["content-type"] ?? "")
-    )
-      entry.streaming = true;
-  });
-  page.on("requestfinished", (r) => inflight.delete(r));
-  page.on("requestfailed", (r) => inflight.delete(r));
-  return { page, inflight };
+  return page;
 }
 
 function assertOnApp(page, origin) {
@@ -1130,11 +1152,13 @@ async function layoutSignature(page) {
   }
 }
 
-async function settle(page, inflight) {
+const openRequests = () => blockingRequests(readInflight(INFLIGHT_FILE));
+
+async function settle(page) {
   await page.waitForLoadState("load");
   for (let i = 0, stable = 0, last = null; i < 150; i++) {
     await page.waitForTimeout(100);
-    const busy = blockingRequests([...inflight.values()]).length > 0;
+    const busy = openRequests().length > 0;
     const signature = busy ? null : await layoutSignature(page);
     stable = signature && signature === last ? stable + 1 : 0;
     if (stable >= 5) return true;
@@ -1160,7 +1184,7 @@ async function locate(build, what) {
   );
 }
 
-async function signIn(page, inflight, origin, user) {
+async function signIn(page, origin, user) {
   const seed = loadSeed();
   const loginUrl = new URL("/login", origin).href;
   await page.goto(loginUrl, { waitUntil: "load" });
@@ -1180,7 +1204,7 @@ async function signIn(page, inflight, origin, user) {
     null,
     { timeout: 60_000 },
   );
-  await settle(page, inflight);
+  await settle(page);
   await page.locator("input#email").fill(seed.emails[user]);
   await page.locator("input#password").fill(seed.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -1223,7 +1247,7 @@ async function screenshot(page, flags, theme) {
     root: EVIDENCE_ROOT,
     repoRoot: ROOT,
     pr: flags.pr,
-    head: head(),
+    head: evidenceHead(head(), sh("git", ["status", "--porcelain"])),
     name: flags.name ?? defaultName(page),
     width: page.viewportSize().width,
     theme,
@@ -1246,7 +1270,7 @@ async function screenshot(page, flags, theme) {
 async function drive(command, args, flags, ctx) {
   const state = readyState();
   const origin = state.web.origin;
-  const { page, inflight } = await connect(state, ctx);
+  const page = await connect(state, ctx);
   const result = { ok: true };
   if (!ctx.watched)
     result.warning =
@@ -1261,8 +1285,7 @@ async function drive(command, args, flags, ctx) {
       await page.goto(new URL(args[0], origin).href, { waitUntil: "load" })
     )?.status();
   }
-  if (command === "login")
-    result.user = await signIn(page, inflight, origin, args[0]);
+  if (command === "login") result.user = await signIn(page, origin, args[0]);
   assertOnApp(page, origin);
   let scope = page;
   if (flags.in) {
@@ -1309,7 +1332,15 @@ async function drive(command, args, flags, ctx) {
       result.files.forEach((file) => fs.rmSync(file, { force: true }));
       throw error;
     }
-    writeState({ ...state, ...shots.at(-1) });
+    if (flags.matrix) {
+      await page.setViewportSize({
+        width: state.width ?? 1280,
+        height: WIDTHS[state.width ?? 1280],
+      });
+      await applyTheme(page, state.theme ?? "light");
+    } else {
+      writeState({ ...state, ...shots[0] });
+    }
   } else {
     await settled();
   }
@@ -1319,9 +1350,9 @@ async function drive(command, args, flags, ctx) {
   return result;
 
   async function settled() {
-    result.settled = await settle(page, inflight);
+    result.settled = await settle(page);
     if (!result.settled) {
-      const open = blockingRequests([...inflight.values()]);
+      const open = openRequests();
       result.pending = open.slice(0, 5).map((entry) => entry.url);
       if (!open.length)
         result.pending.push("loading indicator or moving layout");

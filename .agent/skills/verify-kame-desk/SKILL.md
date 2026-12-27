@@ -64,7 +64,9 @@ node $C console                            # errors since the last command; "cle
 
 - Each command checks the page is on this worktree's exact origin before and after it acts, then waits until
   requests finish and the layout stops moving (`"settled": true`; when false, `pending` lists open requests).
-  Every open request blocks settling, however long it hangs; only a response that is an event stream
+  Open requests are tracked by the watcher process for the browser's whole life (in `.local/verify/inflight.json`),
+  so a request a previous command started and never finished still blocks. Every open request blocks settling,
+  however long it hangs; requests of a page the browser navigated away from are dropped; only a response that is an event stream
   (`text/event-stream`: the clinic assistant and the SOAP draft) stops blocking once its headers arrive. A visible
   loading state (`[data-slot="skeleton"]`, `[aria-busy="true"]`, `.animate-spin`) blocks too. After 15 seconds the
   command returns `"settled": false` with `pending` (open requests, or the loading state).
@@ -80,11 +82,12 @@ node $C console                            # errors since the last command; "cle
 `node $C screenshot [--name <slug>] (--matrix | [--width 375|820|1280|1440] [--theme light|dark]) [--full] [--pr <n>]`
 waits for the layout to settle and writes
 `~/Projects/personal-projects/kame-ops/state/evidence/kame-desk-<pr|local>/<HEAD>/<name>-<width>-<theme>.png` (HEAD
-read at capture; `KAME_EVIDENCE_DIR` moves the root, never into the worktree). The default name is the page path.
+read at capture, with `-dirty` added when the worktree has uncommitted changes, so such shots never pass as the
+commit's evidence; `KAME_EVIDENCE_DIR` moves the root, never into the worktree). The default name is the page path.
 
 - `--matrix` is the repo's design review set (the same as `pnpm run capture:design-screenshots`): 375, 820 and 1440,
   each in light and dark, six files from the current page. Use it for every UI change. `--width` and `--theme` take
-  one shot; 1280 is there for the kame-ops done gate's 375 and 1280 pair. Width and theme stay for later commands.
+  one shot; 1280 is there for the kame-ops done gate's 375 and 1280 pair. A single shot's width and theme stay for later commands; `--matrix` puts the previous ones back.
 - The theme is set the way the app reads it: `prefers-color-scheme` is emulated, `dd-theme` is set to `system` and
   the `dark` class is applied to the open page.
 - It keeps nothing and fails when the layout does not settle, when the error watcher was not running, or when the
@@ -127,3 +130,6 @@ taken from input). It is refused while the stack is recorded as running, so run 
 - Journeys write to the database (check-in, bookings, payments). A rerun needs another seeded record, or `reset`.
 - The API reloads on code changes and Vite hot-reloads the web app. After a new migration, run `down` and `up`.
 - `down` deletes the browser profile, so sign in again after `up`.
+- Known bug, https://github.com/sprmke/kame-desk/issues/21: in a reused browser, clicks and keys can stop reaching
+  the page once the command that launched Chrome has exited, so a second `login` fails with "still on /login". Until
+  it is fixed, run `down` and `up` before switching users.

@@ -8,7 +8,10 @@ import { fileURLToPath } from "node:url";
 import {
   blockingRequests,
   captureChecked,
-  dropOlderDocuments,
+  evidenceHead,
+  readInflight,
+  requestTracker,
+  writeInflight,
   evidenceFile,
   SCREEN_MATRIX,
   isLoopbackUrl,
@@ -237,15 +240,70 @@ describe("blockingRequests", () => {
   });
 });
 
-describe("dropOlderDocuments", () => {
-  it("forgets requests of a document the page navigated away from", () => {
-    const inflight = new Map([
-      ["old chunk", { url: "/src/routes/login.tsx", doc: 1 }],
-      ["navigation", { url: "/login", doc: 1 }],
-      ["new fetch", { url: "/api/v1/me", doc: 2 }],
+describe("requestTracker", () => {
+  const track = () => {
+    const saves = [];
+    const tracker = requestTracker(() => saves.push(tracker.entries()));
+    return { tracker, saves };
+  };
+  it("lists every open request until it finishes or fails", () => {
+    const { tracker, saves } = track();
+    tracker.request("a", "/api/v1/patients", "fetch");
+    tracker.request("b", "/api/v1/me", "xhr");
+    tracker.done("a");
+    assert.deepEqual(tracker.entries(), [
+      { url: "/api/v1/me", doc: 0, streaming: false },
     ]);
-    dropOlderDocuments(inflight, 2, "navigation");
-    assert.deepEqual([...inflight.keys()], ["navigation", "new fetch"]);
+    tracker.done("b");
+    assert.deepEqual(saves.at(-1), []);
+  });
+  it("ignores websockets and event sources", () => {
+    const { tracker } = track();
+    tracker.request("ws", "ws://127.0.0.1:8747/ws", "websocket");
+    tracker.request("es", "/events", "eventsource");
+    assert.deepEqual(tracker.entries(), []);
+  });
+  it("marks an event stream response so it stops blocking", () => {
+    const { tracker } = track();
+    tracker.request("s", "/api/v1/appointments/1/soap-draft", "fetch");
+    tracker.response("s", {
+      navigation: false,
+      contentType: "text/event-stream; charset=utf-8",
+    });
+    assert.deepEqual(blockingRequests(tracker.entries()), []);
+  });
+  it("forgets requests of a document the page navigated away from", () => {
+    const { tracker } = track();
+    tracker.request("old", "/src/routes/login.tsx", "script");
+    tracker.request("nav", "/login", "document");
+    tracker.response("nav", { navigation: true, contentType: "text/html" });
+    tracker.request("new", "/api/v1/me", "fetch");
+    assert.deepEqual(
+      tracker.entries().map((entry) => entry.url),
+      ["/login", "/api/v1/me"],
+    );
+  });
+});
+
+describe("inflight file", () => {
+  it("carries open requests from the watcher to a later command", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "verify-kame-desk-"));
+    const file = path.join(dir, "inflight.json");
+    assert.deepEqual(readInflight(file), []);
+    const hung = { url: "/api/v1/patients", doc: 0, streaming: false };
+    writeInflight(file, [hung]);
+    assert.deepEqual(blockingRequests(readInflight(file)), [hung]);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe("evidenceHead", () => {
+  it("marks evidence from uncommitted changes as dirty", () => {
+    assert.equal(evidenceHead("2c503174b3d2", ""), "2c503174b3d2");
+    assert.equal(
+      evidenceHead("2c503174b3d2", " M apps/web/src/main.tsx\n"),
+      "2c503174b3d2-dirty",
+    );
   });
 });
 
