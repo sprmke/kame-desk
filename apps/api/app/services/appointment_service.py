@@ -10,12 +10,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.pagination import paginate, parse_sort
 from app.models import ActivityLog, Appointment, Clinic, DoctorProfile, Patient, Room, ServiceFee
 from app.schemas.appointment import AppointmentCreate, AppointmentUpdate
+from app.schemas.patient import PatientCreate
+from app.schemas.public import PublicAppointmentRequest
 from app.services.notification_service import (
     notify_appointment_cancelled,
     notify_appointment_public_booked,
     notify_appointment_rescheduled,
 )
-from app.services.patient_service import get_patient
+from app.services.organization_service import is_clinic_enrollment_active
+from app.services.patient_service import create_patient, get_patient
 from app.services.realtime_service import broadcast_appointment_event
 from app.services.reminder_service import (
     on_appointment_cancelled,
@@ -171,6 +174,65 @@ async def create_appointment(
             needs_confirm=initial_status == "Scheduled",
         )
     return appt
+
+
+async def _find_or_create_public_patient(
+    db: AsyncSession,
+    clinic_id: uuid.UUID,
+    data: PublicAppointmentRequest,
+    actor_id: uuid.UUID,
+) -> Patient:
+    if data.contact_number:
+        result = await db.execute(
+            select(Patient).where(
+                Patient.clinic_id == clinic_id,
+                Patient.contact_number == data.contact_number,
+                Patient.is_archived.is_(False),
+            )
+        )
+        existing = result.scalar_one_or_none()
+        if existing:
+            return existing
+
+    return await create_patient(
+        db,
+        clinic_id,
+        PatientCreate(
+            full_name=data.full_name,
+            contact_number=data.contact_number,
+            email=data.email,
+        ),
+        actor_id,
+    )
+
+
+async def book_public_appointment(
+    db: AsyncSession,
+    clinic: Clinic,
+    data: PublicAppointmentRequest,
+    owner_user_id: uuid.UUID,
+    *,
+    booking_source: str,
+    actor_type: str = "user",
+) -> Appointment:
+    if not await is_clinic_enrollment_active(db, clinic.id):
+        raise HTTPException(status_code=404, detail="Clinic not found")
+    patient = await _find_or_create_public_patient(db, clinic.id, data, owner_user_id)
+    return await create_appointment(
+        db,
+        clinic,
+        AppointmentCreate(
+            patient_id=patient.id,
+            doctor_id=data.doctor_id,
+            scheduled_start=data.scheduled_start,
+            scheduled_end=data.scheduled_end,
+            reason_for_visit=data.reason_for_visit,
+        ),
+        owner_user_id,
+        booking_source=booking_source,
+        initial_status="Confirmed" if clinic.public_booking_auto_confirm else "Scheduled",
+        actor_type=actor_type,
+    )
 
 
 async def list_appointments(

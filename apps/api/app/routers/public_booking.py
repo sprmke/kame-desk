@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_db
 from app.core.rate_limit import enforce_public_rate_limit
-from app.models import ClinicMembership, DoctorProfile, Patient, ServiceFee, User
+from app.models import ClinicMembership, DoctorProfile, ServiceFee, User
 from app.schemas.appointment import AppointmentRead
 from app.schemas.public import (
     PublicAppointmentRequest,
@@ -15,7 +15,7 @@ from app.schemas.public import (
     PublicDoctorRead,
     PublicSlotList,
 )
-from app.services import appointment_service, patient_service, slot_service
+from app.services import appointment_service, slot_service
 from app.services.clinic_service import get_clinic_by_slug
 
 router = APIRouter(prefix="/public/clinics", tags=["public"])
@@ -106,56 +106,8 @@ async def public_appointment_request(
     if owner_user is None:
         raise HTTPException(status_code=503, detail="Clinic is not ready for bookings")
 
-    patient = await _find_or_create_public_patient(db, clinic.id, data, owner_user.id)
-
-    status = "Confirmed" if clinic.public_booking_auto_confirm else "Scheduled"
-    from app.schemas.appointment import AppointmentCreate
-
-    appt = await appointment_service.create_appointment(
-        db,
-        clinic,
-        AppointmentCreate(
-            patient_id=patient.id,
-            doctor_id=data.doctor_id,
-            scheduled_start=data.scheduled_start,
-            scheduled_end=data.scheduled_end,
-            reason_for_visit=data.reason_for_visit,
-        ),
-        owner_user.id,
-        booking_source="public_link",
-        initial_status=status,
+    appt = await appointment_service.book_public_appointment(
+        db, clinic, data, owner_user.id, booking_source="public_link"
     )
     row = AppointmentRead.model_validate(appt)
     return row
-
-
-async def _find_or_create_public_patient(
-    db: AsyncSession,
-    clinic_id: uuid.UUID,
-    data: PublicAppointmentRequest,
-    actor_id: uuid.UUID,
-) -> Patient:
-    if data.contact_number:
-        result = await db.execute(
-            select(Patient).where(
-                Patient.clinic_id == clinic_id,
-                Patient.contact_number == data.contact_number,
-                Patient.is_archived.is_(False),
-            )
-        )
-        existing = result.scalar_one_or_none()
-        if existing:
-            return existing
-
-    from app.schemas.patient import PatientCreate
-
-    return await patient_service.create_patient(
-        db,
-        clinic_id,
-        PatientCreate(
-            full_name=data.full_name,
-            contact_number=data.contact_number,
-            email=data.email,
-        ),
-        actor_id,
-    )
