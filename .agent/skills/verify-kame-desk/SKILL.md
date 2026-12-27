@@ -64,7 +64,10 @@ node $C console                            # errors since the last command; "cle
 
 - Each command checks the page is on this worktree's exact origin before and after it acts, then waits until
   requests finish and the layout stops moving (`"settled": true`; when false, `pending` lists open requests).
-  Requests open longer than 10 seconds do not block settling.
+  Every open request blocks settling, however long it hangs; only a response that is an event stream
+  (`text/event-stream`: the clinic assistant and the SOAP draft) stops blocking once its headers arrive. A visible
+  loading state (`[data-slot="skeleton"]`, `[aria-busy="true"]`, `.animate-spin`) blocks too. After 15 seconds the
+  command returns `"settled": false` with `pending` (open requests, or the loading state).
 - A watcher process records console errors, page errors, HTTP 5xx and failed requests for the browser's whole life.
   Every command, failed ones too, returns and clears them in `errors` with `url` and `viewport`. Any entry is a
   finding. `console` fails when the watcher was not running, rather than reporting clean.
@@ -74,20 +77,28 @@ node $C console                            # errors since the last command; "cle
 
 ## Evidence
 
-`node $C screenshot [--name <slug>] [--width 375|768|1280] [--full] [--pr <n>]` waits for the layout to settle and
-writes `~/Projects/personal-projects/kame-ops/state/evidence/kame-desk-<pr|local>/<HEAD>/<name>-<width>.png` (HEAD
+`node $C screenshot [--name <slug>] (--matrix | [--width 375|820|1280|1440] [--theme light|dark]) [--full] [--pr <n>]`
+waits for the layout to settle and writes
+`~/Projects/personal-projects/kame-ops/state/evidence/kame-desk-<pr|local>/<HEAD>/<name>-<width>-<theme>.png` (HEAD
 read at capture; `KAME_EVIDENCE_DIR` moves the root, never into the worktree). The default name is the page path.
-It takes no screenshot and fails when the layout does not settle, when the error watcher was not running, or when the
-browser saw an error or a 5xx response since the last command, so a loading or broken screen never becomes evidence.
-The width stays for later commands. With `--pr`, `st-agent evidence upload <pr url>` finds the files; never commit
-media.
+
+- `--matrix` is the repo's design review set (the same as `pnpm run capture:design-screenshots`): 375, 820 and 1440,
+  each in light and dark, six files from the current page. Use it for every UI change. `--width` and `--theme` take
+  one shot; 1280 is there for the kame-ops done gate's 375 and 1280 pair. Width and theme stay for later commands.
+- The theme is set the way the app reads it: `prefers-color-scheme` is emulated, `dd-theme` is set to `system` and
+  the `dark` class is applied to the open page.
+- It keeps nothing and fails when the layout does not settle, when the error watcher was not running, or when the
+  browser saw an error or a 5xx response since the last command or during the capture (it checks again after each
+  shot and deletes the image). In a `--matrix` run one failure deletes the whole set. A loading or broken screen
+  never becomes evidence.
+- With `--pr`, `st-agent evidence upload <pr url>` finds the files; never commit media.
 
 - Drive the real user path (links, buttons, forms), not API calls or test-only endpoints.
 - Capture the action and the resulting state with `errors` empty, and check the row it wrote with `database.psql`.
 - Seed data and seeded users only. When the seed lacks what a journey needs, the journey fails and the reason goes in
   that feature's Gotchas. Never weaken a journey to make it pass.
-- Prove a UI change at 1280 and 375: the dashboard swaps the sidebar for a bottom bar and the waiting room board for
-  tabs below `lg`.
+- Prove a UI change with `--matrix`: the dashboard swaps the sidebar for a bottom bar and the waiting room board for
+  tabs below `lg`, so 375 and 820 differ from 1440.
 
 ## Cleanup
 
@@ -97,8 +108,10 @@ browser profile, and keeps this worktree's database, the shared Docker services 
 failed attempt too. During a starting `up`, `down` stops that `up`, which cleans up after itself once its current step (migrate or
 seed) ends; `down` waits up to 5 minutes for that.
 
-`node $C reset --dry-run` shows, and `node $C reset` does, a drop of this worktree's database (refused while the stack
-is recorded as running). The next `up` recreates, migrates and seeds it.
+`node $C reset` is destructive: it runs `dropdb` on this worktree's own database, `doctordesk_wt_<10 hex of the
+worktree path>`, on the local Postgres container, and nothing else (the name is derived from the worktree path, never
+taken from input). It is refused while the stack is recorded as running, so run `down` first. `node $C reset
+--dry-run` only names the database it would drop. The next `up` recreates, migrates and seeds it.
 
 ## Gotchas
 

@@ -17,12 +17,12 @@ Sidebar **Patients** (bottom bar **Patients** on phone), then click a patient's 
 
 Preconditions: `login owner`.
 
-| Action     | Command                                                       | Proof                                                                                                         |
-| ---------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Open       | `node $C click link Patients`                                 | `"url"` ends `/dashboard/patients`; snapshot has `paragraph: 1-19of19patients`                                |
-| Search     | `node $C fill Search "Maria Santos"`                          | `"url"` has `?q=Maria+Santos`; snapshot has `paragraph: 1-1of1patients`                                       |
-| Open chart | `node $C click cell "Maria Santos"`                           | `"url"` is `/dashboard/patients/<uuid>`; snapshot has `heading "Maria Santos"` and an `alert` with Penicillin |
-| Capture    | `node $C screenshot --name patient-chart`, then `--width 375` | two PNGs; at 375 the sections become a select and the bottom bar shows                                        |
+| Action     | Command                                            | Proof                                                                                                         |
+| ---------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Open       | `node $C click link Patients`                      | `"url"` ends `/dashboard/patients`; snapshot has `paragraph: 1-19of19patients`                                |
+| Search     | `node $C fill Search "Maria Santos"`               | `"url"` has `?q=Maria+Santos`; snapshot has `paragraph: 1-1of1patients`                                       |
+| Open chart | `node $C click cell "Maria Santos"`                | `"url"` is `/dashboard/patients/<uuid>`; snapshot has `heading "Maria Santos"` and an `alert` with Penicillin |
+| Capture    | `node $C screenshot --name patient-chart --matrix` | six PNGs (375, 820, 1440, light and dark); at 375 the sections become a select and the bottom bar shows       |
 
 ## Gotchas
 

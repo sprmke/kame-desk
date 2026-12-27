@@ -32,13 +32,18 @@ const EVIDENCE_ROOT = path.resolve(
 const SERVICES = ["postgres", "redis", "minio", "mailhog"];
 const WEB_RANGE = [3700, 3799];
 const API_RANGE = [8700, 8799];
-const WIDTHS = { 375: 812, 768: 1024, 1280: 900 };
+const WIDTHS = { 375: 812, 820: 1180, 1280: 900, 1440: 900 };
+const THEMES = ["light", "dark"];
+export const SCREEN_MATRIX = THEMES.flatMap((theme) =>
+  [375, 820, 1440].map((width) => ({ width, theme })),
+);
 const USERS = {
   owner: "OWNER_EMAIL",
   reception: "RECEPTION_EMAIL",
   admin: "ADMIN_EMAIL",
 };
-const STALE_REQUEST_MS = 10_000;
+const LOADING_SELECTOR =
+  '[data-slot="skeleton"], [aria-busy="true"], .animate-spin';
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const KEEP_ENV = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG"];
 
@@ -65,16 +70,21 @@ Usage: node .agent/skills/verify-kame-desk/control.mjs <command> [args] [--flags
   wait-settle           wait until requests finish and the layout stops moving
   console               console errors, page errors, HTTP 5xx and failed requests
                         since the last command
-  screenshot            PNG once the layout settles with no new errors (else it
-                        fails and writes nothing), outside the worktree, under
-                        ${EVIDENCE_ROOT}/kame-desk-<pr|local>/<head>/
-                        --name <slug> (default: the page path), --pr <number>,
-                        --width 375|768|1280 (kept for later commands), --full
-                        e.g. screenshot --name patients --width 375 --pr 14
+  screenshot            PNG once the layout settles with no errors before or during
+                        the capture (else it fails and keeps nothing), outside the
+                        worktree, under ${EVIDENCE_ROOT}/kame-desk-<pr|local>/<head>/
+                        as <name>-<width>-<theme>.png
+                        --matrix: the design review set, 375, 820 and 1440 in light
+                        and dark (6 files); else --width 375|820|1280|1440 and
+                        --theme light|dark (both kept for later commands)
+                        --name <slug> (default: the page path), --pr <number>, --full
+                        e.g. screenshot --name patients --matrix --pr 14
   down                  stop only what up started (checked by PID, start time and
                         folder) and the browser; keeps the database and evidence
-  reset [--dry-run]     drop this worktree's own database (after down); the next
-                        up recreates, migrates and seeds it
+  reset [--dry-run]     reset runs dropdb on this worktree's own database
+                        (doctordesk_wt_<hash>, refused while up is recorded);
+                        --dry-run only names it. The next up recreates, migrates
+                        and seeds it
 `;
 
 const COMMANDS = {
@@ -90,7 +100,14 @@ const COMMANDS = {
   console: { arity: 0 },
   screenshot: {
     arity: 0,
-    flags: { width: "value", full: "boolean", name: "value", pr: "value" },
+    flags: {
+      width: "value",
+      theme: "value",
+      matrix: "boolean",
+      full: "boolean",
+      name: "value",
+      pr: "value",
+    },
   },
   down: { arity: 0 },
   reset: { arity: 0, flags: { "dry-run": "boolean" } },
@@ -154,8 +171,12 @@ export function parseArgs(argv) {
   }
   if ("width" in flags) {
     flags.width = Number(flags.width);
-    if (!WIDTHS[flags.width]) fail("--width must be 375, 768 or 1280");
+    if (!WIDTHS[flags.width]) fail("--width must be 375, 820, 1280 or 1440");
   }
+  if ("theme" in flags && !THEMES.includes(flags.theme))
+    fail("--theme must be light or dark");
+  if (flags.matrix && ("width" in flags || "theme" in flags))
+    fail("--matrix takes every width and theme: drop --width and --theme");
   if ("name" in flags && !NAME_RE.test(flags.name)) {
     fail(
       "--name must be lowercase letters, digits and dashes, like patients-list",
@@ -192,7 +213,7 @@ function isInside(file, dir) {
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 
-export function evidenceFile({ root, repoRoot, pr, head, name, width }) {
+export function evidenceFile({ root, repoRoot, pr, head, name, width, theme }) {
   if (isInside(root, repoRoot)) {
     fail(
       `evidence folder ${root} is inside the worktree`,
@@ -204,11 +225,30 @@ export function evidenceFile({ root, repoRoot, pr, head, name, width }) {
     root,
     `kame-desk-${pr ?? "local"}`,
     head,
-    `${name}-${width}.png`,
+    `${name}-${width}-${theme}.png`,
   );
   if (!isInside(file, root) || isInside(file, repoRoot))
     fail(`${file} is outside ${root}`);
   return file;
+}
+
+export const blockingRequests = (entries) =>
+  entries.filter((entry) => !entry.streaming);
+
+export function dropOlderDocuments(inflight, doc, navigation) {
+  for (const [request, entry] of inflight)
+    if (entry.doc < doc && request !== navigation) inflight.delete(request);
+}
+
+export async function captureChecked({ capture, drain, remove }) {
+  const before = drain();
+  if (before.length) return { file: null, errors: before, during: false };
+  const file = await capture();
+  await sleep(250);
+  const during = drain();
+  if (!during.length) return { file, errors: [], during: false };
+  remove(file);
+  return { file: null, errors: during, during: true };
 }
 
 export function isOwned(record, actual) {
@@ -1029,12 +1069,26 @@ async function connect(state, ctx) {
   ctx.page = page;
   const width = state.width ?? 1280;
   await page.setViewportSize({ width, height: WIDTHS[width] });
+  await page.emulateMedia({ colorScheme: state.theme ?? "light" });
   const inflight = new Map();
   const skip = new Set(["eventsource", "websocket"]);
+  let doc = 0;
   page.on(
     "request",
-    (r) => !skip.has(r.resourceType()) && inflight.set(r, Date.now()),
+    (r) =>
+      !skip.has(r.resourceType()) && inflight.set(r, { url: r.url(), doc }),
   );
+  page.on("response", (res) => {
+    const request = res.request();
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame())
+      dropOlderDocuments(inflight, ++doc, request);
+    const entry = inflight.get(request);
+    if (
+      entry &&
+      /text\/event-stream/i.test(res.headers()["content-type"] ?? "")
+    )
+      entry.streaming = true;
+  });
   page.on("requestfinished", (r) => inflight.delete(r));
   page.on("requestfailed", (r) => inflight.delete(r));
   return { page, inflight };
@@ -1053,7 +1107,7 @@ function assertOnApp(page, origin) {
 
 async function layoutSignature(page) {
   try {
-    return await page.evaluate(async () => {
+    return await page.evaluate(async (selector) => {
       await document.fonts.ready;
       const moving = document.getAnimations().some((a) => {
         const timing = a.effect?.getTiming();
@@ -1063,11 +1117,14 @@ async function layoutSignature(page) {
           Number(timing?.duration) <= 2000
         );
       });
+      const loading = [...document.querySelectorAll(selector)].some((el) =>
+        el.checkVisibility(),
+      );
       const { scrollHeight } = document.documentElement;
-      return moving
+      return moving || loading
         ? null
         : `${location.href}|${scrollHeight}|${document.body.innerText.length}`;
-    });
+    }, LOADING_SELECTOR);
   } catch {
     return null;
   }
@@ -1077,9 +1134,7 @@ async function settle(page, inflight) {
   await page.waitForLoadState("load");
   for (let i = 0, stable = 0, last = null; i < 150; i++) {
     await page.waitForTimeout(100);
-    const busy = [...inflight.values()].some(
-      (since) => Date.now() - since < STALE_REQUEST_MS,
-    );
+    const busy = blockingRequests([...inflight.values()]).length > 0;
     const signature = busy ? null : await layoutSignature(page);
     stable = signature && signature === last ? stable + 1 : 0;
     if (stable >= 5) return true;
@@ -1154,7 +1209,16 @@ function defaultName(page) {
   return (slug || "home").slice(0, 63).replace(/-+$/, "");
 }
 
-async function screenshot(page, flags) {
+async function applyTheme(page, theme) {
+  await page.emulateMedia({ colorScheme: theme });
+  await page.evaluate((value) => {
+    localStorage.setItem("dd-theme", "system");
+    document.documentElement.classList.toggle("dark", value === "dark");
+    document.documentElement.style.colorScheme = value;
+  }, theme);
+}
+
+async function screenshot(page, flags, theme) {
   const file = evidenceFile({
     root: EVIDENCE_ROOT,
     repoRoot: ROOT,
@@ -1162,6 +1226,7 @@ async function screenshot(page, flags) {
     head: head(),
     name: flags.name ?? defaultName(page),
     width: page.viewportSize().width,
+    theme,
   });
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const real = fs.realpathSync(path.dirname(file));
@@ -1223,40 +1288,70 @@ async function drive(command, args, flags, ctx) {
     ).fill(args[1], { timeout: 10_000 });
   }
   if (command === "press") await page.keyboard.press(args[0]);
-  if (command === "screenshot" && flags.width) {
-    await page.setViewportSize({
-      width: flags.width,
-      height: WIDTHS[flags.width],
-    });
-    writeState({ ...state, width: flags.width });
-  }
-  result.settled = await settle(page, inflight);
-  if (!result.settled)
-    result.pending = [...inflight.keys()].slice(0, 5).map((r) => r.url());
-  assertOnApp(page, origin);
-  if (command === "snapshot")
-    result.snapshot = await page.locator("body").ariaSnapshot();
   if (command === "screenshot") {
     if (!ctx.watched)
       fail(
         "the error watcher was not running, so errors before now are unknown and no screenshot was taken",
         "repeat the steps, then screenshot again",
       );
-    if (!result.settled)
-      fail(
-        "the page did not settle, so no screenshot was taken",
-        "run wait-settle, then screenshot again",
-      );
-    ctx.errors = drainErrors();
-    if (ctx.errors.length)
-      fail(
-        `${ctx.errors.length} browser or server error(s) since the last command, so no screenshot was taken`,
-        "read errors and fix the cause, then repeat the steps and screenshot again",
-      );
-    result.file = await screenshot(page, flags);
+    const shots = flags.matrix
+      ? SCREEN_MATRIX
+      : [
+          {
+            width: flags.width ?? page.viewportSize().width,
+            theme: flags.theme ?? state.theme ?? "light",
+          },
+        ];
+    result.files = [];
+    try {
+      for (const shot of shots) await capture(shot);
+    } catch (error) {
+      result.files.forEach((file) => fs.rmSync(file, { force: true }));
+      throw error;
+    }
+    writeState({ ...state, ...shots.at(-1) });
+  } else {
+    await settled();
   }
+  if (command === "snapshot")
+    result.snapshot = await page.locator("body").ariaSnapshot();
   result.title = await page.title();
   return result;
+
+  async function settled() {
+    result.settled = await settle(page, inflight);
+    if (!result.settled) {
+      const open = blockingRequests([...inflight.values()]);
+      result.pending = open.slice(0, 5).map((entry) => entry.url);
+      if (!open.length)
+        result.pending.push("loading indicator or moving layout");
+    }
+    assertOnApp(page, origin);
+  }
+
+  async function capture({ width, theme }) {
+    await page.setViewportSize({ width, height: WIDTHS[width] });
+    await applyTheme(page, theme);
+    await settled();
+    const at = `${width} ${theme}`;
+    if (!result.settled)
+      fail(
+        `the page did not settle at ${at}, so no screenshot was kept`,
+        "run wait-settle, then screenshot again",
+      );
+    const shot = await captureChecked({
+      capture: () => screenshot(page, flags, theme),
+      drain: drainErrors,
+      remove: (file) => fs.rmSync(file, { force: true }),
+    });
+    ctx.errors = [...(ctx.errors ?? []), ...shot.errors];
+    if (!shot.file)
+      fail(
+        `${shot.errors.length} browser or server error(s) ${shot.during ? "during the capture" : "since the last command"} at ${at}, so no screenshot was kept`,
+        "read errors and fix the cause, then repeat the steps and screenshot again",
+      );
+    result.files.push(shot.file);
+  }
 }
 
 async function main(argv) {

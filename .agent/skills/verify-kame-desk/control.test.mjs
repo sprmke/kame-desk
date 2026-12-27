@@ -6,7 +6,11 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  blockingRequests,
+  captureChecked,
+  dropOlderDocuments,
   evidenceFile,
+  SCREEN_MATRIX,
   isLoopbackUrl,
   isOwned,
   isSameOrigin,
@@ -47,6 +51,14 @@ describe("parseArgs", () => {
         pr: "14",
       },
     );
+    assert.deepEqual(
+      parseArgs(["screenshot", "--width", "1440", "--theme", "dark"]).flags,
+      { width: 1440, theme: "dark" },
+    );
+    assert.equal(parseArgs(["screenshot", "--width=820"]).flags.width, 820);
+    assert.deepEqual(parseArgs(["screenshot", "--matrix"]).flags, {
+      matrix: true,
+    });
     assert.deepEqual(parseArgs(["reset", "--dry-run"]).flags, {
       "dry-run": true,
     });
@@ -79,7 +91,17 @@ describe("parseArgs", () => {
     [["screenshot", "--width"], /--width needs a value/],
     [["screenshot", "--name", "--full"], /--name needs a value/],
     [["screenshot", "--name="], /--name needs a value/],
-    [["screenshot", "--width", "1024"], /375, 768 or 1280/],
+    [["screenshot", "--width", "1024"], /375, 820, 1280 or 1440/],
+    [["screenshot", "--width", "768"], /375, 820, 1280 or 1440/],
+    [["screenshot", "--theme", "blue"], /--theme must be light or dark/],
+    [
+      ["screenshot", "--matrix", "--width", "375"],
+      /--matrix takes every width/,
+    ],
+    [
+      ["screenshot", "--matrix", "--theme", "dark"],
+      /--matrix takes every width/,
+    ],
     [["screenshot", "--full=yes"], /takes no value/],
     [["screenshot", "--name", "../escape"], /--name must be/],
     [["screenshot", "--name", "Patients"], /--name must be/],
@@ -149,16 +171,17 @@ describe("evidenceFile", () => {
     head: "b4316d4639e3",
     name: "patients",
     width: 375,
+    theme: "light",
   };
 
-  it("names the file by repo, PR, head, name and width", () => {
+  it("names the file by repo, PR, head, name, width and theme", () => {
     assert.equal(
       evidenceFile({ ...shot, pr: "14" }),
-      path.join(root, "kame-desk-14/b4316d4639e3/patients-375.png"),
+      path.join(root, "kame-desk-14/b4316d4639e3/patients-375-light.png"),
     );
     assert.equal(
-      evidenceFile(shot),
-      path.join(root, "kame-desk-local/b4316d4639e3/patients-375.png"),
+      evidenceFile({ ...shot, width: 1440, theme: "dark" }),
+      path.join(root, "kame-desk-local/b4316d4639e3/patients-1440-dark.png"),
     );
   });
   it("refuses names that leave the evidence folder", () => {
@@ -178,6 +201,98 @@ describe("evidenceFile", () => {
       () => evidenceFile({ ...shot, root: repoRoot }),
       /inside the worktree/,
     );
+  });
+});
+
+describe("SCREEN_MATRIX", () => {
+  it("is the repo's design review matrix: 375, 820, 1440 in light and dark", () => {
+    assert.deepEqual(
+      SCREEN_MATRIX.map(({ width, theme }) => `${width}-${theme}`),
+      [
+        "375-light",
+        "820-light",
+        "1440-light",
+        "375-dark",
+        "820-dark",
+        "1440-dark",
+      ],
+    );
+  });
+});
+
+describe("blockingRequests", () => {
+  it("keeps an ordinary request blocking however long it hangs", () => {
+    const hung = {
+      url: "http://127.0.0.1:8747/api/v1/patients",
+    };
+    assert.deepEqual(blockingRequests([hung]), [hung]);
+  });
+  it("lets only an event stream response stop blocking", () => {
+    const stream = {
+      url: "http://127.0.0.1:8747/api/v1/appointments/1/soap-draft",
+      streaming: true,
+    };
+    const fresh = { url: "http://127.0.0.1:8747/api/v1/me" };
+    assert.deepEqual(blockingRequests([stream, fresh]), [fresh]);
+  });
+});
+
+describe("dropOlderDocuments", () => {
+  it("forgets requests of a document the page navigated away from", () => {
+    const inflight = new Map([
+      ["old chunk", { url: "/src/routes/login.tsx", doc: 1 }],
+      ["navigation", { url: "/login", doc: 1 }],
+      ["new fetch", { url: "/api/v1/me", doc: 2 }],
+    ]);
+    dropOlderDocuments(inflight, 2, "navigation");
+    assert.deepEqual([...inflight.keys()], ["navigation", "new fetch"]);
+  });
+});
+
+describe("captureChecked", () => {
+  it("deletes the image and returns the errors that arrived during capture", async () => {
+    const removed = [];
+    const drains = [[], [{ type: "console", text: "boom" }]];
+    const result = await captureChecked({
+      capture: async () => "/e/shot.png",
+      drain: () => drains.shift(),
+      remove: (file) => removed.push(file),
+    });
+    assert.deepEqual(result, {
+      file: null,
+      errors: [{ type: "console", text: "boom" }],
+      during: true,
+    });
+    assert.deepEqual(removed, ["/e/shot.png"]);
+  });
+  it("takes no image when errors are already waiting", async () => {
+    let captured = false;
+    const result = await captureChecked({
+      capture: async () => {
+        captured = true;
+        return "/e/shot.png";
+      },
+      drain: () => [{ type: "http", status: 500 }],
+      remove: () => {},
+    });
+    assert.equal(captured, false);
+    assert.deepEqual(result, {
+      file: null,
+      errors: [{ type: "http", status: 500 }],
+      during: false,
+    });
+  });
+  it("keeps the image when no error arrives", async () => {
+    const result = await captureChecked({
+      capture: async () => "/e/shot.png",
+      drain: () => [],
+      remove: () => assert.fail("must not delete a clean image"),
+    });
+    assert.deepEqual(result, {
+      file: "/e/shot.png",
+      errors: [],
+      during: false,
+    });
   });
 });
 
