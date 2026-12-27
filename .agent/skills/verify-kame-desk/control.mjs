@@ -65,7 +65,8 @@ Usage: node .agent/skills/verify-kame-desk/control.mjs <command> [args] [--flags
   wait-settle           wait until requests finish and the layout stops moving
   console               console errors, page errors, HTTP 5xx and failed requests
                         since the last command
-  screenshot            PNG once the layout settles, outside the worktree, under
+  screenshot            PNG once the layout settles with no new errors (else it
+                        fails and writes nothing), outside the worktree, under
                         ${EVIDENCE_ROOT}/kame-desk-<pr|local>/<head>/
                         --name <slug> (default: the page path), --pr <number>,
                         --width 375|768|1280 (kept for later commands), --full
@@ -378,8 +379,17 @@ async function stop(name, record) {
     10_000,
     250,
   );
-  if (!gone && (owned(record) || !alive(record.pid)))
+  if (!gone && (owned(record) || !alive(record.pid))) {
     signalGroup(record.pid, "SIGKILL");
+    const killed = await waitFor(() => !groupAlive(record.pid), 5_000, 250);
+    if (!killed)
+      return {
+        name,
+        pid: record.pid,
+        stopped: false,
+        reason: "still running after SIGKILL",
+      };
+  }
   return { name, pid: record.pid, stopped: true };
 }
 
@@ -837,7 +847,7 @@ async function doctor() {
       "local database",
       isLoopbackUrl(apiDb) &&
         new URL(apiDb).pathname === `/${worktreeDbName(ROOT)}`,
-      apiDb
+      isLoopbackUrl(apiDb)
         ? `the API uses ${new URL(apiDb).pathname.slice(1)} on ${new URL(apiDb).host}`
         : "cannot read the API's DATABASE_URL: run down, then up",
     ],
@@ -1226,7 +1236,20 @@ async function drive(command, args, flags, ctx) {
   assertOnApp(page, origin);
   if (command === "snapshot")
     result.snapshot = await page.locator("body").ariaSnapshot();
-  if (command === "screenshot") result.file = await screenshot(page, flags);
+  if (command === "screenshot") {
+    if (!result.settled)
+      fail(
+        "the page did not settle, so no screenshot was taken",
+        "run wait-settle, then screenshot again",
+      );
+    ctx.errors = drainErrors();
+    if (ctx.errors.length)
+      fail(
+        `${ctx.errors.length} browser or server error(s) since the last command, so no screenshot was taken`,
+        "read errors and fix the cause, then repeat the steps and screenshot again",
+      );
+    result.file = await screenshot(page, flags);
+  }
   result.title = await page.title();
   return result;
 }
@@ -1255,7 +1278,7 @@ async function main(argv) {
   if (ctx.page) {
     result.url = ctx.page.url();
     result.viewport = ctx.page.viewportSize();
-    result.errors = drainErrors();
+    result.errors = [...(ctx.errors ?? []), ...drainErrors()];
     if (command === "console") {
       result.clean = result.ok && ctx.watched && result.errors.length === 0;
       if (!ctx.watched) {

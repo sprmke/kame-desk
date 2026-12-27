@@ -140,7 +140,7 @@ describe("isLoopbackUrl", () => {
 });
 
 describe("evidenceFile", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "verify-kame-desk-"));
+  const tmp = path.join(os.tmpdir(), "verify-kame-desk-paths");
   const root = path.join(tmp, "evidence");
   const repoRoot = path.join(tmp, "repo");
   const shot = {
