@@ -32,8 +32,7 @@ info "Team skills (.agent/skills symlinks)"
 for skill_dir in .agent/skills/*/; do
   [[ -d "$skill_dir" ]] || continue
   name="$(basename "$skill_dir")"
-  for side in cursor claude; do
-    link=".${side}/skills/${name}"
+  for link in ".cursor/skills/${name}" ".claude/skills/${name}" ".agents/skills/${name}"; do
     link_relative "$link" "../../.agent/skills/${name}"
   done
 done

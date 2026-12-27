@@ -32,8 +32,13 @@ against that shared API.
 
 ## Local sign-in
 
-There is no seeded local test user in this repo. Use the account configured for
-the local API. OAuth callbacks must be registered for the port you use.
+`pnpm run db:seed` creates the demo clinic and its staff accounts (owner
+`demo@example.com`, `reception@example.com`, `admin@example.com`); it prints the
+shared password. OAuth callbacks must be registered for the port you use.
+
+Agents: skill `verify-kame-desk` (`.agent/skills/verify-kame-desk/control.mjs`)
+runs a worktree on its own seeded database, API and web port, signs in and drives
+the app from a CLI.
 
 ## Verify
 
