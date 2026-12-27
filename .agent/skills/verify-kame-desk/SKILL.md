@@ -10,7 +10,7 @@ exits 1 with `error` and `hint`. From the worktree root: `C=.agent/skills/verify
 `node $C --help`. Feature map: [features/README.md](features/README.md).
 
 Local only. Nothing here talks to Neon, R2, OpenAI, Anthropic or a deployed API, and `up` refuses a database or Redis
-URL that is not loopback.
+URL that is not loopback. macOS only: it reads process details with the BSD `ps` and `lsof`.
 
 ## Launch
 
@@ -92,7 +92,8 @@ media.
 `node $C down` stops the error watcher, Chrome, the web server and the API (each process group, only after its PID,
 start time and folder still match; a group whose leader already exited is still stopped). It deletes the state and
 browser profile, and keeps this worktree's database, the shared Docker services and the evidence. Run it after every
-failed attempt too. During a starting `up`, `down` stops that `up`, which cleans up after itself.
+failed attempt too. During a starting `up`, `down` stops that `up`, which cleans up after itself once its current step (migrate or
+seed) ends; `down` waits up to 5 minutes for that.
 
 `node $C reset --dry-run` shows, and `node $C reset` does, a drop of this worktree's database (refused while the stack
 is recorded as running). The next `up` recreates, migrates and seeds it.
@@ -100,7 +101,8 @@ is recorded as running). The next `up` recreates, migrates and seeds it.
 ## Gotchas
 
 - The Postgres, Redis, MinIO and Mailhog containers are shared by every checkout and worktree of this repo; only the
-  database and the Redis db index are per worktree. `up` may start or recreate a stopped service with
+  database is per worktree. The Redis db index comes from the database name, so two worktrees share one about 1 time
+  in 15; nothing runs queued jobs here, so that is harmless. `up` may start or recreate a stopped service with
   `docker compose up -d`. If the containers stop under you (another project's script, Docker restarting), `doctor`
   fails on "docker services": run `down`, then `up`.
 - No ARQ worker runs: jobs (transcription, embeddings, recurring expansion, reminders) are queued and never run.

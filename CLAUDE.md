@@ -35,6 +35,7 @@ pnpm run dev:api                 # apps/api only (uvicorn --reload)
 pnpm run dev:worker               # ARQ worker only (transcription, embeddings, recurring expand)
 
 pnpm run lint / lint:fix / type-check / build / test
+pnpm run test:verify-skill       # verify-kame-desk control CLI self-test (also in ci:quality)
 pnpm run format / format:check   # Prettier (TS) + ruff format (Python)
 pnpm run check:filenames         # naming conventions
 pnpm run check:design-slop       # anti-slop ratchet (mechanical)
@@ -161,6 +162,8 @@ Trivial fixes (typos, internal renames with no behavior/API/UX impact) don't nee
 ## Agent tooling
 
 Index: `.claude/README.md` (Claude Code) · `.cursor/rules/README.md` (Cursor) · `.opencode/README.md` (OpenCode) + root `opencode.json`. Skills live in `.agent/skills/` (canonical, symlinked into `.cursor/skills/` + `.claude/skills/`). Subagents: `debugger`, `security-auditor`, `test-runner`, `verifier`, `design-reviewer`. Commands: `/dd-*` (start with `/dd-help`). Design review: `/dd-design-review`. MCP servers: `context7`, `markitdown`, `playwright`, `postgres` (local dev DB only — see `.mcp.json`).
+
+Prove UI and flow changes with skill `verify-kame-desk` (`.agent/skills/verify-kame-desk/SKILL.md`): it runs this worktree on its own seeded local database, signs in as a seeded user, drives the app and captures screenshots.
 
 ## Don'ts
 

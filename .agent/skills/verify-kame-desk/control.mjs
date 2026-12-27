@@ -604,7 +604,9 @@ async function up() {
         );
       continue;
     }
-    await stopRecorded(state);
+    const current = readState()?.up;
+    if (current?.pid === state.up?.pid && current?.start === state.up?.start)
+      await stopRecorded(state);
   }
   let cleaning = null;
   const cleanup = () => (cleaning ??= stopRecorded(readState()));
@@ -893,7 +895,7 @@ async function down() {
     };
   if (state.phase === "starting" && owned(state.up)) {
     process.kill(state.up.pid, "SIGTERM");
-    const gone = await waitFor(() => !readState(), 60_000);
+    const gone = await waitFor(() => !readState(), 300_000);
     if (!gone) fail(`up in pid ${state.up.pid} did not stop`, "run down again");
     return {
       ok: true,
