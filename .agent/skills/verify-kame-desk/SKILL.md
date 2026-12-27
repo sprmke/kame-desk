@@ -87,11 +87,13 @@ commit's evidence; `KAME_EVIDENCE_DIR` moves the root, never into the worktree).
 
 - `--matrix` is the repo's design review set (the same as `pnpm run capture:design-screenshots`): 375, 820 and 1440,
   each in light and dark, six files from the current page. Use it for every UI change. `--width` and `--theme` take
-  one shot; 1280 is there for the kame-ops done gate's 375 and 1280 pair. A single shot's width and theme stay for later commands; `--matrix` puts the previous ones back.
-- The theme is set the way the app reads it: `prefers-color-scheme` is emulated, `dd-theme` is set to `system` and
-  the `dark` class is applied to the open page.
-- It keeps nothing and fails when the layout does not settle, when the error watcher was not running, or when the
-  browser saw an error or a 5xx response since the last command or during the capture (it checks again after each
+  one shot; 1280 is there for the kame-ops done gate's 375 and 1280 pair. A single shot's width and theme stay for
+  later commands; `--matrix` puts the previous ones back.
+- The theme goes through the app's own theme state: `prefers-color-scheme` is emulated and `dd-theme` is set to
+  `system`, so the app follows it. When the page had an explicit light or dark choice that differs, the page is
+  reloaded first (an open dialog closes then). The shot fails if the page does not end up in the asked theme.
+- It keeps nothing and fails when the layout does not settle, when the error watcher was not running or stopped during
+  the run, or when the browser saw an error or a 5xx response since the last command or during the capture (it checks again after each
   shot and deletes the image). In a `--matrix` run one failure deletes the whole set. A loading or broken screen
   never becomes evidence.
 - With `--pr`, `st-agent evidence upload <pr url>` finds the files; never commit media.

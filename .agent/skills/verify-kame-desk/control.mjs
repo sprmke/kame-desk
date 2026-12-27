@@ -281,16 +281,26 @@ export function readInflight(file) {
 export const evidenceHead = (sha, porcelain) =>
   porcelain.trim() ? `${sha}-dirty` : sha;
 
-export async function captureChecked({ capture, drain, remove }) {
+export async function captureChecked({ capture, drain, remove, watching }) {
+  const refused = (errors, during) => ({
+    file: null,
+    errors,
+    during,
+    unwatched: errors.length === 0,
+  });
   const before = drain();
-  if (before.length) return { file: null, errors: before, during: false };
+  if (before.length || !watching()) return refused(before, false);
   const file = await capture();
   await sleep(250);
   const during = drain();
-  if (!during.length) return { file, errors: [], during: false };
+  if (!during.length && watching())
+    return { file, errors: [], during: false, unwatched: false };
   remove(file);
-  return { file: null, errors: during, during: true };
+  return refused(during, true);
 }
+
+export const themeNeedsReload = (stored, theme) =>
+  (stored === "light" || stored === "dark") && stored !== theme;
 
 export function isOwned(record, actual) {
   return Boolean(
@@ -1235,12 +1245,18 @@ function defaultName(page) {
 
 async function applyTheme(page, theme) {
   await page.emulateMedia({ colorScheme: theme });
-  await page.evaluate((value) => {
+  const stored = await page.evaluate(() => {
+    const before = localStorage.getItem("dd-theme");
     localStorage.setItem("dd-theme", "system");
-    document.documentElement.classList.toggle("dark", value === "dark");
-    document.documentElement.style.colorScheme = value;
-  }, theme);
+    return before;
+  });
+  if (themeNeedsReload(stored, theme)) await page.reload({ waitUntil: "load" });
 }
+
+const pageTheme = (page) =>
+  page.evaluate(() =>
+    document.documentElement.classList.contains("dark") ? "dark" : "light",
+  );
 
 async function screenshot(page, flags, theme) {
   const file = evidenceFile({
@@ -1370,12 +1386,23 @@ async function drive(command, args, flags, ctx) {
         `the page did not settle at ${at}, so no screenshot was kept`,
         "run wait-settle, then screenshot again",
       );
+    if ((await pageTheme(page)) !== theme)
+      fail(
+        `the app did not switch to the ${theme} theme, so no screenshot was kept`,
+        "run screenshot again; if it repeats, the app's theme handling changed",
+      );
     const shot = await captureChecked({
       capture: () => screenshot(page, flags, theme),
       drain: drainErrors,
       remove: (file) => fs.rmSync(file, { force: true }),
+      watching: () => owned(readState()?.watcher),
     });
     ctx.errors = [...(ctx.errors ?? []), ...shot.errors];
+    if (shot.unwatched)
+      fail(
+        `the error watcher stopped at ${at}, so no screenshot was kept`,
+        "repeat the steps, then screenshot again",
+      );
     if (!shot.file)
       fail(
         `${shot.errors.length} browser or server error(s) ${shot.during ? "during the capture" : "since the last command"} at ${at}, so no screenshot was kept`,

@@ -10,6 +10,7 @@ import {
   captureChecked,
   evidenceHead,
   readInflight,
+  themeNeedsReload,
   requestTracker,
   writeInflight,
   evidenceFile,
@@ -307,7 +308,48 @@ describe("evidenceHead", () => {
   });
 });
 
+describe("themeNeedsReload", () => {
+  it("reloads only when the app holds an explicit theme other than the one asked for", () => {
+    assert.equal(themeNeedsReload("dark", "light"), true);
+    assert.equal(themeNeedsReload("light", "dark"), true);
+    assert.equal(themeNeedsReload("dark", "dark"), false);
+    assert.equal(themeNeedsReload("system", "dark"), false);
+    assert.equal(themeNeedsReload(null, "light"), false);
+  });
+});
+
 describe("captureChecked", () => {
+  it("deletes the image when the error watcher stopped during the capture", async () => {
+    const removed = [];
+    const watching = [true, false];
+    const result = await captureChecked({
+      capture: async () => "/e/shot.png",
+      drain: () => [],
+      remove: (file) => removed.push(file),
+      watching: () => watching.shift(),
+    });
+    assert.deepEqual(result, {
+      file: null,
+      errors: [],
+      during: true,
+      unwatched: true,
+    });
+    assert.deepEqual(removed, ["/e/shot.png"]);
+  });
+  it("takes no image when the error watcher is already gone", async () => {
+    const result = await captureChecked({
+      capture: async () => assert.fail("must not capture"),
+      drain: () => [],
+      remove: () => {},
+      watching: () => false,
+    });
+    assert.deepEqual(result, {
+      file: null,
+      errors: [],
+      during: false,
+      unwatched: true,
+    });
+  });
   it("deletes the image and returns the errors that arrived during capture", async () => {
     const removed = [];
     const drains = [[], [{ type: "console", text: "boom" }]];
@@ -315,11 +357,13 @@ describe("captureChecked", () => {
       capture: async () => "/e/shot.png",
       drain: () => drains.shift(),
       remove: (file) => removed.push(file),
+      watching: () => true,
     });
     assert.deepEqual(result, {
       file: null,
       errors: [{ type: "console", text: "boom" }],
       during: true,
+      unwatched: false,
     });
     assert.deepEqual(removed, ["/e/shot.png"]);
   });
@@ -332,12 +376,14 @@ describe("captureChecked", () => {
       },
       drain: () => [{ type: "http", status: 500 }],
       remove: () => {},
+      watching: () => true,
     });
     assert.equal(captured, false);
     assert.deepEqual(result, {
       file: null,
       errors: [{ type: "http", status: 500 }],
       during: false,
+      unwatched: false,
     });
   });
   it("keeps the image when no error arrives", async () => {
@@ -345,11 +391,13 @@ describe("captureChecked", () => {
       capture: async () => "/e/shot.png",
       drain: () => [],
       remove: () => assert.fail("must not delete a clean image"),
+      watching: () => true,
     });
     assert.deepEqual(result, {
       file: "/e/shot.png",
       errors: [],
       during: false,
+      unwatched: false,
     });
   });
 });
