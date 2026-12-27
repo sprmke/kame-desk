@@ -31,6 +31,7 @@ None (public). Scoped by clinic slug only.
 
 - Web: `apps/web/src/features/booking/pages/PublicBookingPage.tsx`, `PublicAssistantChat.tsx`
 - API: `apps/api/app/routers/public_booking.py`, `slot_service.py`
+- Booking write: `appointment_service.book_public_appointment`, shared with the patient assistant. A clinic whose enrollment is not active is refused with `404 Clinic not found` on both paths.
 
 ## Host-facing knowledge
 

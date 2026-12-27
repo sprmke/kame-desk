@@ -29,27 +29,16 @@ async def book_public_appointment(
     data: PublicAppointmentRequest,
     owner_user_id: uuid.UUID,
 ) -> dict[str, Any]:
-    from app.routers.public_booking import _find_or_create_public_patient
-    from app.schemas.appointment import AppointmentCreate
     from app.services import appointment_service
     from app.services.clinic_service import get_clinic_by_slug
 
     clinic = await get_clinic_by_slug(db, slug)
-    patient = await _find_or_create_public_patient(db, clinic.id, data, owner_user_id)
-    status = "Confirmed" if clinic.public_booking_auto_confirm else "Scheduled"
-    appt = await appointment_service.create_appointment(
+    appt = await appointment_service.book_public_appointment(
         db,
         clinic,
-        AppointmentCreate(
-            patient_id=patient.id,
-            doctor_id=data.doctor_id,
-            scheduled_start=data.scheduled_start,
-            scheduled_end=data.scheduled_end,
-            reason_for_visit=data.reason_for_visit,
-        ),
+        data,
         owner_user_id,
         booking_source="public_assistant",
-        initial_status=status,
         actor_type="system",
     )
     return {
