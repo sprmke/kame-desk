@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   IconChevronLeft,
@@ -7,6 +7,7 @@ import {
   IconReceipt,
 } from "@tabler/icons-react";
 import { api } from "@/lib/apiClient";
+import { getClinicId } from "@/lib/auth";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ActivityTrail } from "@/features/audit-log/components/ActivityTrail";
@@ -24,10 +25,17 @@ import { InvoiceDetailSkeleton } from "@/components/skeletons/PageSkeletons";
 type Props = { patientId: string; invoiceId: string };
 
 export function InvoiceDetailPage({ patientId, invoiceId }: Props) {
-  const { data: invoice, refetch } = useQuery({
+  const queryClient = useQueryClient();
+  const { data: invoice } = useQuery({
     queryKey: ["invoice", invoiceId],
     queryFn: () => api.getInvoice(invoiceId),
   });
+  const refreshInvoice = () => {
+    void queryClient.invalidateQueries({ queryKey: ["invoice", invoiceId] });
+    void queryClient.invalidateQueries({
+      queryKey: ["activity-log", getClinicId(), "invoice", invoiceId],
+    });
+  };
   const [creditAmount, setCreditAmount] = useState("");
   const [creditReason, setCreditReason] = useState("");
   const credit = useMutation({
@@ -40,12 +48,12 @@ export function InvoiceDetailPage({ patientId, invoiceId }: Props) {
     onSuccess: () => {
       setCreditAmount("");
       setCreditReason("");
-      void refetch();
+      refreshInvoice();
     },
   });
   const sendToFinancing = useMutation({
     mutationFn: () => api.sendInvoiceToFinancing(invoiceId),
-    onSuccess: () => void refetch(),
+    onSuccess: refreshInvoice,
   });
 
   if (!invoice) {
@@ -177,7 +185,7 @@ export function InvoiceDetailPage({ patientId, invoiceId }: Props) {
                   <PaymentDialog
                     invoiceId={invoiceId}
                     balanceDue={invoice.balance_due}
-                    onPaid={() => void refetch()}
+                    onPaid={refreshInvoice}
                   />
                   <Button
                     variant="outline"

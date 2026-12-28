@@ -33,5 +33,5 @@ Preconditions: `login owner`. Seed invoice INV-0041 (Juan Dela Cruz) is Partiall
 - Once paid, **Pay** is disabled; a rerun needs another invoice with a balance (INV-0040 shows Issued but has no
   balance) or `reset`.
 - Credit notes do not lower the balance: they are issued after payment, as refunds or adjustments.
-- The invoice's **Activity** card stays "No activity yet" after a payment; the row is in `activity_log`.
+- The invoice's **Activity** card shows "Payment recorded" right after **Record**; "No activity yet" there is a bug.
 - **Receipt** is not mapped yet.
