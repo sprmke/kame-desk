@@ -22,6 +22,7 @@ export function showNotificationToast(
   const Icon = notificationIconFor(payload.type);
   toast.message(payload.title, {
     id: payload.notification_id,
+    classNames: { icon: "!size-8" },
     icon: (
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Icon className="size-4" aria-hidden />
