@@ -76,12 +76,10 @@ describe("InvoiceDetailPage activity card", () => {
   }
 
   async function fill(id: string, value: string) {
-    const input = document.getElementById(id) as HTMLInputElement;
+    const input = document.getElementById(id);
+    if (!input) throw new Error(`no "${id}" field`);
     await act(async () => {
-      Object.getOwnPropertyDescriptor(
-        HTMLInputElement.prototype,
-        "value",
-      )?.set?.call(input, value);
+      Reflect.set(HTMLInputElement.prototype, "value", value, input);
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
