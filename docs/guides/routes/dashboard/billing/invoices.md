@@ -14,6 +14,7 @@
 - Issue assigns the next sequential receipt number (`clinics.receipt_numbering_config`: `prefix`, `next_number`, `pad_width`) under `SELECT FOR UPDATE` on the clinic row.
 - Line items are editable only while status is `draft`. Issue locks items and generates a receipt PDF in R2.
 - Payments (cash, GCash, card, bank transfer) can be partial. Status becomes `partially_paid` or `paid` using `Decimal` math. **Pay** uses `ResponsiveModal` (bottom sheet below `lg`).
+- The invoice page's **Activity** card updates right after a payment, a credit note or **Send to financing**, without reopening the invoice.
 - Void requires owner/admin, a reason, and **no recorded payments**.
 - After payment, owner/admin issue a **credit note** (`refund` or `adjustment`) with a reason. Paid invoices are never voided. Credit numbers use `CN-` and `receipt_numbering_config.credit_next_number`.
 - Clinic-wide invoice list at **Billing → Invoices**: live search, status filter, sort, per-page, Table / List views, CSV export, outstanding total. Amounts use tabular numerals. Payment state uses shape + label (`PaymentStatus`), not pastel-only badges. Loading uses a list skeleton; no results use `EmptyState` in the same card as the table (distinct copy when filters are active). Query params: `q`, `status`, `from`, `to`, `page`, `limit`, `sort`, `view`. The Filters popover holds one date-range picker (start click, then end click) that writes both `from` and `to`; it counts as a single active filter.
