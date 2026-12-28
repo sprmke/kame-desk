@@ -119,6 +119,7 @@ export class ClinicRealtimeClient {
     };
 
     ws.onclose = () => {
+      if (this.socket !== ws) return;
       this.socket = null;
       this.attempts += 1;
       if (shouldUsePolling(this.state, this.attempts)) {
