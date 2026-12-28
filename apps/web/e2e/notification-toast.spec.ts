@@ -32,15 +32,16 @@ async function gapsBesideIcon(page: Page, title: string) {
     .locator("[data-sonner-toast]")
     .filter({ has: page.getByText(title, { exact: true }) });
   await expect(toast).toBeVisible();
-  return toast.evaluate((el) => {
-    const box = (selector: string) =>
-      el.querySelector(selector)!.getBoundingClientRect();
-    const iconRight = box("[data-icon] > *").right;
-    return {
-      title: box("[data-title]").left - iconRight,
-      name: box("[data-description]").left - iconRight,
-    };
-  });
+  const box = (selector: string) =>
+    toast.locator(selector).evaluate((el) => {
+      const { left, right } = el.getBoundingClientRect();
+      return { left, right };
+    });
+  const icon = await box("[data-icon] > *");
+  return {
+    title: (await box("[data-title]")).left - icon.right,
+    name: (await box("[data-description]")).left - icon.right,
+  };
 }
 
 test("live alert toasts keep a gap between the icon and the text", async ({
